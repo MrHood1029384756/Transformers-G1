@@ -126,6 +126,7 @@ public final class ServerEvents {
                 case OPTIMUS -> optimusSpecial(player, data);
                 case RATCHET -> ratchetSpecial(player, data);
                 case STARSCREAM -> starscreamSpecial(player, data);
+                case SOUNDWAVE -> soundwaveSpecial(player, data);
                 default -> {
                 }
             }
@@ -185,6 +186,84 @@ public final class ServerEvents {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.4F);
         }
+    }
+
+    private static void soundwaveSpecial(Player player, TransformerData data) {
+        if (data.isVehicle()) {
+            sonicWave(player);
+            return;
+        }
+        ejectCassettes(player);
+    }
+
+    private static void ejectCassettes(Player player) {
+        clearExpiredPets(player);
+        long now = player.level().getGameTime();
+        List<UUID> petIds = new java.util.ArrayList<>();
+        String[] names = {"Ravage", "Laserbeak"};
+        for (int i = 0; i < names.length; i++) {
+            net.minecraft.world.entity.animal.Wolf wolf = net.minecraft.world.entity.EntityType.WOLF.create(player.level());
+            if (wolf == null) {
+                continue;
+            }
+            wolf.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0.0F);
+            wolf.setTame(true, true);
+            wolf.setOwnerUUID(player.getUUID());
+            wolf.setCustomName(net.minecraft.network.chat.Component.literal(names[i]));
+            wolf.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600, 0));
+            wolf.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 600, 1));
+            player.level().addFreshEntity(wolf);
+            petIds.add(wolf.getUUID());
+        }
+        SUMMONED_PETS.put(player.getUUID(), new SummonedPets(petIds, now + 600L));
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.2F, 0.6F);
+    }
+
+    private static void sonicWave(Player player) {
+        for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(6.0D),
+                target -> target != player && target.isAlive() && !allyFilter(player, target))) {
+            Vec3 away = target.position().subtract(player.position()).normalize();
+            target.push(away.x * 0.8D, 0.4D, away.z * 0.8D);
+            target.hurtMarked = true;
+            target.hurt(player.damageSources().playerAttack(player), 8.0F);
+            target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 60, 0));
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
+        }
+        for (int i = 0; i < 12; i++) {
+            double angle = Math.PI * 2.0D * i / 12.0D;
+            player.level().addParticle(ParticleTypes.SONIC_BOOM,
+                    player.getX() + Math.cos(angle) * 2.0D,
+                    player.getY() + 0.5D,
+                    player.getZ() + Math.sin(angle) * 2.0D, 0, 0, 0);
+        }
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.0F, 1.4F);
+    }
+
+    private record SummonedPets(List<UUID> petIds, long expireAt) {
+    }
+
+    private static final Map<UUID, SummonedPets> SUMMONED_PETS = new HashMap<>();
+
+    private static void clearExpiredPets(Player player) {
+        SummonedPets pets = SUMMONED_PETS.get(player.getUUID());
+        if (pets == null) {
+            return;
+        }
+        if (player.level().getGameTime() < pets.expireAt()) {
+            return;
+        }
+        if (!(player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
+            return;
+        }
+        for (UUID petId : pets.petIds()) {
+            if (serverLevel.getEntity(petId) instanceof net.minecraft.world.entity.animal.Wolf wolf) {
+                wolf.discard();
+            }
+        }
+        SUMMONED_PETS.remove(player.getUUID());
     }
 
     private static boolean allyFilter(Player player, LivingEntity target) {
@@ -293,6 +372,7 @@ public final class ServerEvents {
         if (player.level().isClientSide) {
             return;
         }
+        clearExpiredPets(player);
         TransformerData data = player.getData(ModAttachments.DATA);
         if (data.transformProgress() > 0 || data.weaponTimer() > 0) {
             TransformerData ticked = data.tickProgress();
@@ -354,7 +434,8 @@ public final class ServerEvents {
         setModifier(player, Attributes.ENTITY_INTERACTION_RANGE, ENTITY_RANGE_MOD, entityRange - 3.0D,
                 AttributeModifier.Operation.ADD_VALUE);
         double speed = vehicle ? (character == TransformerCharacter.OPTIMUS ? 0.6D
-                : character == TransformerCharacter.RATCHET ? 0.35D : 0.0D) : 0.0D;
+                : character == TransformerCharacter.RATCHET ? 0.35D
+                : character == TransformerCharacter.SOUNDWAVE ? 0.1D : 0.0D) : 0.0D;
         setModifier(player, Attributes.MOVEMENT_SPEED, SPEED_MOD, speed,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         if (hasTrailer) {

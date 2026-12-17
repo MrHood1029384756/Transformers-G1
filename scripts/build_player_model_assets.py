@@ -146,6 +146,10 @@ alt_geo = {
                  [cube((-7.6, 13, -3), (2, 2, 6), (48, 0))]),
             bone("seeker_null_rays_left", "left_arm", [6, 14, 0],
                  [cube((5.6, 13, -3), (2, 2, 6), (48, 0))]),
+            bone("shoulder_cannon", "body", [-6, 24, 0],
+                 [cube((-7, 23, -3), (2, 3, 6), (49, 28))]),
+            bone("soundwave_blaster", "right_arm", [-6, 13, 0],
+                 [cube((-7.2, 11.5, -4.5), (1.5, 2, 6), (49, 38))]),
         ]
     }]
 }
@@ -537,6 +541,113 @@ anims = {
                 }
             }
         },
+        "soundwave_to_vehicle": {
+            "loop": "hold_on_last_frame",
+            "animation_length": 1.0,
+            "bones": {
+                "root": {
+                    "position": kfs([(0.0, [0, 0, 0]), (0.4, [0, -4, 0]), (1.0, [0, -10, 0])]),
+                    "scale": kfs([(0.0, SHOW), (0.5, [0.7, 0.7, 0.7]), (1.0, [0.35, 0.35, 0.35])])
+                },
+                "head": {
+                    "position": kfs([(0.0, [0, 0, 0]), (0.35, [0, -8, 0])]),
+                    "scale": kfs([(0.0, SHOW), (0.25, SHOW), (0.4, HIDE), (1.0, HIDE)])
+                },
+                "right_arm": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, 15]), (0.8, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [-1, 0, 0]), (0.8, [1, 0, 0])])
+                },
+                "left_arm": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, -15]), (0.8, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, 0]), (0.8, [-1, 0, 0])])
+                },
+                "right_leg": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.75, [-180, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.75, [0.1, 12, 3.8])])
+                },
+                "left_leg": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.75, [-180, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.75, [-0.1, 12, 3.8])])
+                },
+                "shoulder_cannon": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.5, [90, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.5, [0, -4, 3])]),
+                    "scale": kfs([(0.0, SHOW), (0.4, SHOW), (0.6, HIDE), (1.0, HIDE)])
+                }
+            }
+        },
+        "soundwave_to_robot": {
+            "loop": "hold_on_last_frame",
+            "animation_length": 1.0,
+            "bones": {
+                "root": {
+                    "position": kfs([(0.0, [0, -10, 0]), (0.6, [0, -4, 0]), (1.0, [0, 0, 0])]),
+                    "scale": kfs([(0.0, [0.35, 0.35, 0.35]), (0.5, [0.7, 0.7, 0.7]), (0.7, SHOW), (1.0, SHOW)])
+                },
+                "head": {
+                    "position": kfs([(0.0, [0, -8, 0]), (0.65, [0, 0, 0])]),
+                    "scale": kfs([(0.0, HIDE), (0.6, HIDE), (0.75, SHOW), (1.0, SHOW)])
+                },
+                "right_arm": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.5, [0, 0, 0]), (0.7, [0, 0, 15]), (1.0, [0, 0, 0])]),
+                    "position": kfs([(0.0, [1, 0, 0]), (0.5, [1, 0, 0]), (0.7, [-1, 0, 0]), (1.0, [0, 0, 0])])
+                },
+                "left_arm": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.5, [0, 0, 0]), (0.7, [0, 0, -15]), (1.0, [0, 0, 0])]),
+                    "position": kfs([(0.0, [-1, 0, 0]), (0.5, [-1, 0, 0]), (0.7, [0, 0, 0]), (1.0, [0, 0, 0])])
+                },
+                "right_leg": {
+                    "rotation": kfs([(0.0, [-180, 0, 0]), (0.25, [-180, 0, 0]), (0.75, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0.1, 12, 3.8]), (0.25, [0.1, 12, 3.8]), (0.75, [0, 0, 0])])
+                },
+                "left_leg": {
+                    "rotation": kfs([(0.0, [-180, 0, 0]), (0.25, [-180, 0, 0]), (0.75, [0, 0, 0])]),
+                    "position": kfs([(0.0, [-0.1, 12, 3.8]), (0.25, [-0.1, 12, 3.8]), (0.75, [0, 0, 0])])
+                },
+                "shoulder_cannon": {
+                    "rotation": kfs([(0.0, [90, 0, 0]), (0.8, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0, -4, 3]), (0.8, [0, 0, 0])]),
+                    "scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.9, SHOW), (1.0, SHOW)])
+                }
+            }
+        },
+        "soundwave_tape_idle": {
+            "loop": True,
+            "animation_length": 1.0,
+            "bones": {
+                "root": {"position": [0, -10, 0], "scale": [0.35, 0.35, 0.35]},
+                "head": {"position": [0, -8, 0], "scale": HIDE},
+                "right_arm": {"position": [1, 0, 0]},
+                "left_arm": {"position": [-1, 0, 0]},
+                "right_leg": {"rotation": [-180, 0, 0], "position": [0.1, 12, 3.8]},
+                "left_leg": {"rotation": [-180, 0, 0], "position": [-0.1, 12, 3.8]},
+                "shoulder_cannon": {"scale": HIDE}
+            }
+        },
+        "soundwave_eject_cassette": {
+            "loop": False,
+            "animation_length": 0.9,
+            "bones": {
+                "left_arm": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.25, [-75, -35, 0]), (0.55, [-75, -35, 0]), (0.9, [0, 0, 0])])
+                },
+                "body": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.35, [-12, 0, 0]), (0.7, [-12, 0, 0]), (0.9, [0, 0, 0])])
+                }
+            }
+        },
+        "soundwave_shoot": {
+            "loop": False,
+            "animation_length": 0.4,
+            "bones": {
+                "right_arm": {
+                    "rotation": kfs([(0.0, [-90, 0, 0]), (0.15, [-102, 0, 0]), (0.4, [-90, 0, 0])])
+                },
+                "shoulder_cannon": {
+                    "position": kfs([(0.0, [0, 0, 0]), (0.1, [0, 0, 1.5]), (0.4, [0, 0, 0])])
+                }
+            }
+        },
         "starscream_to_vehicle": {
             "loop": "hold_on_last_frame",
             "animation_length": 1.2,
@@ -731,6 +842,7 @@ def paint_part(draw, u, v, w, h, d, colors):
 
 OPTIMUS_SKIN = "/tmp/agent-files/session-uploads-87176bb1/01a285a4-bff0-7385-b0df-065cf4746060/Optimus-Prime-on-planetminecraft-com.png"
 RATCHET_SKIN = "/tmp/agent-files/session-uploads-87176bb1/01a285ec-2d1d-7543-a76d-ea120a651390/Transformers-g1-Ratchet-on-planetminecraft-com.png"
+SOUNDWAVE_SKIN = "/tmp/agent-files/session-uploads-87176bb1/01a2860d-e3c1-76ab-9b13-3367a225393a/Soundwave-1986-Transformers-G1-Skin-Request-on-planetminecraft-com.png"
 
 BASE_REGIONS = [(0, 0, 32, 16), (16, 16, 40, 32), (40, 16, 56, 32),
                 (0, 16, 16, 32), (32, 48, 48, 64), (16, 48, 32, 64)]
@@ -768,6 +880,7 @@ def make_skin(path, user_skin, generated_parts=None):
 
 make_skin(os.path.join(TEX_DIR, "optimus.png"), OPTIMUS_SKIN)
 make_skin(os.path.join(TEX_DIR, "ratchet.png"), RATCHET_SKIN)
+make_skin(os.path.join(TEX_DIR, "soundwave.png"), SOUNDWAVE_SKIN)
 
 # Starscream - generated base layers (overlays stay transparent)
 SGREY = (168, 172, 180)
@@ -907,6 +1020,14 @@ draw.rectangle([52, 4, 55, 7], fill=PURPLE)
 
 # scalpel (48,8) 0.8x0.8x7
 paint_part(draw, 48, 8, 0.8, 0.8, 7, {"all": (225, 228, 235)})
+# soundwave shoulder cannon (49,28) 1.5x3x6 - silver with blue stripe
+paint_part(draw, 49, 28, 1.5, 3, 6, {"all": SILVER})
+scx, scy, _, _ = face_of(49, 28, 1.5, 3, 6, "front")
+draw.rectangle([scx, scy + 1, scx + 1, scy + 1], fill=(72, 88, 150))
+# soundwave blaster (49,38) 1.5x2x6 - blue-silver battery blaster
+paint_part(draw, 49, 38, 1.5, 2, 6, {"all": (72, 88, 150)})
+sbx, sby, _, _ = face_of(49, 38, 1.5, 2, 6, "front")
+draw.rectangle([sbx, sby, sbx + 1, sby], fill=SILVER)
 img.save(os.path.join(TEX_DIR, "alt_parts.png"))
 
 # --- optimus_truck.png (128x128) ---------------------------------------------
@@ -1169,6 +1290,7 @@ en_us = {
     "character.g1transformers.optimus": "Optimus Prime",
     "character.g1transformers.ratchet": "Ratchet",
     "character.g1transformers.starscream": "Starscream",
+    "character.g1transformers.soundwave": "Soundwave",
     "message.g1transformers.command_set": "Assigned %s to %s",
     "message.g1transformers.command_clear": "Transformer form cleared for %s",
     "message.g1transformers.unknown": "Unknown transformer: %s"
@@ -1183,6 +1305,7 @@ ru_ru = {
     "character.g1transformers.optimus": "Оптимус Прайм",
     "character.g1transformers.ratchet": "Рэтчет",
     "character.g1transformers.starscream": "Старскрим",
+    "character.g1transformers.soundwave": "Саундвейв",
     "message.g1transformers.command_set": "Игроку %s назначен трансформер: %s",
     "message.g1transformers.command_clear": "Форма трансформера у игрока %s сброшена",
     "message.g1transformers.unknown": "Неизвестный трансформер: %s"

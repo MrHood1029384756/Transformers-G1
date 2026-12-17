@@ -86,7 +86,8 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
             }
         }
         if (old == next && next.isTransformer() && weaponMode != oldWeapon) {
-            trigger(weaponMode == 1 ? "robot_melee_slash" : "robot_ranged_shoot");
+            String ranged = next == TransformerCharacter.SOUNDWAVE ? "soundwave_shoot" : "robot_ranged_shoot";
+            trigger(weaponMode == 1 ? "robot_melee_slash" : ranged);
         }
     }
 
@@ -117,6 +118,14 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
         String prefix = character.animPrefix();
         double now = getTick(null);
         if (this.vehicle) {
+            if (character == TransformerCharacter.SOUNDWAVE) {
+                if (now < this.forwardUntil) {
+                    return state.setAndContinue(RawAnimation.begin()
+                            .then("soundwave_to_vehicle", LoopType.PLAY_ONCE)
+                            .thenLoop("soundwave_tape_idle"));
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop("soundwave_tape_idle"));
+            }
             if (inDedicatedVehiclePhase()) {
                 boolean optimus = character == TransformerCharacter.OPTIMUS;
                 String appear = optimus ? "truck_appear" : "van_appear";

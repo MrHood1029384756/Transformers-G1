@@ -8,6 +8,7 @@
   "character.g1transformers.optimus": "Оптимус Прайм",
   "character.g1transformers.ratchet": "Рэтчет",
   "character.g1transformers.starscream": "Старскрим",
+  "character.g1transformers.soundwave": "Саундвейв",
   "message.g1transformers.command_set": "Игроку %s назначен трансформер: %s",
   "message.g1transformers.command_clear": "Форма трансформера у игрока %s сброшена",
   "message.g1transformers.unknown": "Неизвестный трансформер: %s"

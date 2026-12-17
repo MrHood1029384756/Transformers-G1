@@ -58,6 +58,9 @@ public final class ClientEvents {
         }
         while (ModKeys.SPECIAL.consumeClick()) {
             PacketDistributor.sendToServer(ModNetwork.SpecialAbilityPayload.INSTANCE);
+            if (data.character() == TransformerCharacter.SOUNDWAVE && !data.isVehicle()) {
+                PlayerTransformerAnimatable.get(player.getUUID()).trigger("soundwave_eject_cassette");
+            }
         }
         boolean boost = ModKeys.SPECIAL.isDown();
         if (boost != lastBoostState) {
@@ -75,7 +78,8 @@ public final class ClientEvents {
             return;
         }
         float distance = data.character() == TransformerCharacter.STARSCREAM ? 9.0F
-                : data.character() == TransformerCharacter.OPTIMUS ? 12.0F : 8.0F;
+                : data.character() == TransformerCharacter.OPTIMUS ? 12.0F
+                : data.character() == TransformerCharacter.SOUNDWAVE ? 3.0F : 8.0F;
         if (data.hasTrailer()) {
             distance += 3.0F;
         }
@@ -181,6 +185,8 @@ public final class ClientEvents {
         altBaked.getBone("seeker_nose").ifPresent(bone ->
                 bone.setHidden(!vehicle || !isStarscream));
         altBaked.getBone("seeker_wings").ifPresent(bone -> bone.setHidden(!isStarscream));
+        altBaked.getBone("shoulder_cannon").ifPresent(bone ->
+                bone.setHidden(!(character == TransformerCharacter.SOUNDWAVE && !vehicle)));
         for (String wheel : new String[]{"front_wheels", "rear_wheels", "rear_wheels_lower"}) {
             altBaked.getBone(wheel).ifPresent(bone -> bone.setHidden(!groundVehicle));
         }
@@ -194,8 +200,7 @@ public final class ClientEvents {
                         : character == TransformerCharacter.RATCHET ? "ratchet_scalpel" : "null_blade";
                 altBaked.getBone(melee).ifPresent(bone -> bone.setHidden(false));
             } else if (data.weaponMode() == 2) {
-                String ranged = character == TransformerCharacter.OPTIMUS ? "optimus_blaster"
-                        : character == TransformerCharacter.RATCHET ? "ratchet_tool" : "seeker_null_rays_right";
+                String ranged = rangedBoneFor(character);
                 altBaked.getBone(ranged).ifPresent(bone -> bone.setHidden(false));
                 if (isStarscream) {
                     altBaked.getBone("seeker_null_rays_left").ifPresent(bone -> bone.setHidden(false));
@@ -241,6 +246,15 @@ public final class ClientEvents {
         renderFirstPersonArm(event, player, data);
     }
 
+    private static String rangedBoneFor(TransformerCharacter character) {
+        return switch (character) {
+            case OPTIMUS -> "optimus_blaster";
+            case RATCHET -> "ratchet_tool";
+            case SOUNDWAVE -> "soundwave_blaster";
+            default -> "seeker_null_rays_right";
+        };
+    }
+
     private static void renderFirstPersonArm(RenderHandEvent event, LocalPlayer player, TransformerData data) {
         TransformerCharacter character = data.character();
         HumanoidArm arm = event.getHand() == InteractionHand.MAIN_HAND
@@ -274,8 +288,7 @@ public final class ClientEvents {
             weaponBone = character == TransformerCharacter.OPTIMUS ? "energon_axe"
                     : character == TransformerCharacter.RATCHET ? "ratchet_scalpel" : "null_blade";
         } else if (data.weaponTimer() > 0 && data.weaponMode() == 2) {
-            weaponBone = character == TransformerCharacter.OPTIMUS ? "optimus_blaster"
-                    : character == TransformerCharacter.RATCHET ? "ratchet_tool" : "seeker_null_rays_right";
+            weaponBone = rangedBoneFor(character);
         }
 
         PoseStack pose = event.getPoseStack();

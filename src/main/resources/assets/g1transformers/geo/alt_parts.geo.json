@@ -582,6 +582,60 @@
               ]
             }
           ]
+        },
+        {
+          "name": "shoulder_cannon",
+          "pivot": [
+            -6,
+            24,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -7,
+                23,
+                -3
+              ],
+              "size": [
+                2,
+                3,
+                6
+              ],
+              "uv": [
+                49,
+                28
+              ]
+            }
+          ]
+        },
+        {
+          "name": "soundwave_blaster",
+          "pivot": [
+            -6,
+            13,
+            0
+          ],
+          "parent": "right_arm",
+          "cubes": [
+            {
+              "origin": [
+                -7.2,
+                11.5,
+                -4.5
+              ],
+              "size": [
+                1.5,
+                2,
+                6
+              ],
+              "uv": [
+                49,
+                38
+              ]
+            }
+          ]
         }
       ]
     }
