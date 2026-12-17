@@ -6,7 +6,7 @@
         "identifier": "geometry.optimus_prime",
         "texture_width": 512,
         "texture_height": 512,
-        "visible_bounds_width": 4.0,
+        "visible_bounds_width": 5.0,
         "visible_bounds_height": 9.0,
         "visible_bounds_offset": [
           0,
@@ -47,6 +47,34 @@
                 64,
                 64
               ]
+            }
+          ]
+        },
+        {
+          "name": "jacket",
+          "parent": "body",
+          "pivot": [
+            0,
+            96,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -16,
+                48,
+                -8
+              ],
+              "size": [
+                32,
+                48,
+                16
+              ],
+              "uv": [
+                64,
+                128
+              ],
+              "inflate": 1
             }
           ]
         },
@@ -106,12 +134,67 @@
           ]
         },
         {
-          "name": "jacket",
+          "name": "smokestack_right",
           "parent": "body",
           "pivot": [
-            0,
+            8,
             96,
-            0
+            10
+          ],
+          "cubes": [
+            {
+              "origin": [
+                6,
+                92,
+                8
+              ],
+              "size": [
+                4,
+                38,
+                5
+              ],
+              "uv": [
+                160,
+                128
+              ]
+            }
+          ]
+        },
+        {
+          "name": "smokestack_left",
+          "parent": "body",
+          "pivot": [
+            -8,
+            96,
+            10
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -10,
+                92,
+                8
+              ],
+              "size": [
+                4,
+                38,
+                5
+              ],
+              "uv": [
+                160,
+                128
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "wheel_front_right",
+          "parent": "root",
+          "pivot": [
+            -13,
+            55,
+            -1
           ],
           "cubes": [
             {
@@ -121,15 +204,42 @@
                 -8
               ],
               "size": [
-                32,
-                48,
-                16
+                5,
+                14,
+                14
               ],
               "uv": [
                 64,
-                128
+                156
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_front_left",
+          "parent": "root",
+          "pivot": [
+            13,
+            55,
+            -1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                11,
+                48,
+                -8
               ],
-              "inflate": 1
+              "size": [
+                5,
+                14,
+                14
+              ],
+              "uv": [
+                64,
+                156
+              ],
+              "mirror": true
             }
           ]
         },
@@ -380,33 +490,17 @@
             {
               "origin": [
                 -16,
-                0,
+                24,
                 -8
               ],
               "size": [
                 16,
-                48,
+                24,
                 16
               ],
               "uv": [
                 0,
                 64
-              ]
-            },
-            {
-              "origin": [
-                -21,
-                12,
-                -11
-              ],
-              "size": [
-                5,
-                18,
-                22
-              ],
-              "uv": [
-                64,
-                128
               ]
             }
           ]
@@ -423,12 +517,12 @@
             {
               "origin": [
                 -16,
-                0,
+                24,
                 -8
               ],
               "size": [
                 16,
-                48,
+                24,
                 16
               ],
               "uv": [
@@ -436,6 +530,60 @@
                 128
               ],
               "inflate": 1
+            }
+          ]
+        },
+        {
+          "name": "right_shin",
+          "parent": "right_leg",
+          "pivot": [
+            -8,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -16,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                24,
+                16
+              ],
+              "uv": [
+                0,
+                88
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_rear_right",
+          "parent": "right_shin",
+          "pivot": [
+            -18,
+            12,
+            -7
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -21,
+                5,
+                -14
+              ],
+              "size": [
+                5,
+                14,
+                14
+              ],
+              "uv": [
+                64,
+                128
+              ]
             }
           ]
         },
@@ -451,34 +599,17 @@
             {
               "origin": [
                 0,
-                0,
+                24,
                 -8
               ],
               "size": [
                 16,
-                48,
+                24,
                 16
               ],
               "uv": [
                 64,
                 192
-              ],
-              "mirror": true
-            },
-            {
-              "origin": [
-                16,
-                12,
-                -11
-              ],
-              "size": [
-                5,
-                18,
-                22
-              ],
-              "uv": [
-                64,
-                128
               ],
               "mirror": true
             }
@@ -496,12 +627,12 @@
             {
               "origin": [
                 0,
-                0,
+                24,
                 -8
               ],
               "size": [
                 16,
-                48,
+                24,
                 16
               ],
               "uv": [
@@ -510,6 +641,62 @@
               ],
               "mirror": true,
               "inflate": 1
+            }
+          ]
+        },
+        {
+          "name": "left_shin",
+          "parent": "left_leg",
+          "pivot": [
+            8,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                24,
+                16
+              ],
+              "uv": [
+                64,
+                216
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "wheel_rear_left",
+          "parent": "left_shin",
+          "pivot": [
+            18,
+            12,
+            -7
+          ],
+          "cubes": [
+            {
+              "origin": [
+                16,
+                5,
+                -14
+              ],
+              "size": [
+                5,
+                14,
+                14
+              ],
+              "uv": [
+                64,
+                128
+              ],
+              "mirror": true
             }
           ]
         }

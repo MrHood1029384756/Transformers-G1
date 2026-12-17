@@ -212,7 +212,7 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         poseStack.pushPose();
         applyGeoOrientation(poseStack);
         poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-relativeYaw));
-        poseStack.translate(0.0D, 0.0D, 4.6D);
+        poseStack.translate(0.0D, 0.0D, 8.2D);
         this.renderer.reRender(trailer, poseStack, bufferSource, animatable, renderType, null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         poseStack.popPose();

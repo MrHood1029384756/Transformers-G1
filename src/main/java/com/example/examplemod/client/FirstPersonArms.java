@@ -50,10 +50,14 @@ public final class FirstPersonArms {
             return;
         }
         CompoundTag tag = readTag(chest);
-        if (!TransformerRegistry.TRANSFORMERS.containsKey(tag.getString("Transformer"))) {
+        String transformerName = tag.getString("Transformer");
+        if (!TransformerRegistry.TRANSFORMERS.containsKey(transformerName)) {
             return;
         }
         int form = tag.getInt("Form");
+        if ("optimus_prime".equals(transformerName) && form == 0) {
+            return;
+        }
         if (form == 1) {
             event.setCanceled(true);
             return;

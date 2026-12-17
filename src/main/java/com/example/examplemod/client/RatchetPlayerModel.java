@@ -15,6 +15,9 @@ public class RatchetPlayerModel extends GeoModel<PlayerRatchetAnimatable> {
     @Override
     public ResourceLocation getModelResource(PlayerRatchetAnimatable animatable) {
         String name = safeName(animatable);
+        if ("optimus_prime".equals(name)) {
+            return rl("geo/optimus_prime.geo.json");
+        }
         return animatable.currentForm() == 1
                 ? rl("geo/" + name + "_vehicle.geo.json")
                 : rl("geo/" + name + ".geo.json");
@@ -23,6 +26,9 @@ public class RatchetPlayerModel extends GeoModel<PlayerRatchetAnimatable> {
     @Override
     public ResourceLocation getTextureResource(PlayerRatchetAnimatable animatable) {
         String name = safeName(animatable);
+        if ("optimus_prime".equals(name)) {
+            return rl("textures/entity/optimus_prime.png");
+        }
         return animatable.currentForm() == 1
                 ? rl("textures/entity/" + name + "_vehicle.png")
                 : rl("textures/entity/" + name + ".png");
