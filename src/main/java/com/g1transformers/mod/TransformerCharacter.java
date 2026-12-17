@@ -4,9 +4,9 @@ import java.util.Locale;
 
 public enum TransformerCharacter {
     NONE(1.8F, 1.0F, 0.6F, 1.8F),
-    OPTIMUS(6.0F, 6.0F / 1.8F, 2.6F, 2.8F),
-    RATCHET(5.0F, 5.0F / 1.8F, 2.1F, 2.1F),
-    STARSCREAM(5.0F, 5.0F / 1.8F, 3.2F, 1.8F);
+    OPTIMUS(7.0F, 7.0F / 1.8F, 2.6F, 2.8F),
+    RATCHET(6.0F, 6.0F / 1.8F, 2.1F, 2.1F),
+    STARSCREAM(6.0F, 6.0F / 1.8F, 3.2F, 1.8F);
 
     public static final TransformerCharacter[] VALUES = values();
 

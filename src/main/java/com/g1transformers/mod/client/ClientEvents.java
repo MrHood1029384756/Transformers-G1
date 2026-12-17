@@ -5,6 +5,7 @@ import com.g1transformers.mod.ModNetwork;
 import com.g1transformers.mod.TransformerCharacter;
 import com.g1transformers.mod.TransformerData;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -26,6 +27,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.util.RenderUtil;
 
 @EventBusSubscriber(modid = G1TransformersMod.MODID, value = Dist.CLIENT)
 public final class ClientEvents {
@@ -156,19 +158,15 @@ public final class ClientEvents {
         boolean groundVehicle = vehicle && !isStarscream;
 
         altBaked.getBone("alt_bumper").ifPresent(bone -> bone.setHidden(!groundVehicle));
+        altBaked.getBone("alt_pipes").ifPresent(bone ->
+                bone.setHidden(!(vehicle && character == TransformerCharacter.OPTIMUS)));
         altBaked.getBone("alt_siren").ifPresent(bone ->
                 bone.setHidden(!vehicle || character != TransformerCharacter.RATCHET));
         altBaked.getBone("seeker_nose").ifPresent(bone ->
                 bone.setHidden(!vehicle || !isStarscream));
         altBaked.getBone("seeker_wings").ifPresent(bone -> bone.setHidden(!isStarscream));
-        for (String wheel : new String[]{"front_wheel_left", "front_wheel_right",
-                "rear_wheel_left", "rear_wheel_right"}) {
-            altBaked.getBone(wheel).ifPresent(bone -> {
-                bone.setHidden(!groundVehicle);
-                if (groundVehicle) {
-                    bone.setRotX((float) animatable.wheelAngle());
-                }
-            });
+        for (String wheel : new String[]{"front_wheels", "rear_wheels", "rear_wheels_lower"}) {
+            altBaked.getBone(wheel).ifPresent(bone -> bone.setHidden(!groundVehicle));
         }
         for (String weapon : new String[]{"energon_axe", "ratchet_scalpel", "null_blade",
                 "optimus_blaster", "ratchet_tool", "seeker_null_rays_right", "seeker_null_rays_left"}) {
@@ -198,7 +196,7 @@ public final class ClientEvents {
                     bone.setRotX((float) animatable.wheelAngle()));
         }
         poseStack.pushPose();
-        poseStack.translate(0.0D, 0.0D, 2.0D);
+        poseStack.translate(0.0D, -0.125D, 1.375D);
         RENDERER.reRender(trailer, poseStack, bufferSource, animatable,
                 RenderType.entityTranslucent(PlayerTransformerModel.TRAILER_TEXTURE), null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
@@ -239,23 +237,22 @@ public final class ClientEvents {
         float partialTick = event.getPartialTick();
 
         PlayerTransformerAnimatable animatable = PlayerTransformerAnimatable.get(player.getUUID());
-        float scale = BASE_SCALE * character.scaleMultiplier();
+        animatable.syncState(data.character().ordinal(), data.isVehicle(), data.weaponMode());
 
         BakedGeoModel baked = RENDERER.getGeoModel().getBakedModel(PlayerTransformerModel.GEO);
         AnimationState<PlayerTransformerAnimatable> state =
                 new AnimationState<>(animatable, 0.0F, 0.0F, partialTick, false);
         RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
-        for (String boneName : new String[]{"right_arm", "left_arm"}) {
-            baked.getBone(boneName).ifPresent(bone -> {
-                bone.setRotX(0.0F);
-                bone.setRotY(0.0F);
-                bone.setRotZ(0.0F);
-                bone.setHidden(boneName.equals(right ? "left_arm" : "right_arm"));
-            });
+        for (String boneName : new String[]{"root", "body", "right_arm", "left_arm"}) {
+            baked.getBone(boneName).ifPresent(ClientEvents::neutralizeBone);
         }
+        String armBone = right ? "right_arm" : "left_arm";
 
         BakedGeoModel altBaked = RENDERER.getGeoModel().getBakedModel(PlayerTransformerModel.ALT_GEO);
         RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
+        for (String boneName : new String[]{"root", "body", "right_arm", "left_arm"}) {
+            altBaked.getBone(boneName).ifPresent(ClientEvents::neutralizeBone);
+        }
         String weaponBone = null;
         if (data.weaponTimer() > 0 && data.weaponMode() == 1) {
             weaponBone = character == TransformerCharacter.OPTIMUS ? "energon_axe"
@@ -263,15 +260,6 @@ public final class ClientEvents {
         } else if (data.weaponTimer() > 0 && data.weaponMode() == 2) {
             weaponBone = character == TransformerCharacter.OPTIMUS ? "optimus_blaster"
                     : character == TransformerCharacter.RATCHET ? "ratchet_tool" : "seeker_null_rays_right";
-        }
-        final String activeWeapon = weaponBone;
-        for (String weapon : new String[]{"energon_axe", "ratchet_scalpel", "null_blade",
-                "optimus_blaster", "ratchet_tool", "seeker_null_rays_right", "seeker_null_rays_left"}) {
-            altBaked.getBone(weapon).ifPresent(bone -> bone.setHidden(!weapon.equals(activeWeapon)));
-        }
-        for (String part : new String[]{"alt_bumper", "alt_siren", "seeker_nose", "seeker_wings",
-                "front_wheel_left", "front_wheel_right", "rear_wheel_left", "rear_wheel_right"}) {
-            altBaked.getBone(part).ifPresent(bone -> bone.setHidden(true));
         }
 
         PoseStack pose = event.getPoseStack();
@@ -283,7 +271,7 @@ public final class ClientEvents {
         float f2 = -0.3F * Mth.sin(f1 * (float) Math.PI);
         float f3 = 0.4F * Mth.sin(f1 * (float) (Math.PI * 2));
         float f4 = -0.4F * Mth.sin(swing * (float) Math.PI);
-        pose.translate(side * (f2 + 0.56F), f3 - 0.62F + equip * -0.6F, f4 - 0.72F - (scale - 1.0F) * 0.3F);
+        pose.translate(side * (f2 + 0.56F), f3 - 0.62F + equip * -0.6F, f4 - 0.72F);
         pose.mulPose(Axis.YP.rotationDegrees(side * 45.0F));
         float f5 = Mth.sin(swing * swing * (float) Math.PI);
         float f6 = Mth.sin(f1 * (float) Math.PI);
@@ -292,21 +280,70 @@ public final class ClientEvents {
         pose.mulPose(Axis.ZP.rotationDegrees(side * -35.0F));
         pose.mulPose(Axis.XP.rotationDegrees(30.0F));
         pose.scale(-1.0F, -1.0F, 1.0F);
-        pose.scale(scale, scale, scale);
+        pose.scale(0.9F, 0.9F, 0.9F);
+        pose.translate(0.0F, 1.4F, 0.0F);
 
-        RENDERER.reRender(baked, pose, buffer, animatable,
-                RenderType.entityTranslucent(PlayerTransformerModel.textureFor(character)), null,
-                partialTick, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        VertexConsumer armVertex = buffer.getBuffer(
+                RenderType.entityTranslucent(PlayerTransformerModel.textureFor(character)));
+        renderArmCubes(pose, baked, armBone, armVertex, light);
         if (weaponBone != null) {
-            RENDERER.reRender(altBaked, pose, buffer, animatable,
-                    RenderType.entityTranslucent(PlayerTransformerModel.ALT_TEXTURE), null,
-                    partialTick, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            VertexConsumer weaponVertex = buffer.getBuffer(
+                    RenderType.entityTranslucent(PlayerTransformerModel.ALT_TEXTURE));
+            renderArmCubes(pose, altBaked, armBone, weaponVertex, light);
+            renderWeaponCubes(pose, altBaked, armBone, weaponBone, weaponVertex, light);
         }
         pose.popPose();
+    }
 
-        for (String boneName : new String[]{"right_arm", "left_arm"}) {
-            baked.getBone(boneName).ifPresent(bone -> bone.setHidden(false));
+    private static void neutralizeBone(GeoBone bone) {
+        bone.setRotX(0.0F);
+        bone.setRotY(0.0F);
+        bone.setRotZ(0.0F);
+        bone.updatePosition(0.0F, 0.0F, 0.0F);
+    }
+
+    private static void renderArmCubes(PoseStack pose, BakedGeoModel model, String armBone,
+                                       VertexConsumer vertex, int light) {
+        GeoBone root = model.getBone("root").orElse(null);
+        GeoBone body = model.getBone("body").orElse(null);
+        GeoBone arm = model.getBone(armBone).orElse(null);
+        if (arm == null) {
+            return;
         }
+        pose.pushPose();
+        if (root != null) {
+            RenderUtil.prepMatrixForBone(pose, root);
+        }
+        if (body != null) {
+            RenderUtil.prepMatrixForBone(pose, body);
+        }
+        RenderUtil.prepMatrixForBone(pose, arm);
+        RENDERER.renderCubesOfBone(pose, arm, vertex, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        pose.popPose();
+    }
+
+    private static void renderWeaponCubes(PoseStack pose, BakedGeoModel model, String armBone,
+                                          String weaponBone, VertexConsumer vertex, int light) {
+        GeoBone root = model.getBone("root").orElse(null);
+        GeoBone body = model.getBone("body").orElse(null);
+        GeoBone arm = model.getBone(armBone).orElse(null);
+        GeoBone weapon = model.getBone(weaponBone).orElse(null);
+        if (weapon == null) {
+            return;
+        }
+        pose.pushPose();
+        if (root != null) {
+            RenderUtil.prepMatrixForBone(pose, root);
+        }
+        if (body != null) {
+            RenderUtil.prepMatrixForBone(pose, body);
+        }
+        if (arm != null) {
+            RenderUtil.prepMatrixForBone(pose, arm);
+        }
+        RenderUtil.prepMatrixForBone(pose, weapon);
+        RENDERER.renderCubesOfBone(pose, weapon, vertex, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        pose.popPose();
     }
 
     private ClientEvents() {

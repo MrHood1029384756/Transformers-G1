@@ -19,12 +19,15 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PlayerTransformerAnimatable implements GeoAnimatable {
     private static final Map<UUID, PlayerTransformerAnimatable> INSTANCES = new ConcurrentHashMap<>();
     public static final String CONTROLLER = "main";
+    private static final long TRANSFORM_TICKS = 24L;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final UUID playerId;
     private volatile int characterIndex;
     private volatile boolean vehicle;
     private volatile int weaponMode;
+    private volatile long forwardUntil;
+    private volatile long reverseUntil;
     private double lastX;
     private double lastZ;
     private boolean hasLastPos;
@@ -57,16 +60,21 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
         TransformerCharacter old = TransformerCharacter.byIndex(this.characterIndex);
         TransformerCharacter next = TransformerCharacter.byIndex(characterIndex);
         int oldWeapon = this.weaponMode;
+        boolean oldVehicle = this.vehicle;
         this.characterIndex = characterIndex;
         this.vehicle = vehicle;
         this.weaponMode = weaponMode;
         this.hasLastPos = false;
-        if (old == next && next.isTransformer()) {
-            if (vehicle != this.vehicle) {
-                trigger(next.animPrefix() + (vehicle ? "_to_vehicle" : "_to_robot"));
-            } else if (weaponMode != oldWeapon) {
-                trigger(weaponMode == 1 ? "robot_melee_slash" : "robot_ranged_shoot");
+        if (old == next && next.isTransformer() && vehicle != oldVehicle) {
+            double now = getTick(null);
+            if (vehicle) {
+                this.forwardUntil = (long) now + TRANSFORM_TICKS;
+            } else {
+                this.reverseUntil = (long) now + TRANSFORM_TICKS;
             }
+        }
+        if (old == next && next.isTransformer() && weaponMode != oldWeapon) {
+            trigger(weaponMode == 1 ? "robot_melee_slash" : "robot_ranged_shoot");
         }
     }
 
@@ -95,9 +103,18 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
             return PlayState.STOP;
         }
         String prefix = character.animPrefix();
+        double now = getTick(null);
         if (this.vehicle) {
             String loop = character == TransformerCharacter.STARSCREAM ? prefix + "_fly" : prefix + "_drive";
+            if (now < this.forwardUntil) {
+                return state.setAndContinue(RawAnimation.begin()
+                        .then(prefix + "_to_vehicle", LoopType.PLAY_ONCE)
+                        .thenLoop(loop));
+            }
             return state.setAndContinue(RawAnimation.begin().thenLoop(loop));
+        }
+        if (now < this.reverseUntil) {
+            return state.setAndContinue(RawAnimation.begin().then(prefix + "_to_robot", LoopType.PLAY_ONCE));
         }
         if (state.isMoving()) {
             return state.setAndContinue(RawAnimation.begin().thenLoop("robot_walk"));
@@ -109,16 +126,6 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         AnimationController<PlayerTransformerAnimatable> controller =
                 new AnimationController<>(this, CONTROLLER, 4, this::predicate);
-        for (TransformerCharacter character : TransformerCharacter.VALUES) {
-            if (!character.isTransformer()) {
-                continue;
-            }
-            String prefix = character.animPrefix();
-            controller.triggerableAnim(prefix + "_to_vehicle",
-                    RawAnimation.begin().then(prefix + "_to_vehicle", LoopType.HOLD_ON_LAST_FRAME));
-            controller.triggerableAnim(prefix + "_to_robot",
-                    RawAnimation.begin().then(prefix + "_to_robot", LoopType.HOLD_ON_LAST_FRAME));
-        }
         controller.triggerableAnim("robot_melee_slash",
                 RawAnimation.begin().then("robot_melee_slash", LoopType.PLAY_ONCE));
         controller.triggerableAnim("robot_ranged_shoot",
