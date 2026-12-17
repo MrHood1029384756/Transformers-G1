@@ -7,8 +7,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-import java.util.UUID;
-
 public final class ModNetwork {
     public record TransformTogglePayload() implements CustomPacketPayload {
         public static final TransformTogglePayload INSTANCE = new TransformTogglePayload();
@@ -23,11 +21,11 @@ public final class ModNetwork {
         }
     }
 
-    public record CycleCharacterPayload() implements CustomPacketPayload {
-        public static final CycleCharacterPayload INSTANCE = new CycleCharacterPayload();
-        public static final Type<CycleCharacterPayload> TYPE =
-                new Type<>(G1TransformersMod.id("cycle_character"));
-        public static final StreamCodec<FriendlyByteBuf, CycleCharacterPayload> STREAM_CODEC =
+    public record MeleeAttackPayload() implements CustomPacketPayload {
+        public static final MeleeAttackPayload INSTANCE = new MeleeAttackPayload();
+        public static final Type<MeleeAttackPayload> TYPE =
+                new Type<>(G1TransformersMod.id("melee_attack"));
+        public static final StreamCodec<FriendlyByteBuf, MeleeAttackPayload> STREAM_CODEC =
                 StreamCodec.unit(INSTANCE);
 
         @Override
@@ -36,11 +34,12 @@ public final class ModNetwork {
         }
     }
 
-    public record SetCharacterPayload(String character) implements CustomPacketPayload {
-        public static final Type<SetCharacterPayload> TYPE =
-                new Type<>(G1TransformersMod.id("set_character"));
-        public static final StreamCodec<FriendlyByteBuf, SetCharacterPayload> STREAM_CODEC =
-                StreamCodec.composite(ByteBufCodecs.STRING_UTF8, SetCharacterPayload::character, SetCharacterPayload::new);
+    public record RangedAttackPayload() implements CustomPacketPayload {
+        public static final RangedAttackPayload INSTANCE = new RangedAttackPayload();
+        public static final Type<RangedAttackPayload> TYPE =
+                new Type<>(G1TransformersMod.id("ranged_attack"));
+        public static final StreamCodec<FriendlyByteBuf, RangedAttackPayload> STREAM_CODEC =
+                StreamCodec.unit(INSTANCE);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -48,11 +47,12 @@ public final class ModNetwork {
         }
     }
 
-    public record BoostPayload(boolean active) implements CustomPacketPayload {
-        public static final Type<BoostPayload> TYPE =
-                new Type<>(G1TransformersMod.id("boost"));
-        public static final StreamCodec<FriendlyByteBuf, BoostPayload> STREAM_CODEC =
-                StreamCodec.composite(ByteBufCodecs.BOOL, BoostPayload::active, BoostPayload::new);
+    public record SpecialAbilityPayload() implements CustomPacketPayload {
+        public static final SpecialAbilityPayload INSTANCE = new SpecialAbilityPayload();
+        public static final Type<SpecialAbilityPayload> TYPE =
+                new Type<>(G1TransformersMod.id("special_ability"));
+        public static final StreamCodec<FriendlyByteBuf, SpecialAbilityPayload> STREAM_CODEC =
+                StreamCodec.unit(INSTANCE);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -60,17 +60,19 @@ public final class ModNetwork {
         }
     }
 
-    public record SyncDataPayload(UUID player, int character, boolean vehicle) implements CustomPacketPayload {
+    public record SyncDataPayload(int targetId, int character, boolean vehicle, boolean hasTrailer,
+                                  int weaponMode, int weaponTimer) implements CustomPacketPayload {
         public static final Type<SyncDataPayload> TYPE =
                 new Type<>(G1TransformersMod.id("sync_data"));
         public static final StreamCodec<FriendlyByteBuf, SyncDataPayload> STREAM_CODEC =
-                StreamCodec.of(
-                        (buf, payload) -> {
-                            buf.writeUUID(payload.player());
-                            buf.writeVarInt(payload.character());
-                            buf.writeBoolean(payload.vehicle());
-                        },
-                        buf -> new SyncDataPayload(buf.readUUID(), buf.readVarInt(), buf.readBoolean()));
+                StreamCodec.composite(
+                        ByteBufCodecs.VAR_INT, SyncDataPayload::targetId,
+                        ByteBufCodecs.VAR_INT, SyncDataPayload::character,
+                        ByteBufCodecs.BOOL, SyncDataPayload::vehicle,
+                        ByteBufCodecs.BOOL, SyncDataPayload::hasTrailer,
+                        ByteBufCodecs.VAR_INT, SyncDataPayload::weaponMode,
+                        ByteBufCodecs.VAR_INT, SyncDataPayload::weaponTimer,
+                        SyncDataPayload::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -82,12 +84,12 @@ public final class ModNetwork {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(TransformTogglePayload.TYPE, TransformTogglePayload.STREAM_CODEC,
                 ServerEvents::handleTransformToggle);
-        registrar.playToServer(CycleCharacterPayload.TYPE, CycleCharacterPayload.STREAM_CODEC,
-                ServerEvents::handleCycleCharacter);
-        registrar.playToServer(SetCharacterPayload.TYPE, SetCharacterPayload.STREAM_CODEC,
-                ServerEvents::handleSetCharacter);
-        registrar.playToServer(BoostPayload.TYPE, BoostPayload.STREAM_CODEC,
-                ServerEvents::handleBoost);
+        registrar.playToServer(MeleeAttackPayload.TYPE, MeleeAttackPayload.STREAM_CODEC,
+                ServerEvents::handleMeleeAttack);
+        registrar.playToServer(RangedAttackPayload.TYPE, RangedAttackPayload.STREAM_CODEC,
+                ServerEvents::handleRangedAttack);
+        registrar.playToServer(SpecialAbilityPayload.TYPE, SpecialAbilityPayload.STREAM_CODEC,
+                ServerEvents::handleSpecialAbility);
         registrar.playToClient(SyncDataPayload.TYPE, SyncDataPayload.STREAM_CODEC,
                 com.g1transformers.mod.client.ClientState::handleSync);
     }

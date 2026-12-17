@@ -1,0 +1,142 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.optimus_trailer",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 3.0,
+        "visible_bounds_height": 2.0,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "trailer_body",
+          "pivot": [
+            0,
+            9,
+            13
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -12,
+                4,
+                0
+              ],
+              "size": [
+                24,
+                10,
+                26
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "trailer_wheel_front",
+          "pivot": [
+            0,
+            2.5,
+            2.5
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -12.5,
+                0,
+                0
+              ],
+              "size": [
+                2,
+                5,
+                5
+              ],
+              "uv": [
+                0,
+                40
+              ]
+            },
+            {
+              "origin": [
+                10.5,
+                0,
+                0
+              ],
+              "size": [
+                2,
+                5,
+                5
+              ],
+              "uv": [
+                0,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "name": "trailer_wheel_rear",
+          "pivot": [
+            0,
+            2.5,
+            22.5
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -12.5,
+                0,
+                20
+              ],
+              "size": [
+                2,
+                5,
+                5
+              ],
+              "uv": [
+                16,
+                40
+              ]
+            },
+            {
+              "origin": [
+                10.5,
+                0,
+                20
+              ],
+              "size": [
+                2,
+                5,
+                5
+              ],
+              "uv": [
+                16,
+                40
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

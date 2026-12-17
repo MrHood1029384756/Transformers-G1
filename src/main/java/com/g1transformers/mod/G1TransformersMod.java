@@ -22,6 +22,7 @@ public class G1TransformersMod {
         NeoForge.EVENT_BUS.addListener(ServerEvents::onPlayerLogin);
         NeoForge.EVENT_BUS.addListener(ServerEvents::onPlayerRespawn);
         NeoForge.EVENT_BUS.addListener(ServerEvents::onPlayerChangedDimension);
+        NeoForge.EVENT_BUS.addListener(ServerEvents::onStartTracking);
         NeoForge.EVENT_BUS.addListener(ServerEvents::registerCommands);
     }
 }

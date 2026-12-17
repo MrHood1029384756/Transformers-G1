@@ -18,6 +18,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
@@ -29,6 +30,7 @@ import software.bernie.geckolib.cache.object.GeoBone;
 @EventBusSubscriber(modid = G1TransformersMod.MODID, value = Dist.CLIENT)
 public final class ClientEvents {
     private static final PlayerTransformerRenderer RENDERER = new PlayerTransformerRenderer();
+    private static final float BASE_SCALE = 0.9F;
     private static boolean lastBoostState;
 
     @SubscribeEvent
@@ -39,17 +41,44 @@ public final class ClientEvents {
             lastBoostState = false;
             return;
         }
+        TransformerData data = ClientState.get(player.getId());
+        if (!data.character().isTransformer()) {
+            return;
+        }
         while (ModKeys.TRANSFORM.consumeClick()) {
             PacketDistributor.sendToServer(ModNetwork.TransformTogglePayload.INSTANCE);
         }
-        while (ModKeys.CYCLE_CHARACTER.consumeClick()) {
-            PacketDistributor.sendToServer(ModNetwork.CycleCharacterPayload.INSTANCE);
+        while (ModKeys.MELEE.consumeClick()) {
+            PacketDistributor.sendToServer(ModNetwork.MeleeAttackPayload.INSTANCE);
         }
-        boolean boost = ModKeys.BOOST.isDown();
+        while (ModKeys.RANGED.consumeClick()) {
+            PacketDistributor.sendToServer(ModNetwork.RangedAttackPayload.INSTANCE);
+        }
+        while (ModKeys.SPECIAL.consumeClick()) {
+            PacketDistributor.sendToServer(ModNetwork.SpecialAbilityPayload.INSTANCE);
+        }
+        boolean boost = ModKeys.SPECIAL.isDown();
         if (boost != lastBoostState) {
             lastBoostState = boost;
-            PacketDistributor.sendToServer(new ModNetwork.BoostPayload(boost));
         }
+    }
+
+    @SubscribeEvent
+    public static void onCameraDistance(CalculateDetachedCameraDistanceEvent event) {
+        if (!(event.getCamera().getEntity() instanceof LocalPlayer player)) {
+            return;
+        }
+        TransformerData data = ClientState.get(player.getId());
+        if (!data.character().isTransformer() || !data.isVehicle()) {
+            return;
+        }
+        float distance = data.character() == TransformerCharacter.STARSCREAM ? 9.0F
+                : data.character() == TransformerCharacter.OPTIMUS ? 8.0F : 7.0F;
+        if (data.hasTrailer()) {
+            distance += 3.0F;
+        }
+        float scale = Math.max(1.0F, event.getEntityScalingFactor());
+        event.setDistance(distance / scale);
     }
 
     @SubscribeEvent
@@ -57,7 +86,7 @@ public final class ClientEvents {
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) {
             return;
         }
-        TransformerData data = ClientState.get(player.getUUID());
+        TransformerData data = ClientState.get(player.getId());
         if (!data.character().isTransformer()) {
             return;
         }
@@ -69,7 +98,7 @@ public final class ClientEvents {
     private static void renderTransformer(AbstractClientPlayer player, TransformerData data, float partialTick,
                                           PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         PlayerTransformerAnimatable animatable = PlayerTransformerAnimatable.get(player.getUUID());
-        animatable.syncState(data.character().ordinal(), data.isVehicle());
+        animatable.syncState(data.character().ordinal(), data.isVehicle(), data.weaponMode());
         float limbSwing = player.walkAnimation.position(partialTick);
         float limbSwingAmount = player.walkAnimation.speed(partialTick);
         boolean moving = limbSwingAmount > 0.01F;
@@ -81,47 +110,99 @@ public final class ClientEvents {
         AnimationState<PlayerTransformerAnimatable> state =
                 new AnimationState<>(animatable, limbSwing, limbSwingAmount, partialTick, moving);
         RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
-        applyBoneState(baked, animatable, data.character(), player, partialTick);
+        applyHeadRotation(baked, animatable, player, partialTick);
+
+        BakedGeoModel altBaked = RENDERER.getGeoModel().getBakedModel(PlayerTransformerModel.ALT_GEO);
+        RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
+        applyAltBoneState(altBaked, animatable, data);
+
+        float bodyRot = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
+        float scale = BASE_SCALE * data.character().scaleMultiplier();
 
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot)));
-        poseStack.translate(0.0D, 1.501D, 0.0D);
-        poseStack.scale(-1.0F, -1.0F, 1.0F);
-        poseStack.scale(0.9F, 0.9F, 0.9F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
+        poseStack.scale(scale, scale, scale);
         RENDERER.render(baked, poseStack, bufferSource, animatable, partialTick, packedLight);
+        if (data.isVehicle()) {
+            RENDERER.reRender(altBaked, poseStack, bufferSource, animatable,
+                    RenderType.entityTranslucent(PlayerTransformerModel.ALT_TEXTURE), null,
+                    partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            if (data.hasTrailer() && data.character() == TransformerCharacter.OPTIMUS) {
+                renderTrailer(poseStack, bufferSource, animatable, partialTick, packedLight);
+            }
+        }
         poseStack.popPose();
     }
 
-    private static void applyBoneState(BakedGeoModel baked, PlayerTransformerAnimatable animatable,
-                                       TransformerCharacter character, AbstractClientPlayer player, float partialTick) {
-        boolean vehicle = animatable.isVehicle();
+    private static void applyHeadRotation(BakedGeoModel baked, PlayerTransformerAnimatable animatable,
+                                          AbstractClientPlayer player, float partialTick) {
+        if (animatable.isVehicle()) {
+            return;
+        }
+        float headPitch = Mth.lerp(partialTick, player.xRotO, player.getXRot());
+        float headYaw = Mth.wrapDegrees(Mth.rotLerp(partialTick, player.yHeadRotO, player.yHeadRot)
+                - Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot));
+        baked.getBone("head").ifPresent(head -> {
+            head.setRotX(headPitch * Mth.DEG_TO_RAD);
+            head.setRotY(headYaw * Mth.DEG_TO_RAD);
+        });
+    }
+
+    private static void applyAltBoneState(BakedGeoModel altBaked, PlayerTransformerAnimatable animatable,
+                                          TransformerData data) {
+        TransformerCharacter character = data.character();
+        boolean vehicle = data.isVehicle();
         boolean isStarscream = character == TransformerCharacter.STARSCREAM;
         boolean groundVehicle = vehicle && !isStarscream;
 
-        baked.getBone("alt_bumper").ifPresent(bone -> bone.setHidden(!groundVehicle));
-        baked.getBone("alt_siren").ifPresent(bone ->
+        altBaked.getBone("alt_bumper").ifPresent(bone -> bone.setHidden(!groundVehicle));
+        altBaked.getBone("alt_siren").ifPresent(bone ->
                 bone.setHidden(!vehicle || character != TransformerCharacter.RATCHET));
-        baked.getBone("seeker_nose").ifPresent(bone ->
+        altBaked.getBone("seeker_nose").ifPresent(bone ->
                 bone.setHidden(!vehicle || !isStarscream));
-        baked.getBone("seeker_wings").ifPresent(bone -> bone.setHidden(!isStarscream));
+        altBaked.getBone("seeker_wings").ifPresent(bone -> bone.setHidden(!isStarscream));
         for (String wheel : new String[]{"front_wheel_left", "front_wheel_right",
                 "rear_wheel_left", "rear_wheel_right"}) {
-            baked.getBone(wheel).ifPresent(bone -> {
+            altBaked.getBone(wheel).ifPresent(bone -> {
                 bone.setHidden(!groundVehicle);
                 if (groundVehicle) {
                     bone.setRotX((float) animatable.wheelAngle());
                 }
             });
         }
-        if (!vehicle) {
-            float headPitch = Mth.lerp(partialTick, player.xRotO, player.getXRot());
-            float headYaw = Mth.wrapDegrees(Mth.rotLerp(partialTick, player.yHeadRotO, player.yHeadRot)
-                    - Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot));
-            baked.getBone("head").ifPresent(head -> {
-                head.setRotX(headPitch * Mth.DEG_TO_RAD);
-                head.setRotY(headYaw * Mth.DEG_TO_RAD);
-            });
+        for (String weapon : new String[]{"energon_axe", "ratchet_scalpel", "null_blade",
+                "optimus_blaster", "ratchet_tool", "seeker_null_rays_right", "seeker_null_rays_left"}) {
+            altBaked.getBone(weapon).ifPresent(bone -> bone.setHidden(true));
         }
+        if (data.weaponTimer() > 0 && !vehicle) {
+            if (data.weaponMode() == 1) {
+                String melee = character == TransformerCharacter.OPTIMUS ? "energon_axe"
+                        : character == TransformerCharacter.RATCHET ? "ratchet_scalpel" : "null_blade";
+                altBaked.getBone(melee).ifPresent(bone -> bone.setHidden(false));
+            } else if (data.weaponMode() == 2) {
+                String ranged = character == TransformerCharacter.OPTIMUS ? "optimus_blaster"
+                        : character == TransformerCharacter.RATCHET ? "ratchet_tool" : "seeker_null_rays_right";
+                altBaked.getBone(ranged).ifPresent(bone -> bone.setHidden(false));
+                if (isStarscream) {
+                    altBaked.getBone("seeker_null_rays_left").ifPresent(bone -> bone.setHidden(false));
+                }
+            }
+        }
+    }
+
+    private static void renderTrailer(PoseStack poseStack, MultiBufferSource bufferSource,
+                                      PlayerTransformerAnimatable animatable, float partialTick, int packedLight) {
+        BakedGeoModel trailer = RENDERER.getGeoModel().getBakedModel(PlayerTransformerModel.TRAILER_GEO);
+        for (String wheel : new String[]{"trailer_wheel_left", "trailer_wheel_right"}) {
+            trailer.getBone(wheel).ifPresent(bone ->
+                    bone.setRotX((float) animatable.wheelAngle()));
+        }
+        poseStack.pushPose();
+        poseStack.translate(0.0D, 0.0D, 2.0D);
+        RENDERER.reRender(trailer, poseStack, bufferSource, animatable,
+                RenderType.entityTranslucent(PlayerTransformerModel.TRAILER_TEXTURE), null,
+                partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        poseStack.popPose();
     }
 
     @SubscribeEvent
@@ -131,7 +212,7 @@ public final class ClientEvents {
         if (player == null) {
             return;
         }
-        TransformerData data = ClientState.get(player.getUUID());
+        TransformerData data = ClientState.get(player.getId());
         if (!data.character().isTransformer()) {
             return;
         }
@@ -143,11 +224,11 @@ public final class ClientEvents {
             return;
         }
         event.setCanceled(true);
-        renderFirstPersonArm(event, player, data.character());
+        renderFirstPersonArm(event, player, data);
     }
 
-    private static void renderFirstPersonArm(RenderHandEvent event, LocalPlayer player,
-                                             TransformerCharacter character) {
+    private static void renderFirstPersonArm(RenderHandEvent event, LocalPlayer player, TransformerData data) {
+        TransformerCharacter character = data.character();
         HumanoidArm arm = event.getHand() == InteractionHand.MAIN_HAND
                 ? player.getMainArm()
                 : player.getMainArm().getOpposite();
@@ -158,6 +239,8 @@ public final class ClientEvents {
         float partialTick = event.getPartialTick();
 
         PlayerTransformerAnimatable animatable = PlayerTransformerAnimatable.get(player.getUUID());
+        float scale = BASE_SCALE * character.scaleMultiplier();
+
         BakedGeoModel baked = RENDERER.getGeoModel().getBakedModel(PlayerTransformerModel.GEO);
         AnimationState<PlayerTransformerAnimatable> state =
                 new AnimationState<>(animatable, 0.0F, 0.0F, partialTick, false);
@@ -171,6 +254,26 @@ public final class ClientEvents {
             });
         }
 
+        BakedGeoModel altBaked = RENDERER.getGeoModel().getBakedModel(PlayerTransformerModel.ALT_GEO);
+        RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
+        String weaponBone = null;
+        if (data.weaponTimer() > 0 && data.weaponMode() == 1) {
+            weaponBone = character == TransformerCharacter.OPTIMUS ? "energon_axe"
+                    : character == TransformerCharacter.RATCHET ? "ratchet_scalpel" : "null_blade";
+        } else if (data.weaponTimer() > 0 && data.weaponMode() == 2) {
+            weaponBone = character == TransformerCharacter.OPTIMUS ? "optimus_blaster"
+                    : character == TransformerCharacter.RATCHET ? "ratchet_tool" : "seeker_null_rays_right";
+        }
+        final String activeWeapon = weaponBone;
+        for (String weapon : new String[]{"energon_axe", "ratchet_scalpel", "null_blade",
+                "optimus_blaster", "ratchet_tool", "seeker_null_rays_right", "seeker_null_rays_left"}) {
+            altBaked.getBone(weapon).ifPresent(bone -> bone.setHidden(!weapon.equals(activeWeapon)));
+        }
+        for (String part : new String[]{"alt_bumper", "alt_siren", "seeker_nose", "seeker_wings",
+                "front_wheel_left", "front_wheel_right", "rear_wheel_left", "rear_wheel_right"}) {
+            altBaked.getBone(part).ifPresent(bone -> bone.setHidden(true));
+        }
+
         PoseStack pose = event.getPoseStack();
         MultiBufferSource buffer = event.getMultiBufferSource();
         int light = event.getPackedLight();
@@ -180,7 +283,7 @@ public final class ClientEvents {
         float f2 = -0.3F * Mth.sin(f1 * (float) Math.PI);
         float f3 = 0.4F * Mth.sin(f1 * (float) (Math.PI * 2));
         float f4 = -0.4F * Mth.sin(swing * (float) Math.PI);
-        pose.translate(side * (f2 + 0.56F), f3 - 0.62F + equip * -0.6F, f4 - 0.72F);
+        pose.translate(side * (f2 + 0.56F), f3 - 0.62F + equip * -0.6F, f4 - 0.72F - (scale - 1.0F) * 0.3F);
         pose.mulPose(Axis.YP.rotationDegrees(side * 45.0F));
         float f5 = Mth.sin(swing * swing * (float) Math.PI);
         float f6 = Mth.sin(f1 * (float) Math.PI);
@@ -189,10 +292,16 @@ public final class ClientEvents {
         pose.mulPose(Axis.ZP.rotationDegrees(side * -35.0F));
         pose.mulPose(Axis.XP.rotationDegrees(30.0F));
         pose.scale(-1.0F, -1.0F, 1.0F);
+        pose.scale(scale, scale, scale);
 
-        RenderType renderType = RenderType.entityTranslucent(PlayerTransformerModel.textureFor(character));
-        RENDERER.reRender(baked, pose, buffer, animatable, renderType, null,
+        RENDERER.reRender(baked, pose, buffer, animatable,
+                RenderType.entityTranslucent(PlayerTransformerModel.textureFor(character)), null,
                 partialTick, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        if (weaponBone != null) {
+            RENDERER.reRender(altBaked, pose, buffer, animatable,
+                    RenderType.entityTranslucent(PlayerTransformerModel.ALT_TEXTURE), null,
+                    partialTick, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        }
         pose.popPose();
 
         for (String boneName : new String[]{"right_arm", "left_arm"}) {

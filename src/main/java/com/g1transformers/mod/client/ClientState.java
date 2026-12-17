@@ -6,23 +6,23 @@ import com.g1transformers.mod.TransformerData;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class ClientState {
-    private static final Map<UUID, TransformerData> STATE = new ConcurrentHashMap<>();
+    private static final Map<Integer, TransformerData> STATE = new ConcurrentHashMap<>();
 
     public static void handleSync(ModNetwork.SyncDataPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> STATE.put(payload.player(),
-                new TransformerData(TransformerCharacter.byIndex(payload.character()), payload.vehicle(), 0)));
+        context.enqueueWork(() -> STATE.put(payload.targetId(),
+                new TransformerData(TransformerCharacter.byIndex(payload.character()), payload.vehicle(),
+                        0, payload.hasTrailer(), payload.weaponMode(), payload.weaponTimer())));
     }
 
-    public static TransformerData get(UUID playerId) {
-        return STATE.getOrDefault(playerId, TransformerData.DEFAULT);
+    public static TransformerData get(int entityId) {
+        return STATE.getOrDefault(entityId, TransformerData.DEFAULT);
     }
 
-    public static void clear(UUID playerId) {
-        STATE.remove(playerId);
+    public static void clear(int entityId) {
+        STATE.remove(entityId);
     }
 
     private ClientState() {

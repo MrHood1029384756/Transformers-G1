@@ -24,6 +24,7 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
     private final UUID playerId;
     private volatile int characterIndex;
     private volatile boolean vehicle;
+    private volatile int weaponMode;
     private double lastX;
     private double lastZ;
     private boolean hasLastPos;
@@ -37,10 +38,6 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
         return INSTANCES.computeIfAbsent(playerId, PlayerTransformerAnimatable::new);
     }
 
-    public static void remove(UUID playerId) {
-        INSTANCES.remove(playerId);
-    }
-
     public boolean isVehicle() {
         return this.vehicle;
     }
@@ -49,17 +46,27 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
         return this.characterIndex;
     }
 
-    public void syncState(int characterIndex, boolean vehicle) {
-        if (this.characterIndex == characterIndex && this.vehicle == vehicle) {
+    public int weaponMode() {
+        return this.weaponMode;
+    }
+
+    public void syncState(int characterIndex, boolean vehicle, int weaponMode) {
+        if (this.characterIndex == characterIndex && this.vehicle == vehicle && this.weaponMode == weaponMode) {
             return;
         }
         TransformerCharacter old = TransformerCharacter.byIndex(this.characterIndex);
         TransformerCharacter next = TransformerCharacter.byIndex(characterIndex);
+        int oldWeapon = this.weaponMode;
         this.characterIndex = characterIndex;
         this.vehicle = vehicle;
+        this.weaponMode = weaponMode;
         this.hasLastPos = false;
         if (old == next && next.isTransformer()) {
-            trigger(next.animPrefix() + (vehicle ? "_to_vehicle" : "_to_robot"));
+            if (vehicle != this.vehicle) {
+                trigger(next.animPrefix() + (vehicle ? "_to_vehicle" : "_to_robot"));
+            } else if (weaponMode != oldWeapon) {
+                trigger(weaponMode == 1 ? "robot_melee_slash" : "robot_ranged_shoot");
+            }
         }
     }
 
@@ -112,6 +119,10 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
             controller.triggerableAnim(prefix + "_to_robot",
                     RawAnimation.begin().then(prefix + "_to_robot", LoopType.HOLD_ON_LAST_FRAME));
         }
+        controller.triggerableAnim("robot_melee_slash",
+                RawAnimation.begin().then("robot_melee_slash", LoopType.PLAY_ONCE));
+        controller.triggerableAnim("robot_ranged_shoot",
+                RawAnimation.begin().then("robot_ranged_shoot", LoopType.PLAY_ONCE));
         controllers.add(controller);
     }
 

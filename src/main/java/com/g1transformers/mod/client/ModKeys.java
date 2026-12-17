@@ -12,16 +12,19 @@ import org.lwjgl.glfw.GLFW;
 public final class ModKeys {
     public static final KeyMapping TRANSFORM = new KeyMapping(
             "key.g1transformers.transform", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.g1transformers");
-    public static final KeyMapping CYCLE_CHARACTER = new KeyMapping(
-            "key.g1transformers.cycle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.g1transformers");
-    public static final KeyMapping BOOST = new KeyMapping(
-            "key.g1transformers.boost", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.g1transformers");
+    public static final KeyMapping MELEE = new KeyMapping(
+            "key.g1transformers.melee", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.g1transformers");
+    public static final KeyMapping RANGED = new KeyMapping(
+            "key.g1transformers.ranged", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.g1transformers");
+    public static final KeyMapping SPECIAL = new KeyMapping(
+            "key.g1transformers.special", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.g1transformers");
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(TRANSFORM);
-        event.register(CYCLE_CHARACTER);
-        event.register(BOOST);
+        event.register(MELEE);
+        event.register(RANGED);
+        event.register(SPECIAL);
     }
 
     private ModKeys() {

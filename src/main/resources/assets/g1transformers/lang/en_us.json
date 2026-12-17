@@ -1,13 +1,14 @@
 {
   "key.categories.g1transformers": "G1 Transformers",
   "key.g1transformers.transform": "Transform (R)",
-  "key.g1transformers.cycle": "Cycle Character (G)",
-  "key.g1transformers.boost": "Thrusters (V)",
+  "key.g1transformers.melee": "Melee Attack (G)",
+  "key.g1transformers.ranged": "Ranged Attack (Z)",
+  "key.g1transformers.special": "Special Ability (V)",
   "character.g1transformers.none": "Human",
   "character.g1transformers.optimus": "Optimus Prime",
   "character.g1transformers.ratchet": "Ratchet",
   "character.g1transformers.starscream": "Starscream",
-  "message.g1transformers.set": "Character: %s",
-  "message.g1transformers.cycled": "Character: %s",
-  "message.g1transformers.unknown": "Unknown character: %s"
+  "message.g1transformers.command_set": "Assigned %s to %s",
+  "message.g1transformers.command_clear": "Transformer form cleared for %s",
+  "message.g1transformers.unknown": "Unknown transformer: %s"
 }
