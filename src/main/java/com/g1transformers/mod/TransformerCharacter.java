@@ -6,8 +6,8 @@ public enum TransformerCharacter {
     NONE(1.8F, 1.0F, 0.6F, 1.8F),
     OPTIMUS(7.0F, 7.0F / 1.8F, 2.0F, 3.0F),
     RATCHET(6.0F, 6.0F / 1.8F, 2.0F, 3.0F),
-    STARSCREAM(6.0F, 6.0F / 1.8F, 3.2F, 1.8F),
-    SOUNDWAVE(5.0F, 5.0F / 1.8F, 0.8F, 0.9F);
+    STARSCREAM(6.0F, 6.0F / 1.8F, 2.0F, 3.0F),
+    SOUNDWAVE(6.0F, 6.0F / 1.8F, 0.8F, 0.9F);
 
     public static final TransformerCharacter[] VALUES = values();
 

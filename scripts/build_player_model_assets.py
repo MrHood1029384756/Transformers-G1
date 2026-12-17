@@ -19,10 +19,12 @@ for d in (GEO_DIR, ANIM_DIR, TEX_DIR, LANG_DIR):
     os.makedirs(d, exist_ok=True)
 
 
-def cube(origin, size, uv, rotation=None, inflate=None):
+def cube(origin, size, uv, rotation=None, inflate=None, pivot=None):
     c = {"origin": list(origin), "size": list(size), "uv": list(uv)}
     if rotation is not None:
         c["rotation"] = list(rotation)
+    if pivot is not None:
+        c["pivot"] = list(pivot)
     if inflate is not None:
         c["inflate"] = inflate
     return c
@@ -302,6 +304,62 @@ van_geo = {
 }
 with open(os.path.join(GEO_DIR, "ratchet_van.geo.json"), "w") as f:
     json.dump(van_geo, f, indent=2)
+
+# ---------------------------------------------------------------------------
+# 2d. starscream_jet.geo.json - dedicated G1 F-15 Eagle fighter (128x128)
+#     Exact hitbox proportions: wingspan X -16..+16 = 32px = 2.0 blocks,
+#     tail fins up to Y = 48 = 3.0 blocks, ground at Y = 0, nose at -Z.
+# ---------------------------------------------------------------------------
+jet_geo = {
+    "format_version": "1.12.0",
+    "minecraft:geometry": [{
+        "description": {
+            "identifier": "geometry.starscream_jet",
+            "texture_width": 128,
+            "texture_height": 128,
+            "visible_bounds_width": 5.0,
+            "visible_bounds_height": 3.5,
+            "visible_bounds_offset": [0, 1.5, 0]
+        },
+        "bones": [
+            bone("jet_root", None, [0, 0, 0]),
+            bone("fuselage", "jet_root", [0, 18, -8], [
+                cube((-6, 12, -16), (12, 8, 34), (0, 0)),
+                cube((-4.5, 13, -25), (9, 6, 9), (0, 42)),
+                cube((-3, 14, -33), (6, 4.5, 8), (36, 42)),
+                cube((-1.5, 15, -40), (3, 3, 7), (64, 42)),
+                cube((-3.5, 20, -20), (7, 5, 15), (84, 0)),
+                cube((-9.5, 12, -15), (3.5, 8, 18), (0, 58)),
+                cube((6, 12, -15), (3.5, 8, 18), (44, 58)),
+                cube((-5, 13, 18), (4, 6, 6), (84, 20)),
+                cube((1, 13, 18), (4, 6, 6), (104, 20))
+            ]),
+            bone("wings", "fuselage", [0, 17, 0], [
+                cube((-16, 16.5, -4), (6.5, 1.5, 18), (0, 84)),
+                cube((9.5, 16.5, -4), (6.5, 1.5, 18), (50, 84)),
+                cube((-13, 16.5, -10), (3.5, 1.5, 6), (0, 104)),
+                cube((9.5, 16.5, -10), (3.5, 1.5, 6), (20, 104)),
+                cube((-12.5, 13.5, -2), (2, 3, 8), (84, 34)),
+                cube((10.5, 13.5, -2), (2, 3, 8), (84, 52)),
+                cube((-14, 15.5, 14), (8, 1.5, 8), (40, 104)),
+                cube((6, 15.5, 14), (8, 1.5, 8), (72, 104))
+            ]),
+            bone("tail_fins", "fuselage", [0, 20, 15], [
+                cube((-6.5, 20, 10), (1.5, 28, 10), (104, 70),
+                     rotation=(0, 0, -10), pivot=(-5.75, 20, 15)),
+                cube((5, 20, 10), (1.5, 28, 10), (104, 70),
+                     rotation=(0, 0, 10), pivot=(5.75, 20, 15))
+            ]),
+            bone("landing_gear", "fuselage", [0, 12, -8], [
+                cube((-1, 0, -22), (2, 12, 2), (0, 114)),
+                cube((-7, 0, 6), (2, 12, 2), (12, 114)),
+                cube((5, 0, 6), (2, 12, 2), (24, 114))
+            ])
+        ]
+    }]
+}
+with open(os.path.join(GEO_DIR, "starscream_jet.geo.json"), "w") as f:
+    json.dump(jet_geo, f, indent=2)
 
 HIDE = [0.001, 0.001, 0.001]
 SHOW = [1.0, 1.0, 1.0]
@@ -776,12 +834,42 @@ van_anims = {
         }
     }
 }
+jet_anims = {
+    "format_version": "1.8.0",
+    "animations": {
+        "jet_ground_idle": {
+            "loop": True,
+            "animation_length": 0.4,
+            "bones": {
+                "fuselage": {"position": kfs([(0.0, [0, 0, 0]), (0.2, [0, 0.15, 0]), (0.4, [0, 0, 0])])}
+            }
+        },
+        "jet_fly": {
+            "loop": True,
+            "animation_length": 1.0,
+            "bones": {
+                "fuselage": {"position": kfs([(0.0, [0, 0, 0]), (0.5, [0, 0.4, 0]), (1.0, [0, 0, 0])])},
+                "wings": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [0, 0, -1.5]), (1.0, [0, 0, 0])])}
+            }
+        },
+        "jet_appear": {
+            "loop": False,
+            "animation_length": 0.4,
+            "bones": {
+                "jet_root": {"scale": kfs([(0.0, [0.6, 0.6, 0.6]), (0.4, [1.0, 1.0, 1.0])])}
+            }
+        }
+    }
+}
 with open(os.path.join(ANIM_DIR, "optimus_truck.animation.json"), "w") as f:
     json.dump(truck_anims, f, indent=2)
 with open(os.path.join(ANIM_DIR, "ratchet_van.animation.json"), "w") as f:
     json.dump(van_anims, f, indent=2)
+with open(os.path.join(ANIM_DIR, "starscream_jet.animation.json"), "w") as f:
+    json.dump(jet_anims, f, indent=2)
 anims["animations"].update(truck_anims["animations"])
 anims["animations"].update(van_anims["animations"])
+anims["animations"].update(jet_anims["animations"])
 
 with open(os.path.join(ANIM_DIR, "player_transformer.animation.json"), "w") as f:
     json.dump(anims, f, indent=2)
@@ -882,39 +970,13 @@ make_skin(os.path.join(TEX_DIR, "optimus.png"), OPTIMUS_SKIN)
 make_skin(os.path.join(TEX_DIR, "ratchet.png"), RATCHET_SKIN)
 make_skin(os.path.join(TEX_DIR, "soundwave.png"), SOUNDWAVE_SKIN)
 
-# Starscream - generated base layers (overlays stay transparent)
-SGREY = (168, 172, 180)
-DGREY = (120, 124, 134)
-SRED = (190, 40, 44)
-SBLUE = (60, 80, 160)
-CANOPY = (90, 150, 210)
-DARK = (44, 48, 56)
-starscream_parts = [
-    (0, 0, 8, 8, 8, {"all": DGREY}),
-    (16, 16, 8, 12, 4, {"top": SGREY, "bottom": DGREY, "right": DGREY, "left": DGREY,
-                        "back": SGREY, "front": SGREY}),
-    (40, 16, 4, 12, 4, {"top": DGREY, "bottom": DARK, "right": SGREY, "left": SGREY, "back": SGREY, "front": SGREY}),
-    (32, 48, 4, 12, 4, {"top": DGREY, "bottom": DARK, "right": SGREY, "left": SGREY, "back": SGREY, "front": SGREY}),
-    (0, 16, 4, 12, 4, {"top": DGREY, "bottom": DARK, "right": SGREY, "left": SGREY, "back": SGREY, "front": SGREY}),
-    (16, 48, 4, 12, 4, {"top": DGREY, "bottom": DARK, "right": SGREY, "left": SGREY, "back": SGREY, "front": SGREY}),
-]
-img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-draw = ImageDraw.Draw(img)
-for part in starscream_parts:
-    paint_part(draw, *part)
-for face, rx, ry, rw, rh, color in [
-    ("front", 2, 1, 4, 2, SRED), ("front", 1, 4, 6, 3, (210, 214, 220)),
-    ("front", 1, 1, 6, 4, CANOPY), ("front", 0, 6, 8, 2, SRED), ("front", 0, 9, 8, 3, SBLUE),
-]:
-    x, y, _, _ = face_of(16, 16, 8, 12, 4, face)
-    draw.rectangle([x + rx, y + ry, x + rx + rw - 1, y + ry + rh - 1], fill=color)
-for u, v in [(40, 16), (32, 48), (0, 16), (16, 48)]:
-    x, y, _, _ = face_of(u, v, 4, 12, 4, "front")
-    draw.rectangle([x, y + 9, x + 3, y + 11], fill=DGREY)
-img.save(os.path.join(TEX_DIR, "starscream.png"))
+# Starscream - user skin from planetminecraft (64x64 base + overlay)
+STARSCREAM_SKIN = "/tmp/agent-files/session-uploads-87176bb1/01a28617-3c35-73a5-b4c1-e6c9f4793ab0/Starscream-from-Transformers-G1-on-planetminecraft-com (1).png"
+make_skin(os.path.join(TEX_DIR, "starscream.png"), STARSCREAM_SKIN)
 
 # --- alt_parts.png (64x64) --------------------------------------------------
 SILVER = (204, 204, 204)
+SRED = (190, 40, 44)
 CHROME = (216, 222, 233)
 CHROME_HI = (236, 239, 244)
 STEEL_DARK = (76, 86, 106)
@@ -1141,6 +1203,106 @@ truck_chrome(108, 0, 6, 4)
 truck_wheel(92, 24, 2.5, 6, 6)
 truck_wheel(92, 38, 3, 6, 6)
 timg.save(os.path.join(TEX_DIR, "optimus_truck.png"))
+
+# --- starscream_jet.png (128x128) ---------------------------------------------
+JET_GREY = (203, 213, 225)
+JET_GREY_HI = (226, 232, 240)
+JET_SEAM = (148, 163, 184)
+JET_NOSE = (51, 65, 85)
+JET_NOZZLE = (30, 41, 59)
+JET_RED = (220, 38, 38)
+JET_WHITE = (250, 250, 252)
+JET_CANOPY_TOP = (245, 158, 11)
+JET_CANOPY_BOT = (253, 224, 71)
+JET_RAY = (168, 85, 247)
+JET_RAY_HI = (217, 70, 239)
+
+jimg = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+jdraw = ImageDraw.Draw(jimg)
+
+
+def jet_metal(x, y, w, h, base=JET_GREY, dark=JET_SEAM, seams=True):
+    w, h = int(w + 0.5), int(h + 0.5)
+    for yy in range(y, y + h):
+        t = (yy - y) / max(1, h - 1)
+        f = 1.0 + 0.10 * (0.5 - abs(t - 0.5)) * 2
+        col = tuple(min(255, int(ch * f)) for ch in base)
+        jdraw.line([(x, yy), (x + w - 1, yy)], fill=col)
+    jdraw.rectangle([x, y, x + w - 1, y + h - 1], outline=dark, width=1)
+    if seams and h > 4:
+        for sy in range(y + 2, y + h - 2, 4):
+            jdraw.line([(x + 1, sy), (x + w - 2, sy)], fill=JET_SEAM, width=1)
+
+
+def jet_glass(x, y, w, h, top=JET_CANOPY_TOP, bottom=JET_CANOPY_BOT):
+    w, h = int(w + 0.5), int(h + 0.5)
+    for yy in range(y, y + h):
+        t = (yy - y) / max(1, h - 1)
+        col = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
+        jdraw.line([(x, yy), (x + w - 1, yy)], fill=col)
+    for s in range(-h, w, 6):
+        for k in range(h):
+            px, py = x + s + k, y + k
+            if x <= px < x + w and y <= py < y + h:
+                jdraw.point((px, py), fill=(255, 252, 230))
+    jdraw.rectangle([x, y, x + w - 1, y + h - 1], outline=(120, 80, 10), width=1)
+
+
+# fuselage main (0,0) 12x8x34 - light grey, panel seams, red stripes on sides
+jet_metal(0, 0, 92, 42)
+for fx, fy, fw in [(0, 34, 34), (46, 34, 34)]:
+    jdraw.rectangle([fx, fy + 1, fx + fw - 1, fy + 3], fill=JET_RED)
+    jdraw.rectangle([fx, fy + 4, fx + fw - 1, fy + 6], fill=JET_WHITE)
+# nose segment 2 (0,42) 9x6x9
+jet_metal(0, 42, 36, 15)
+# nose segment 3 (36,42) 6x4.5x8
+jet_metal(36, 42, 28, 13)
+# nose tip (64,42) 3x3x7 - dark grey radome
+jet_metal(64, 42, 20, 10, base=JET_NOSE, dark=(20, 30, 46), seams=False)
+# cockpit canopy (84,0) 7x5x15 - amber-gold glass
+jx, jy, _, _ = (99, 0, 7, 15)
+jet_metal(84, 0, 44, 20)
+jet_glass(99, 0, 7, 15)
+jet_glass(84, 15, 15, 5)
+jet_glass(114, 15, 15, 5)
+jet_glass(99, 15, 7, 5)
+# intakes (0,58)/(44,58) 3.5x8x18 - grey with red stripe, dark openings
+for iu in (0, 44):
+    jet_metal(iu, 58, 43, 26)
+    jdraw.rectangle([iu + 18, 76, iu + 21, 83], fill=(30, 34, 44))
+    jdraw.rectangle([iu + 2, 66, iu + 15, 68], fill=JET_RED)
+# nozzles (84,20)/(104,20) 4x6x6 - dark metal, glowing exhaust on rear face
+for nu in (84, 104):
+    jet_metal(nu, 20, 20, 12, base=(100, 108, 122), dark=(40, 46, 58), seams=False)
+    jdraw.rectangle([nu + 12, 26, nu + 15, 31], fill=(20, 24, 34))
+    jdraw.rectangle([nu + 13, 27, nu + 14, 30], fill=(255, 150, 50))
+# wings (0,84)/(50,84) 6.5x1.5x18 - grey with red/white stripes on top
+for wu in (0, 50):
+    jet_metal(wu, 84, 49, 20)
+    jdraw.rectangle([wu + 20, 88, wu + 24, 100], fill=JET_RED)
+    jdraw.rectangle([wu + 26, 88, wu + 28, 100], fill=JET_WHITE)
+# wing strakes (0,104)/(20,104) 3.5x1.5x6
+jet_metal(0, 104, 19, 8, seams=False)
+jet_metal(20, 104, 19, 8, seams=False)
+# null rays (84,34)/(84,52) 2x3x8 - purple-pink energy rays
+for ru in (84, 52):
+    jet_metal(84, ru, 20, 11, base=JET_RAY, dark=(90, 30, 150), seams=False)
+    jdraw.rectangle([89, ru + 5, 92, ru + 8], fill=JET_RAY_HI)
+# tail stabilizers (40,104)/(72,104) 8x1.5x8 - grey with red stripe
+jet_metal(40, 104, 32, 10, seams=False)
+jet_metal(72, 104, 32, 10, seams=False)
+jdraw.rectangle([56, 108, 60, 112], fill=JET_RED)
+jdraw.rectangle([88, 108, 92, 112], fill=JET_RED)
+# tail fins (104,70) 1.5x28x10 (shared) - grey, red/white band
+jet_metal(104, 70, 23, 38)
+jdraw.rectangle([107, 86, 126, 92], fill=JET_RED)
+jdraw.rectangle([107, 93, 126, 99], fill=JET_WHITE)
+# landing gear (0,114)/(12,114)/(24,114) 2x12x2 - strut with black wheel
+for gu in (0, 12, 24):
+    jet_metal(gu, 114, 8, 14, base=(180, 186, 198), dark=(90, 96, 110), seams=False)
+    jdraw.rectangle([gu + 2, 122, gu + 5, 126], fill=(20, 20, 24))
+    jdraw.point((gu + 3, 124), fill=(150, 154, 162))
+jimg.save(os.path.join(TEX_DIR, "starscream_jet.png"))
 
 # --- ratchet_van.png (128x128) -----------------------------------------------
 VAN_WHITE = (248, 250, 252)

@@ -126,18 +126,31 @@ public final class ClientEvents {
         float scale = BASE_SCALE * data.character().scaleMultiplier();
 
         if (animatable.inDedicatedVehiclePhase()) {
-            boolean optimus = data.character() == TransformerCharacter.OPTIMUS;
-            BakedGeoModel vehicleModel = RENDERER.getGeoModel()
-                    .getBakedModel(optimus ? PlayerTransformerModel.TRUCK_GEO : PlayerTransformerModel.VAN_GEO);
+            TransformerCharacter character = data.character();
+            boolean optimus = character == TransformerCharacter.OPTIMUS;
+            boolean ratchet = character == TransformerCharacter.RATCHET;
+            BakedGeoModel vehicleModel = RENDERER.getGeoModel().getBakedModel(
+                    optimus ? PlayerTransformerModel.TRUCK_GEO
+                            : ratchet ? PlayerTransformerModel.VAN_GEO
+                            : PlayerTransformerModel.JET_GEO);
             RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
+            float vehicleScaleX = optimus ? 1.35F : ratchet ? 1.9F : 1.0F;
+            float vehicleScaleY = optimus ? 1.85F : ratchet ? 2.3F : 1.0F;
+            if (!optimus && !ratchet) {
+                vehicleModel.getBone("landing_gear").ifPresent(bone ->
+                        bone.setHidden(!player.onGround()));
+                float pitch = player.onGround() ? 0.0F
+                        : Mth.lerp(partialTick, player.xRotO, player.getXRot());
+                vehicleModel.getBone("fuselage").ifPresent(bone ->
+                        bone.setRotX(pitch * Mth.DEG_TO_RAD));
+            }
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
-            float vehicleScaleX = optimus ? 1.35F : 1.9F;
-            float vehicleScaleY = optimus ? 1.85F : 2.3F;
             poseStack.scale(vehicleScaleX, vehicleScaleY, vehicleScaleX);
             RENDERER.reRender(vehicleModel, poseStack, bufferSource, animatable,
                     RenderType.entityTranslucent(optimus ? PlayerTransformerModel.TRUCK_TEXTURE
-                            : PlayerTransformerModel.VAN_TEXTURE), null,
+                            : ratchet ? PlayerTransformerModel.VAN_TEXTURE
+                            : PlayerTransformerModel.JET_TEXTURE), null,
                     partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
             if (optimus && data.hasTrailer()) {
                 renderTrailer(poseStack, bufferSource, animatable, partialTick, packedLight);

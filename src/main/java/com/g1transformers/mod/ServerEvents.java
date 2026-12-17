@@ -423,7 +423,9 @@ public final class ServerEvents {
             return;
         }
         float scale = character.scaleMultiplier();
-        setModifier(player, Attributes.SCALE, SCALE_MOD, vehicle ? 0.0D : scale - 1.0D,
+        double vehicleScale = vehicle && character == TransformerCharacter.STARSCREAM
+                ? 1.5D / (character.vehicleHeight() * 0.85D) - 1.0D : 0.0D;
+        setModifier(player, Attributes.SCALE, SCALE_MOD, vehicle ? vehicleScale : scale - 1.0D,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         setModifier(player, Attributes.STEP_HEIGHT, STEP_MOD, vehicle ? 0.5D : 0.9D,
                 AttributeModifier.Operation.ADD_VALUE);

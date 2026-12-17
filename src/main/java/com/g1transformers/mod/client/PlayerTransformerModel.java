@@ -17,12 +17,16 @@ public class PlayerTransformerModel extends GeoModel<PlayerTransformerAnimatable
             G1TransformersMod.id("geo/optimus_truck.geo.json");
     public static final ResourceLocation VAN_GEO =
             G1TransformersMod.id("geo/ratchet_van.geo.json");
+    public static final ResourceLocation JET_GEO =
+            G1TransformersMod.id("geo/starscream_jet.geo.json");
     public static final ResourceLocation ALT_TEXTURE =
             G1TransformersMod.id("textures/entity/alt_parts.png");
     public static final ResourceLocation TRUCK_TEXTURE =
             G1TransformersMod.id("textures/entity/optimus_truck.png");
     public static final ResourceLocation VAN_TEXTURE =
             G1TransformersMod.id("textures/entity/ratchet_van.png");
+    public static final ResourceLocation JET_TEXTURE =
+            G1TransformersMod.id("textures/entity/starscream_jet.png");
     public static final ResourceLocation TRAILER_TEXTURE =
             G1TransformersMod.id("textures/entity/optimus_trailer.png");
     public static final ResourceLocation ANIMATIONS =

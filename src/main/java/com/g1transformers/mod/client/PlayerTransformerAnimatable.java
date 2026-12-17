@@ -27,7 +27,8 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
             return false;
         }
         TransformerCharacter character = TransformerCharacter.byIndex(this.characterIndex);
-        if (character != TransformerCharacter.OPTIMUS && character != TransformerCharacter.RATCHET) {
+        if (character != TransformerCharacter.OPTIMUS && character != TransformerCharacter.RATCHET
+                && character != TransformerCharacter.STARSCREAM) {
             return false;
         }
         return getTick(null) >= this.forwardUntil - VEHICLE_SWITCH_TICKS;
@@ -127,9 +128,16 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
                 return state.setAndContinue(RawAnimation.begin().thenLoop("soundwave_tape_idle"));
             }
             if (inDedicatedVehiclePhase()) {
-                boolean optimus = character == TransformerCharacter.OPTIMUS;
-                String appear = optimus ? "truck_appear" : "van_appear";
-                String drive = optimus ? "truck_drive" : "van_drive";
+                String appear = switch (character) {
+                    case OPTIMUS -> "truck_appear";
+                    case RATCHET -> "van_appear";
+                    default -> "jet_appear";
+                };
+                String drive = switch (character) {
+                    case OPTIMUS -> "truck_drive";
+                    case RATCHET -> "van_drive";
+                    default -> "jet_fly";
+                };
                 if (now < this.forwardUntil) {
                     return state.setAndContinue(RawAnimation.begin()
                             .then(appear, LoopType.PLAY_ONCE)
