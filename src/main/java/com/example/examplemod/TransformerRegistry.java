@@ -40,7 +40,9 @@ public final class TransformerRegistry {
     public static final List<String> MUSIC_TRACKS = List.of(
             "soundwave_theme",
             "decepticon_march",
-            "autobot_harmony");
+            "autobot_harmony",
+            "the_touch",
+            "g1_intro");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RATCHET_TRANSFORM_SOUND =
             registerSound("entity.ratchet.transform");
@@ -52,6 +54,10 @@ public final class TransformerRegistry {
             registerSound("music.decepticon_march");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_AUTOBOT_HARMONY =
             registerSound("music.autobot_harmony");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_THE_TOUCH =
+            registerSound("music.the_touch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_G1_INTRO =
+            registerSound("music.g1_intro");
 
     public static final Map<String, Supplier<SoundEvent>> MUSIC = musicTracks();
 
@@ -79,7 +85,7 @@ public final class TransformerRegistry {
             TransformerData.of("megatron", 2.5F, 9.0F, 2.8F, 2.2F, () -> RATCHET_TRANSFORM_SOUND.get(),
                     CombatStats.HEAVY));
     public static final TransformerData SOUNDWAVE = registerTransformer(
-            TransformerData.of("soundwave", 0.875F, 6.1F, 5.5F, 3.0F, () -> RATCHET_TRANSFORM_SOUND.get(),
+            TransformerData.of("soundwave", 2.2F, 7.5F, 0.55F, 0.42F, () -> RATCHET_TRANSFORM_SOUND.get(),
                     CombatStats.LIGHT));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RatchetEntity>> RATCHET_ENTITY =
@@ -166,7 +172,10 @@ public final class TransformerRegistry {
         if (isMegatron(transformer)) {
             return form == 1 ? 1.7F : 8.4F;
         }
-        if ("ratchet".equals(transformer) || "soundwave".equals(transformer)) {
+        if (isSoundwave(transformer)) {
+            return form == 1 ? 0.32F : 7.0F;
+        }
+        if ("ratchet".equals(transformer)) {
             return form == 1 ? 2.5F : 5.6F;
         }
         return form == 1 ? 2.1F : 7.9F;
@@ -176,7 +185,10 @@ public final class TransformerRegistry {
         if (isMegatron(transformer)) {
             return form == 1 ? 2.8F : 2.5F;
         }
-        if ("ratchet".equals(transformer) || "soundwave".equals(transformer)) {
+        if (isSoundwave(transformer)) {
+            return form == 1 ? 0.55F : 2.2F;
+        }
+        if ("ratchet".equals(transformer)) {
             return form == 1 ? 5.5F : 0.875F;
         }
         return form == 1 ? 2.6F : 2.4F;
@@ -186,13 +198,23 @@ public final class TransformerRegistry {
         if (isMegatron(transformer)) {
             return form == 1 ? 2.2F : 9.0F;
         }
-        if ("ratchet".equals(transformer) || "soundwave".equals(transformer)) {
+        if (isSoundwave(transformer)) {
+            return form == 1 ? 0.42F : 7.5F;
+        }
+        if ("ratchet".equals(transformer)) {
             return form == 1 ? 3.0F : 6.1F;
         }
         return form == 1 ? 2.8F : 8.5F;
     }
 
+    public static boolean isSoundwave(String transformer) {
+        return "soundwave".equals(transformer);
+    }
+
     public static double stepHeight(String transformer, int form) {
+        if (form == 1 && isSoundwave(transformer)) {
+            return 0.5D;
+        }
         return form == 1 ? 1.0D : 2.0D;
     }
 
@@ -210,6 +232,9 @@ public final class TransformerRegistry {
         }
         if (isMegatron(transformer)) {
             return 1.35F;
+        }
+        if (isSoundwave(transformer)) {
+            return 0.25F;
         }
         return hasTrailer ? 2.0F * 0.85F : 2.0F;
     }
@@ -331,6 +356,8 @@ public final class TransformerRegistry {
         map.put("soundwave_theme", () -> MUSIC_SOUNDWAVE_THEME.get());
         map.put("decepticon_march", () -> MUSIC_DECEPTICON_MARCH.get());
         map.put("autobot_harmony", () -> MUSIC_AUTOBOT_HARMONY.get());
+        map.put("the_touch", () -> MUSIC_THE_TOUCH.get());
+        map.put("g1_intro", () -> MUSIC_G1_INTRO.get());
         return map;
     }
 

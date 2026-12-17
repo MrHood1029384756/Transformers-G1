@@ -50,7 +50,6 @@ public record TransformerData(
         return switch (name) {
             case "ratchet" -> 6;
             case "optimus_prime" -> 2;
-            case "soundwave" -> 4;
             case "megatron" -> 2;
             default -> 0;
         };

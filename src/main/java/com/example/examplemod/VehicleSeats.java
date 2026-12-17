@@ -27,11 +27,6 @@ public final class VehicleSeats {
             case "optimus_prime" -> List.of(
                     new SeatSpot(0, -0.45D, 1.1D, 0.9D),
                     new SeatSpot(0, 0.45D, 1.1D, 0.9D));
-            case "soundwave" -> List.of(
-                    new SeatSpot(0, -0.7D, 0.7D, 1.4D),
-                    new SeatSpot(0, 0.7D, 0.7D, 1.4D),
-                    new SeatSpot(0, -0.7D, 0.7D, -1.4D),
-                    new SeatSpot(0, 0.7D, 0.7D, -1.4D));
             case "megatron" -> List.of(
                     new SeatSpot(0, -0.5D, 1.0D, 1.0D),
                     new SeatSpot(0, 0.5D, 1.0D, 1.0D));

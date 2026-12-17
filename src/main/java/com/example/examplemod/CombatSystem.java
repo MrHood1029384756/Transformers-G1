@@ -98,6 +98,10 @@ public final class CombatSystem {
             }
             case 2 -> {
                 if (state.form() == 1) {
+                    if (TransformerRegistry.isSoundwave(transformer)) {
+                        TransformerActionHandler.toggleMusic(player);
+                        return;
+                    }
                     if (TransformerRegistry.isOptimus(transformer)) {
                         boolean attached = !state.hasTrailer();
                         player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, state.withTrailer(attached));
@@ -116,6 +120,10 @@ public final class CombatSystem {
                 }
                 if ("ratchet".equals(transformer)) {
                     TransformerActionHandler.toggleMedStation(player);
+                    return;
+                }
+                if (TransformerRegistry.isSoundwave(transformer)) {
+                    sonicWave(player, state);
                     return;
                 }
                 if (TransformerRegistry.isMegatron(transformer)) {
@@ -271,6 +279,47 @@ public final class CombatSystem {
         player.level().addFreshEntity(bolt);
         bolt.playShootSound();
         broadcastAnim(player, "shoot");
+    }
+
+    public static final int SONIC_WAVE_COOLDOWN_TICKS = 70;
+    public static final float SONIC_WAVE_COST = 6.0F;
+    public static final float SONIC_WAVE_DAMAGE = 8.0F;
+    public static final double SONIC_WAVE_RADIUS = 7.0D;
+
+    private static void sonicWave(Player player, ModAttachmentsAndNetwork.TransformerState state) {
+        if (state.abilityCooldown() > 0) {
+            player.displayClientMessage(Component.translatable("message.transformers_g1.gun_reloading"), true);
+            return;
+        }
+        if (state.energon() < SONIC_WAVE_COST) {
+            player.displayClientMessage(Component.translatable("message.transformers_g1.no_energon"), true);
+            return;
+        }
+        player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
+                state.withEnergon(state.energon() - SONIC_WAVE_COST).withCooldown(SONIC_WAVE_COOLDOWN_TICKS));
+        TransformerActionHandler.syncEnergon(player);
+        player.level().playSound(null, player.blockPosition(),
+                SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.2F, 1.0F);
+        if (player.level() instanceof ServerLevel serverLevel) {
+            Vec3 eye = player.getEyePosition();
+            serverLevel.sendParticles(ParticleTypes.SONIC_BOOM,
+                    eye.x, eye.y, eye.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+            serverLevel.sendParticles(ParticleTypes.SONIC_BOOM,
+                    eye.x, eye.y, eye.z, 6, 2.5D, 1.0D, 2.5D, 0.0D);
+            for (LivingEntity target : serverLevel.getEntitiesOfClass(LivingEntity.class,
+                    player.getBoundingBox().inflate(SONIC_WAVE_RADIUS),
+                    e -> e.isAlive() && e != player && !(e instanceof RatchetEntity) && e.getVehicle() != player)) {
+                Vec3 dir = target.position().subtract(player.position());
+                Vec3 push = (dir.lengthSqr() < 1.0E-4D ? new Vec3(0, 1, 0) : dir.normalize())
+                        .scale(0.9D).add(0.0D, 0.4D, 0.0D);
+                target.push(push.x, push.y, push.z);
+                target.hurt(player.damageSources().playerAttack(player), SONIC_WAVE_DAMAGE);
+                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 3));
+                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.WEAKNESS, 60, 1));
+            }
+        }
     }
 
     private static void chargedVolley(Player player, ModAttachmentsAndNetwork.TransformerState state) {
@@ -501,7 +550,32 @@ public final class CombatSystem {
                 && !event.getLevel().isClientSide
                 && vehicle.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).ratchetEquipped()
                 && vehicle.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).form() == 1) {
-            VehicleSeats.handleBoarding(event.getEntity(), vehicle);
+            String vehicleTransformer = TransformerRegistry.byIndex(
+                    vehicle.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).transformerIndex()).name();
+            Player clicker = event.getEntity();
+            if (TransformerRegistry.isSoundwave(vehicleTransformer)) {
+                if (vehicle.isPassenger() && vehicle.getVehicle() == clicker) {
+                    vehicle.stopRiding();
+                    vehicle.displayClientMessage(
+                            Component.translatable("message.transformers_g1.soundwave_placed"), true);
+                    clicker.displayClientMessage(
+                            Component.translatable("message.transformers_g1.soundwave_placed"), true);
+                } else if (!vehicle.isPassenger() && clicker != vehicle && !clicker.isPassenger()
+                        && clicker.getMainHandItem().isEmpty()) {
+                    boolean mounted = vehicle.startRiding(clicker, true);
+                    if (mounted) {
+                        vehicle.displayClientMessage(
+                                Component.translatable("message.transformers_g1.soundwave_picked"), true);
+                        clicker.displayClientMessage(
+                                Component.translatable("message.transformers_g1.soundwave_picked"), true);
+                        event.getLevel().playSound(null, vehicle.blockPosition(),
+                                SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON, SoundSource.PLAYERS, 0.6F, 1.2F);
+                    }
+                }
+                event.setCanceled(true);
+                return;
+            }
+            VehicleSeats.handleBoarding(clicker, vehicle);
             event.setCanceled(true);
         }
     }

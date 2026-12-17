@@ -2,6 +2,7 @@ package com.example.examplemod.client;
 
 import com.example.examplemod.CombatStance;
 import com.example.examplemod.RatchetArmorItem;
+import com.example.examplemod.TransformerRegistry;
 import com.example.examplemod.TransformersG1Mod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.PlayerModel;
@@ -16,6 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import software.bernie.geckolib.animation.AnimationState;
@@ -79,8 +81,20 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
             }
         }
 
+        net.minecraft.client.player.AbstractClientPlayer carrier =
+                form == 1 && player.getVehicle() instanceof net.minecraft.client.player.AbstractClientPlayer c
+                        ? c
+                        : null;
+
         poseStack.pushPose();
         applyGeoOrientation(poseStack);
+        if (carrier != null) {
+            Vec3 desired = carriedOffset(carrier);
+            Vec3 delta = desired.subtract(player.position());
+            poseStack.translate(delta.x, delta.y, delta.z);
+            float relativeYaw = Mth.wrapDegrees(carrier.yBodyRot - player.yBodyRot);
+            poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-relativeYaw));
+        }
         this.renderer.render(baked, poseStack, bufferSource, animatable, partialTick, packedLight);
         poseStack.popPose();
 
@@ -90,6 +104,25 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         if (optimus && form == 1 && trailer) {
             renderTrailer(poseStack, bufferSource, packedLight, partialTick, player, animatable);
         }
+    }
+
+    private static Vec3 carriedOffset(net.minecraft.client.player.AbstractClientPlayer carrier) {
+        ItemStack carrierChest = carrier.getItemBySlot(EquipmentSlot.CHEST);
+        boolean carrierMorphed = carrierChest.getItem() instanceof RatchetArmorItem
+                && readTag(carrierChest).getInt("Form") == 0;
+        float yaw = carrier.yBodyRot * ((float) Math.PI / 180F);
+        Vec3 forward = new Vec3(-Math.sin(yaw), 0.0D, Math.cos(yaw));
+        Vec3 right = new Vec3(-Math.cos(yaw), 0.0D, -Math.sin(yaw));
+        if (carrierMorphed) {
+            String transformer = readTag(carrierChest).getString("Transformer");
+            double up = TransformerRegistry.playerEyeHeight(transformer, 0) * 0.88D;
+            double side = TransformerRegistry.playerWidth(transformer, 0) * 0.55D;
+            return carrier.position().add(right.scale(side)).add(0.0D, up, 0.0D);
+        }
+        return carrier.position()
+                .add(right.scale(0.35D))
+                .add(forward.scale(-0.25D))
+                .add(0.0D, 1.05D, 0.0D);
     }
 
     private void renderAxe(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
@@ -151,7 +184,7 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         return ordinal >= 0 && ordinal < values.length ? values[ordinal] : CombatStance.NONE;
     }
 
-    private CompoundTag readTag(ItemStack chest) {
+    private static CompoundTag readTag(ItemStack chest) {
         CustomData data = chest.get(DataComponents.CUSTOM_DATA);
         if (data == null) {
             return new CompoundTag();

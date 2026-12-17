@@ -180,8 +180,15 @@ public final class EnergonHudAndCamera {
                     new ModAttachmentsAndNetwork.StancePayload(1));
         }
         while (ModKeyBindings.KEY_WEAPON_TOGGLE.consumeClick()) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                    new ModAttachmentsAndNetwork.StancePayload(2));
+            String chestTransformer = readChestTransformer(Minecraft.getInstance().player);
+            if ("soundwave".equals(chestTransformer) && ClientState.form() == 1) {
+                boolean shift = net.minecraft.client.gui.screens.Screen.hasShiftDown();
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        new ModAttachmentsAndNetwork.MusicActionPayload(shift ? 3 : 2, ""));
+            } else {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        new ModAttachmentsAndNetwork.StancePayload(2));
+            }
         }
         while (ModKeyBindings.KEY_MUSIC.consumeClick()) {
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(
@@ -332,6 +339,19 @@ public final class EnergonHudAndCamera {
             return;
         }
         event.getRenderer().getModel().setAllVisible(true);
+    }
+
+    private static String readChestTransformer(net.minecraft.client.player.LocalPlayer player) {
+        if (player == null) {
+            return "";
+        }
+        net.minecraft.world.item.ItemStack chest =
+                player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        if (!(chest.getItem() instanceof com.example.examplemod.RatchetArmorItem)) {
+            return "";
+        }
+        return chest.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getString("Transformer");
     }
 
     private static net.minecraft.resources.ResourceLocation hudId(String path) {

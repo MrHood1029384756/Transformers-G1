@@ -16,7 +16,7 @@
   "command.transformers_g1.form_set": "Form set: %s",
   "command.transformers_g1.energon_set": "Energon set to %s%%",
   "command.transformers_g1.transformer_set": "Active transformer: %s",
-  "command.transformers_g1.music_playing": "Now playing: %s",
+  "command.transformers_g1.music_playing": "♪ Now playing: %s",
   "command.transformers_g1.music_stopped": "Music stopped",
   "command.transformers_g1.unknown_transformer": "Unknown transformer: %s",
   "item.transformers_g1.ratchet_helmet": "Transformer Helmet",
@@ -55,5 +55,8 @@
   "item.transformers_g1.morph_soundwave": "Morph: Soundwave",
   "item.transformers_g1.matrix_of_leadership": "Matrix of Leadership",
   "message.transformers_g1.matrix_energon": "The Matrix of Leadership charges you: +5% energon",
-  "message.transformers_g1.matrix_opened": "The Matrix of Leadership opens..."
+  "message.transformers_g1.matrix_opened": "The Matrix of Leadership opens...",
+  "message.transformers_g1.soundwave_picked": "Soundwave picked up (Shift+RMB — put down, Shift or R — climb off)",
+  "message.transformers_g1.soundwave_placed": "Soundwave placed on the ground",
+  "entity.transformers_g1.soundwave": "Soundwave"
 }

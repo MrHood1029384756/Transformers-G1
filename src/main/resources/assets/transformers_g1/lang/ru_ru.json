@@ -16,7 +16,7 @@
   "command.transformers_g1.form_set": "Форма установлена: %s",
   "command.transformers_g1.energon_set": "Энергон установлен: %s%%",
   "command.transformers_g1.transformer_set": "Активный трансформер: %s",
-  "command.transformers_g1.music_playing": "Играет: %s",
+  "command.transformers_g1.music_playing": "♪ Сейчас играет: %s",
   "command.transformers_g1.music_stopped": "Музыка остановлена",
   "command.transformers_g1.unknown_transformer": "Неизвестный трансформер: %s",
   "item.transformers_g1.ratchet_helmet": "Шлем Трансформера",
@@ -55,5 +55,8 @@
   "item.transformers_g1.morph_soundwave": "Морф: Саундвейв",
   "item.transformers_g1.matrix_of_leadership": "Матрица Лидерства",
   "message.transformers_g1.matrix_energon": "Матрица Лидерства заряжает вас: +5% энергона",
-  "message.transformers_g1.matrix_opened": "Матрица Лидерства открылась..."
+  "message.transformers_g1.matrix_opened": "Матрица Лидерства открылась...",
+  "message.transformers_g1.soundwave_picked": "Саундвейв поднят (Shift+ПКМ — поставить, Shift или R — слезть)",
+  "message.transformers_g1.soundwave_placed": "Саундвейв поставлен на землю",
+  "entity.transformers_g1.soundwave": "Саундвейв"
 }

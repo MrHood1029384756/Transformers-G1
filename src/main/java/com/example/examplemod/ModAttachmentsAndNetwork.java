@@ -205,6 +205,26 @@ public final class ModAttachmentsAndNetwork {
         }
     }
 
+    public record MusicBroadcastPayload(UUID player, String track, boolean play) implements CustomPacketPayload {
+        public static final Type<MusicBroadcastPayload> TYPE =
+                new Type<>(rl("music_broadcast"));
+        public static final StreamCodec<FriendlyByteBuf, MusicBroadcastPayload> STREAM_CODEC =
+                StreamCodec.of(
+                        (buf, payload) -> {
+                            buf.writeLong(payload.player().getMostSignificantBits());
+                            buf.writeLong(payload.player().getLeastSignificantBits());
+                            buf.writeUtf(payload.track());
+                            buf.writeBoolean(payload.play());
+                        },
+                        buf -> new MusicBroadcastPayload(
+                                new UUID(buf.readLong(), buf.readLong()), buf.readUtf(), buf.readBoolean()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     private ModAttachmentsAndNetwork() {
     }
 
@@ -226,6 +246,8 @@ public final class ModAttachmentsAndNetwork {
                 TransformerActionHandler::handleStateSyncOnClient);
         registrar.playToClient(PlayerCombatAnimPayload.TYPE, PlayerCombatAnimPayload.STREAM_CODEC,
                 CombatSystem::handleCombatAnimOnClient);
+        registrar.playToClient(MusicBroadcastPayload.TYPE, MusicBroadcastPayload.STREAM_CODEC,
+                TransformerActionHandler::handleMusicBroadcastOnClient);
     }
 
     private static ResourceLocation rl(String path) {

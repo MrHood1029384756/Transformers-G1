@@ -49,5 +49,23 @@
         "name": "transformers_g1:laser_shoot"
       }
     ]
+  },
+  "music.the_touch": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "transformers_g1:music/the_touch",
+        "stream": true
+      }
+    ]
+  },
+  "music.g1_intro": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "transformers_g1:music/g1_intro",
+        "stream": true
+      }
+    ]
   }
 }

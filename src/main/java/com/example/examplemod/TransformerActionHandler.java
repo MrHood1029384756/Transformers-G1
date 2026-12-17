@@ -43,6 +43,9 @@ public final class TransformerActionHandler {
     public static final float TRANSFORM_COST = 5.0F;
     public static final float ENERGON_RATION_VALUE = 25.0F;
 
+    private static final java.util.Map<java.util.UUID, Boolean> MUSIC_PLAYING =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     private TransformerActionHandler() {
     }
 
@@ -55,6 +58,12 @@ public final class TransformerActionHandler {
         if (state.energon() < TRANSFORM_COST) {
             player.displayClientMessage(Component.translatable("message.transformers_g1.no_energon"), true);
             return false;
+        }
+        if (isMusicPlaying(player)) {
+            stopMusic(player);
+        }
+        if (player.isPassenger()) {
+            player.stopRiding();
         }
         int newForm = targetForm < 0 ? (state.form() == 0 ? 1 : 0) : Math.floorMod(targetForm, 2);
         ModAttachmentsAndNetwork.TransformerState updated = state
@@ -112,15 +121,65 @@ public final class TransformerActionHandler {
     public static void handleMusicOnServer(ModAttachmentsAndNetwork.MusicActionPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             Player player = context.player();
-            if (payload.action() == 1) {
-                stopMusic(player);
-            } else {
-                String track = payload.track().isEmpty()
+            switch (payload.action()) {
+                case 1 -> stopMusic(player);
+                case 2 -> toggleMusic(player);
+                case 3 -> playMusic(player,
+                        nextTrack(player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).currentTrack()));
+                default -> playMusic(player, payload.track().isEmpty()
                         ? nextTrack(player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).currentTrack())
-                        : payload.track();
-                playMusic(player, track);
+                        : payload.track());
             }
         });
+    }
+
+    public static void handleMusicBroadcastOnClient(ModAttachmentsAndNetwork.MusicBroadcastPayload payload,
+                                                    IPayloadContext context) {
+        context.enqueueWork(() ->
+                com.example.examplemod.client.SoundwaveMusicClient.onBroadcast(payload));
+    }
+
+    public static void toggleMusic(Player player) {
+        if (isMusicPlaying(player)) {
+            stopMusic(player);
+        } else {
+            ModAttachmentsAndNetwork.TransformerState state =
+                    player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+            String track = state.currentTrack().isEmpty()
+                    ? TransformerRegistry.MUSIC_TRACKS.get(0)
+                    : state.currentTrack();
+            playMusic(player, track);
+        }
+    }
+
+    public static boolean isMusicPlaying(Player player) {
+        return MUSIC_PLAYING.getOrDefault(player.getUUID(), false);
+    }
+
+    public static void playMusic(Player player, String track) {
+        var sound = TransformerRegistry.MUSIC.get(track);
+        if (sound == null) {
+            return;
+        }
+        ModAttachmentsAndNetwork.TransformerState state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+        player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, state.withTrack(track));
+        MUSIC_PLAYING.put(player.getUUID(), true);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
+                new ModAttachmentsAndNetwork.MusicBroadcastPayload(player.getUUID(), track, true));
+        player.displayClientMessage(Component.translatable("command.transformers_g1.music_playing", track), true);
+        if (player.getVehicle() instanceof Player carrier) {
+            carrier.displayClientMessage(Component.translatable("command.transformers_g1.music_playing", track), true);
+        }
+    }
+
+    public static void stopMusic(Player player) {
+        MUSIC_PLAYING.put(player.getUUID(), false);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
+                new ModAttachmentsAndNetwork.MusicBroadcastPayload(player.getUUID(), "", false));
+        player.displayClientMessage(Component.translatable("command.transformers_g1.music_stopped"), true);
+        if (player.getVehicle() instanceof Player carrier) {
+            carrier.displayClientMessage(Component.translatable("command.transformers_g1.music_stopped"), true);
+        }
     }
 
     public static void handleStateSyncOnClient(ModAttachmentsAndNetwork.SyncTransformerPayload payload, IPayloadContext context) {
@@ -154,20 +213,6 @@ public final class TransformerActionHandler {
         player.displayClientMessage(
                 Component.translatable("message.transformers_g1.station_summoned"), true);
         return true;
-    }
-
-    public static void playMusic(Player player, String track) {        var sound = TransformerRegistry.MUSIC.get(track);
-        if (sound == null) {
-            return;
-        }
-        ModAttachmentsAndNetwork.TransformerState state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
-        player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, state.withTrack(track));
-        player.level().playSound(null, player.blockPosition(), sound.get(), SoundSource.RECORDS, 1.0F, 1.0F);
-        player.displayClientMessage(Component.translatable("command.transformers_g1.music_playing", track), true);
-    }
-
-    public static void stopMusic(Player player) {
-        player.displayClientMessage(Component.translatable("command.transformers_g1.music_stopped"), true);
     }
 
     public static String nextTrack(String current) {
@@ -225,6 +270,10 @@ public final class TransformerActionHandler {
 
     public static boolean clearRatchet(Player player) {
         boolean had = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).ratchetEquipped();
+        stopMusic(player);
+        if (player.isPassenger()) {
+            player.stopRiding();
+        }
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             player.setItemSlot(slot, ItemStack.EMPTY);
         }
