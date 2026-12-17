@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "transformers_g1:ion_blaster",
+    "transformers_g1:ratchet_blaster",
+    "transformers_g1:soundwave_blaster"
+  ]
+}

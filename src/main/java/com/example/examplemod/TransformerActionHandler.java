@@ -24,6 +24,15 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.List;
 
 public final class TransformerActionHandler {
+    private static final net.minecraft.resources.ResourceLocation MORPH_MAX_HEALTH =
+            TransformersG1Mod.id("morph_max_health");
+    private static final net.minecraft.resources.ResourceLocation MORPH_ARMOR =
+            TransformersG1Mod.id("morph_armor");
+    private static final net.minecraft.resources.ResourceLocation MORPH_ARMOR_TOUGHNESS =
+            TransformersG1Mod.id("morph_armor_toughness");
+    private static final net.minecraft.resources.ResourceLocation MORPH_KNOCKBACK_RESISTANCE =
+            TransformersG1Mod.id("morph_knockback_resistance");
+
     public static final float ENERGON_MAX = 100.0F;
     public static final float TRANSFORM_COST = 5.0F;
     public static final float ENERGON_RATION_VALUE = 25.0F;
@@ -188,6 +197,8 @@ public final class TransformerActionHandler {
         writeCombatToArmor(player);
         giveBlaster(player);
         player.refreshDimensions();
+        applyStatsModifiers(player);
+        player.setHealth((float) player.getMaxHealth());
         if (!silent) {
             player.displayClientMessage(Component.translatable("command.transformers_g1.ratchet_set",
                     player.getName().getString()), true);
@@ -206,6 +217,7 @@ public final class TransformerActionHandler {
                 state.withCombat(CombatStance.DEFAULT, false).withTrailer(false));
         armorSetData(player, false);
         if (had) {
+            clearStatsModifiers(player);
             player.refreshDimensions();
             player.displayClientMessage(Component.translatable("command.transformers_g1.ratchet_cleared",
                     player.getName().getString()), true);
@@ -223,6 +235,138 @@ public final class TransformerActionHandler {
                 equipRatchet(player, true);
                 return;
             }
+        }
+        applyStatsModifiers(player);
+    }
+
+    public static void applyStatsModifiers(Player player) {
+        ModAttachmentsAndNetwork.TransformerState state =
+                player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+        if (!state.ratchetEquipped()) {
+            return;
+        }
+        CombatStats stats = TransformerRegistry.byIndex(state.transformerIndex()).stats();
+        addModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+                MORPH_MAX_HEALTH, stats.maxHealth() - 20.0D);
+        addModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
+                MORPH_ARMOR, stats.armor());
+        addModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS,
+                MORPH_ARMOR_TOUGHNESS, stats.armorToughness());
+        addModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,
+                MORPH_KNOCKBACK_RESISTANCE, stats.knockbackResistance());
+    }
+
+    public static void clearStatsModifiers(Player player) {
+        removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, MORPH_MAX_HEALTH);
+        removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, MORPH_ARMOR);
+        removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS,
+                MORPH_ARMOR_TOUGHNESS);
+        removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,
+                MORPH_KNOCKBACK_RESISTANCE);
+        player.setHealth(Math.min(player.getHealth(), 20.0F));
+    }
+
+    private static void addModifier(Player player,
+                                    net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                    net.minecraft.resources.ResourceLocation id, double amount) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance instance = player.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        net.minecraft.world.entity.ai.attributes.AttributeModifier existing = instance.getModifier(id);
+        if (existing != null && Math.abs(existing.amount() - amount) < 1.0E-4D) {
+            return;
+        }
+        if (existing != null) {
+            instance.removeModifier(id);
+        }
+        instance.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                id, amount, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    private static void removeModifier(Player player,
+                                       net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                       net.minecraft.resources.ResourceLocation id) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance instance = player.getAttribute(attribute);
+        if (instance != null && instance.getModifier(id) != null) {
+            instance.removeModifier(id);
+        }
+    }
+
+    public static void handleIncomingDamage(
+            net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) {
+            return;
+        }
+        ModAttachmentsAndNetwork.TransformerState state =
+                player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+        if (!state.ratchetEquipped()) {
+            return;
+        }
+        net.minecraft.world.damagesource.DamageSource source = event.getSource();
+
+        if (source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) {
+            return;
+        }
+
+        if (source.is(net.minecraft.world.damagesource.DamageTypes.FALL)) {
+            CombatStats stats = TransformerRegistry.byIndex(state.transformerIndex()).stats();
+            float distance = player.fallDistance;
+            if (distance <= stats.safeFallDistance()) {
+                event.setCanceled(true);
+                if (distance >= 6.0F) {
+                    player.level().playSound(null, player.blockPosition(),
+                            net.minecraft.sounds.SoundEvents.ANVIL_LAND,
+                            SoundSource.PLAYERS, 0.4F, 0.65F);
+                }
+            } else {
+                event.setAmount((distance - stats.safeFallDistance()) * 0.5F);
+            }
+            return;
+        }
+
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
+            if (event.getAmount() >= 55.0F) {
+                return;
+            }
+            ricochet(player, event);
+            return;
+        }
+
+        net.minecraft.world.entity.Entity direct = source.getDirectEntity();
+        if (direct instanceof LaserBoltEntity
+                || (direct != null && direct.getType().is(TransformerRegistry.CYBERTRONIAN_PROJECTILE_TAG))) {
+            return;
+        }
+        net.minecraft.world.entity.Entity attacker = source.getEntity();
+        if (attacker instanceof RatchetEntity) {
+            return;
+        }
+        if (attacker instanceof Player attackingPlayer) {
+            if (attackingPlayer.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).ratchetEquipped()) {
+                return;
+            }
+            if (attackingPlayer.getMainHandItem().is(TransformerRegistry.CYBERTRONIAN_WEAPON_TAG)) {
+                return;
+            }
+        } else if (attacker instanceof LivingEntity living
+                && living.getMainHandItem().is(TransformerRegistry.CYBERTRONIAN_WEAPON_TAG)) {
+            return;
+        }
+
+        ricochet(player, event);
+    }
+
+    private static void ricochet(Player player,
+                                 net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        event.setCanceled(true);
+        player.level().playSound(null, player.blockPosition(),
+                net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.5F, 1.4F);
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
+                    player.getX(), player.getY() + player.getBbHeight() * 0.5D, player.getZ(),
+                    6, 0.3D, 0.3D, 0.3D, 0.1D);
         }
     }
 

@@ -18,6 +18,7 @@ public record TransformerData(
         float vehicleWidth,
         float vehicleHeight,
         Supplier<SoundEvent> transformSound,
+        CombatStats stats,
         CombatStance combatStance) {
 
     public static TransformerData of(String name,
@@ -25,7 +26,8 @@ public record TransformerData(
                                      float robotHeight,
                                      float vehicleWidth,
                                      float vehicleHeight,
-                                     Supplier<SoundEvent> transformSound) {
+                                     Supplier<SoundEvent> transformSound,
+                                     CombatStats stats) {
         return new TransformerData(
                 name,
                 rl("geo/" + name + ".geo.json"),
@@ -38,6 +40,7 @@ public record TransformerData(
                 vehicleWidth,
                 vehicleHeight,
                 transformSound,
+                stats,
                 CombatStance.DEFAULT);
     }
 

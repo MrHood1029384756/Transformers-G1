@@ -55,16 +55,28 @@ public final class TransformerRegistry {
 
     public static final Map<String, Supplier<SoundEvent>> MUSIC = musicTracks();
 
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> CYBERTRONIAN_WEAPON_TAG =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                    TransformersG1Mod.id("cybertronian_weapon"));
+
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> CYBERTRONIAN_PROJECTILE_TAG =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
+                    TransformersG1Mod.id("cybertronian_projectile"));
+
     public static final TransformerData RATCHET = registerTransformer(
-            TransformerData.of("ratchet", 0.875F, 6.1F, 5.5F, 3.0F, () -> RATCHET_TRANSFORM_SOUND.get()));
+            TransformerData.of("ratchet", 0.875F, 6.1F, 5.5F, 3.0F, () -> RATCHET_TRANSFORM_SOUND.get(),
+                    CombatStats.LIGHT));
 
     public static final TransformerData OPTIMUS = registerTransformer(
-            TransformerData.of("optimus_prime", 2.4F, 8.5F, 2.6F, 2.8F, () -> RATCHET_TRANSFORM_SOUND.get()));
+            TransformerData.of("optimus_prime", 2.4F, 8.5F, 2.6F, 2.8F, () -> RATCHET_TRANSFORM_SOUND.get(),
+                    CombatStats.HEAVY));
 
     public static final TransformerData MEGATRON = registerTransformer(
-            TransformerData.of("megatron", 0.9F, 6.4F, 5.8F, 3.2F, () -> RATCHET_TRANSFORM_SOUND.get()));
+            TransformerData.of("megatron", 0.9F, 6.4F, 5.8F, 3.2F, () -> RATCHET_TRANSFORM_SOUND.get(),
+                    CombatStats.HEAVY));
     public static final TransformerData SOUNDWAVE = registerTransformer(
-            TransformerData.of("soundwave", 0.875F, 6.1F, 5.5F, 3.0F, () -> RATCHET_TRANSFORM_SOUND.get()));
+            TransformerData.of("soundwave", 0.875F, 6.1F, 5.5F, 3.0F, () -> RATCHET_TRANSFORM_SOUND.get(),
+                    CombatStats.LIGHT));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RatchetEntity>> RATCHET_ENTITY =
             ENTITIES.register("ratchet", () -> EntityType.Builder

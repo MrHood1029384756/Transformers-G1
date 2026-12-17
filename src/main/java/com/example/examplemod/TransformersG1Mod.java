@@ -41,6 +41,7 @@ public class TransformersG1Mod {
         NeoForge.EVENT_BUS.addListener(CombatSystem::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onItemToss);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(TransformerActionHandler::handleIncomingDamage);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onEntitySize);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onJump);
@@ -68,6 +69,10 @@ public class TransformersG1Mod {
 
     private void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         TransformerActionHandler.enforceRatchetArmor(event.getEntity());
+        TransformerActionHandler.applyStatsModifiers(event.getEntity());
+        if (event.getEntity().getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).ratchetEquipped()) {
+            event.getEntity().setHealth((float) event.getEntity().getMaxHealth());
+        }
         TransformerActionHandler.syncEnergon(event.getEntity());
     }
 
