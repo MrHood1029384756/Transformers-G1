@@ -8,7 +8,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -37,9 +39,10 @@ public final class TransformerActionHandler {
         player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
                 state.withForm(newForm).withEnergon(state.energon() - TRANSFORM_COST));
         syncEnergon(player);
+        writeFormToArmor(player, newForm);
+        playTransformSound(player);
         if (player.getVehicle() instanceof RatchetEntity ratchet) {
             ratchet.setForm(newForm);
-            ratchet.playTransformSound();
         }
         return true;
     }
@@ -129,7 +132,99 @@ public final class TransformerActionHandler {
         context.enqueueWork(() -> EnergonHudAndCamera.ClientState.set(payload.energon(), payload.form()));
     }
 
+    public static final List<EquipmentSlot> ARMOR_SLOTS = List.of(
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+
+    public static boolean equipRatchet(Player player) {
+        return equipRatchet(player, false);
+    }
+
+    public static boolean equipRatchet(Player player, boolean silent) {
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            player.setItemSlot(slot, createArmorStack(slot));
+        }
+        armorSetData(player, true);
+        if (!silent) {
+            player.displayClientMessage(Component.translatable("command.transformers_g1.ratchet_set",
+                    player.getName().getString()), true);
+        }
+        return true;
+    }
+
+    public static boolean clearRatchet(Player player) {
+        boolean had = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).ratchetEquipped();
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            player.setItemSlot(slot, ItemStack.EMPTY);
+        }
+        armorSetData(player, false);
+        if (had) {
+            player.displayClientMessage(Component.translatable("command.transformers_g1.ratchet_cleared",
+                    player.getName().getString()), true);
+        }
+        return had;
+    }
+
+    public static void enforceRatchetArmor(Player player) {
+        if (player.level().isClientSide
+                || !player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).ratchetEquipped()) {
+            return;
+        }
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            if (!(player.getItemBySlot(slot).getItem() instanceof RatchetArmorItem)) {
+                equipRatchet(player, true);
+                return;
+            }
+        }
+    }
+
+    private static ItemStack createArmorStack(EquipmentSlot slot) {
+        RatchetArmorItem item = switch (slot) {
+            case HEAD -> TransformerRegistry.RATCHET_HELMET.get();
+            case CHEST -> TransformerRegistry.RATCHET_CHESTPLATE.get();
+            case LEGS -> TransformerRegistry.RATCHET_LEGGINGS.get();
+            case FEET -> TransformerRegistry.RATCHET_BOOTS.get();
+            default -> null;
+        };
+        if (item == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = new ItemStack(item);
+        stack.set(net.minecraft.core.component.DataComponents.UNBREAKABLE,
+                new net.minecraft.world.item.component.Unbreakable(true));
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putInt("Form", 0);
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
+        return stack;
+    }
+
+    private static void armorSetData(Player player, boolean equipped) {
+        ModAttachmentsAndNetwork.TransformerState state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+        if (state.ratchetEquipped() != equipped) {
+            player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, state.withRatchetEquipped(equipped));
+        }
+        syncEnergon(player);
+    }
+
     public static void playSoundAt(Player player, BlockPos pos, net.minecraft.sounds.SoundEvent sound) {
         player.level().playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
+    public static void writeFormToArmor(Player player, int form) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (!(chest.getItem() instanceof RatchetArmorItem)) {
+            return;
+        }
+        net.minecraft.nbt.CompoundTag tag = chest.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+        tag.putInt("Form", form);
+        chest.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+    }
+
+    public static void playTransformSound(Player player) {
+        player.level().playSound(null, player.blockPosition(),
+                TransformerRegistry.RATCHET_TRANSFORM_SOUND.get(), SoundSource.PLAYERS, 1.4F, 1.0F);
     }
 }

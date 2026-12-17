@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -71,6 +72,33 @@ public final class TransformerRegistry {
     public static final DeferredItem<EnergonCubeItem> ENERGON_RATION =
             ITEMS.register("energon_ration", () -> new EnergonCubeItem(new Item.Properties().stacksTo(16)));
 
+    public static final net.minecraft.world.item.ArmorMaterial ENERGON_ARMOR_MATERIAL =
+            new net.minecraft.world.item.ArmorMaterial(
+                    Map.of(
+                            ArmorItem.Type.BOOTS, 3,
+                            ArmorItem.Type.LEGGINGS, 6,
+                            ArmorItem.Type.CHESTPLATE, 8,
+                            ArmorItem.Type.HELMET, 3),
+                    18,
+                    net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE,
+                    () -> net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.world.item.Items.AMETHYST_SHARD),
+                    List.of(new net.minecraft.world.item.ArmorMaterial.Layer(
+                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TransformersG1Mod.MODID, "energon"))),
+                    3.0F,
+                    0.1F);
+
+    public static final net.minecraft.core.Holder<net.minecraft.world.item.ArmorMaterial> ENERGON_ARMOR_MATERIAL_HOLDER =
+            net.minecraft.core.Holder.direct(ENERGON_ARMOR_MATERIAL);
+
+    public static final DeferredItem<RatchetArmorItem> RATCHET_HELMET =
+            ITEMS.register("ratchet_helmet", () -> new RatchetArmorItem(ArmorItem.Type.HELMET, armorProps()));
+    public static final DeferredItem<RatchetArmorItem> RATCHET_CHESTPLATE =
+            ITEMS.register("ratchet_chestplate", () -> new RatchetArmorItem(ArmorItem.Type.CHESTPLATE, armorProps()));
+    public static final DeferredItem<RatchetArmorItem> RATCHET_LEGGINGS =
+            ITEMS.register("ratchet_leggings", () -> new RatchetArmorItem(ArmorItem.Type.LEGGINGS, armorProps()));
+    public static final DeferredItem<RatchetArmorItem> RATCHET_BOOTS =
+            ITEMS.register("ratchet_boots", () -> new RatchetArmorItem(ArmorItem.Type.BOOTS, armorProps()));
+
     public static final DeferredHolder<Block, EnergonCubeBlock> ENERGON_CUBE_BLOCK =
             BLOCKS.register("energon_cube", () -> new EnergonCubeBlock());
 
@@ -126,6 +154,10 @@ public final class TransformerRegistry {
     private static TransformerData registerTransformer(TransformerData data) {
         TRANSFORMERS.put(data.name(), data);
         return data;
+    }
+
+    private static Item.Properties armorProps() {
+        return new Item.Properties().rarity(net.minecraft.world.item.Rarity.EPIC);
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> registerSound(String name) {

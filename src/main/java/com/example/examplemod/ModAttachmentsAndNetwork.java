@@ -18,30 +18,36 @@ public final class ModAttachmentsAndNetwork {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, TransformersG1Mod.MODID);
 
-    public record TransformerState(int transformerIndex, int form, float energon, String currentTrack) {
+    public record TransformerState(int transformerIndex, int form, float energon, String currentTrack,
+                                   boolean ratchetEquipped) {
         public static final Codec<TransformerState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.INT.fieldOf("transformer").forGetter(TransformerState::transformerIndex),
                 Codec.INT.fieldOf("form").forGetter(TransformerState::form),
                 Codec.FLOAT.fieldOf("energon").forGetter(TransformerState::energon),
-                Codec.STRING.optionalFieldOf("track", "").forGetter(TransformerState::currentTrack)
+                Codec.STRING.optionalFieldOf("track", "").forGetter(TransformerState::currentTrack),
+                Codec.BOOL.optionalFieldOf("ratchet_equipped", false).forGetter(TransformerState::ratchetEquipped)
         ).apply(instance, TransformerState::new));
 
-        public static final TransformerState DEFAULT = new TransformerState(0, 0, 100.0F, "");
+        public static final TransformerState DEFAULT = new TransformerState(0, 0, 100.0F, "", false);
 
         public TransformerState withEnergon(float value) {
-            return new TransformerState(transformerIndex, form, value, currentTrack);
+            return new TransformerState(transformerIndex, form, value, currentTrack, ratchetEquipped);
         }
 
         public TransformerState withForm(int value) {
-            return new TransformerState(transformerIndex, value, energon, currentTrack);
+            return new TransformerState(transformerIndex, value, energon, currentTrack, ratchetEquipped);
         }
 
         public TransformerState withTransformer(int index) {
-            return new TransformerState(index, form, energon, currentTrack);
+            return new TransformerState(index, form, energon, currentTrack, ratchetEquipped);
         }
 
         public TransformerState withTrack(String value) {
-            return new TransformerState(transformerIndex, form, energon, value);
+            return new TransformerState(transformerIndex, form, energon, value, ratchetEquipped);
+        }
+
+        public TransformerState withRatchetEquipped(boolean value) {
+            return new TransformerState(transformerIndex, form, energon, currentTrack, value);
         }
     }
 

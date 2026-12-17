@@ -33,14 +33,22 @@ public class TransformersG1Mod {
         NeoForge.EVENT_BUS.addListener(this::onPlayerLogin);
         NeoForge.EVENT_BUS.addListener(this::onPlayerRespawn);
         NeoForge.EVENT_BUS.addListener(this::onPlayerChangedDimension);
+        NeoForge.EVENT_BUS.addListener(this::onPlayerTick);
 
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             NeoForge.EVENT_BUS.addListener(EnergonHudAndCamera::onClientTick);
             NeoForge.EVENT_BUS.addListener(EnergonHudAndCamera::onCameraAngles);
+            NeoForge.EVENT_BUS.addListener(EnergonHudAndCamera::onRenderPlayerPre);
+            NeoForge.EVENT_BUS.addListener(EnergonHudAndCamera::onRenderPlayerPost);
             modEventBus.addListener(EnergonHudAndCamera::onRegisterGuiLayers);
             modEventBus.addListener(EnergonHudAndCamera::onRegisterRenderers);
+            modEventBus.addListener(EnergonHudAndCamera::onAddLayers);
             modEventBus.addListener(ModKeyBindings::onRegisterKeys);
         }
+    }
+
+    private void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        TransformerActionHandler.enforceRatchetArmor(event.getEntity());
     }
 
     private void registerAttributes(EntityAttributeCreationEvent event) {
@@ -58,6 +66,7 @@ public class TransformersG1Mod {
     }
 
     private void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        TransformerActionHandler.enforceRatchetArmor(event.getEntity());
         TransformerActionHandler.syncEnergon(event.getEntity());
     }
 

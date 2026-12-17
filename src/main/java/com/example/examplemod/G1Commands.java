@@ -8,6 +8,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
@@ -23,6 +24,12 @@ public final class G1Commands {
 
     public static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("g1")
+                .then(Commands.literal("set")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> setRatchet(ctx))))
+                .then(Commands.literal("clear")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> clearRatchet(ctx))))
                 .then(Commands.literal("form")
                         .executes(ctx -> toggleForm(ctx))
                         .then(Commands.literal("robot")
@@ -48,6 +55,18 @@ public final class G1Commands {
                                         .executes(ctx -> playMusic(ctx, StringArgumentType.getString(ctx, "track")))))
                         .then(Commands.literal("stop")
                                 .executes(ctx -> stopMusic(ctx)))));
+    }
+
+    private static int setRatchet(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        var player = EntityArgument.getPlayer(ctx, "player");
+        TransformerActionHandler.equipRatchet(player);
+        return 1;
+    }
+
+    private static int clearRatchet(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        var player = EntityArgument.getPlayer(ctx, "player");
+        TransformerActionHandler.clearRatchet(player);
+        return 1;
     }
 
     private static int toggleForm(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

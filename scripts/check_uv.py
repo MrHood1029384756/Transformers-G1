@@ -9,6 +9,7 @@ BASE = os.path.join("src", "main", "resources", "assets", "transformers_g1")
 PAIRS = {
     "ratchet": ("geo/ratchet.geo.json", "textures/entity/ratchet.png"),
     "ratchet_vehicle": ("geo/ratchet_vehicle.geo.json", "textures/entity/ratchet_vehicle.png"),
+    "ratchet_armor": ("geo/ratchet_armor.geo.json", "textures/entity/ratchet_armor.png"),
 }
 
 EPSILON = 0.51

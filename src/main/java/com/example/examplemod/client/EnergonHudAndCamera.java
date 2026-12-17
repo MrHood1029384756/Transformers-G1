@@ -15,6 +15,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
@@ -108,6 +109,33 @@ public final class EnergonHudAndCamera {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TransformerRegistry.RATCHET_ENTITY.get(), CraftformersModelRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        for (net.minecraft.client.resources.PlayerSkin.Model skin : event.getSkins()) {
+            if (event.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer playerRenderer) {
+                playerRenderer.addLayer(new RatchetPlayerLayer(playerRenderer));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
+        if (!(event.getEntity().getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem()
+                instanceof com.example.examplemod.RatchetArmorItem)) {
+            return;
+        }
+        event.getRenderer().getModel().setAllVisible(false);
+    }
+
+    @SubscribeEvent
+    public static void onRenderPlayerPost(RenderPlayerEvent.Post event) {
+        if (!(event.getEntity().getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem()
+                instanceof com.example.examplemod.RatchetArmorItem)) {
+            return;
+        }
+        event.getRenderer().getModel().setAllVisible(true);
     }
 
     private static net.minecraft.resources.ResourceLocation hudId(String path) {
