@@ -346,6 +346,23 @@ vpaint('cap_v', SILVER, SILVER_L, SILVER_D)
 vpaint('vtire', DARK, DARK, (46, 46, 50))
 vpaint('taillight', (230, 40, 36), (255, 110, 100), (160, 24, 22))
 
+# cab front face = the skin's chest pattern (silver panel, windows, waist dots)
+u, v = vu['cab']
+fx, fy = u + 28, v + 28
+drv.rectangle([fx, fy, fx + 39, fy + 31], fill=RED + (255,))
+drv.rectangle([fx + 14, fy + 3, fx + 25, fy + 28], fill=SILVER + (255,))
+drv.rectangle([fx + 14, fy + 3, fx + 25, fy + 28], outline=RED_D + (255,), width=1)
+drv.rectangle([fx + 16, fy + 5, fx + 19, fy + 11], fill=GLASS_L + (255,))
+drv.rectangle([fx + 20, fy + 5, fx + 23, fy + 11], fill=GLASS_L + (255,))
+drv.rectangle([fx + 16, fy + 5, fx + 19, fy + 11], outline=BLUE_D + (255,), width=1)
+drv.rectangle([fx + 20, fy + 5, fx + 23, fy + 11], outline=BLUE_D + (255,), width=1)
+drv.rectangle([fx + 16, fy + 23, fx + 18, fy + 25], fill=(240, 200, 60) + (255,))
+drv.rectangle([fx + 21, fy + 23, fx + 23, fy + 25], fill=(240, 200, 60) + (255,))
+# cab sides: silver band like the skin's arms
+for sx in (u, u + 28 + 40):
+    drv.rectangle([sx, v + 28 + 18, sx + 27, v + 28 + 21], fill=SILVER + (255,))
+    drv.rectangle([sx, v + 28 + 22, sx + 27, v + 28 + 23], fill=BLUE + (255,))
+
 # flat pixel details
 u, v = vu['grill_v']
 fx, fy = u + 3, v + 3
@@ -354,14 +371,14 @@ for i in range(5):
 u, v = vu['windshield']
 fx, fy = u + 2, v + 2
 drv.rectangle([fx + 2, fy + 8, fx + 12, fy + 9], fill=GLASS_L + (255,))
-u, v = vu['cab']
-fx, fy = u + 28, v + 28
-drv.rectangle([fx, fy, fx + 39, fy + 3], fill=SILVER + (255,))
-drv.rectangle([fx, fy + 4, fx + 39, fy + 5], fill=BLUE + (255,))
 u, v = vu['vtire']
 for (rx, ry) in [(u, v + 14), (u + 19, v + 14)]:
     drv.rectangle([rx + 1, ry + 4, rx + 4, ry + 10], fill=SILVER_D + (255,))
-    drv.rectangle([rx + 2, ry + 6, rx + 3, ry + 8], fill=DARK + (255,))
+    drv.rectangle([rx + 2, ry + 6, rx + 3, ry + 8], fill=BLUE + (255,))
+# stacks: blue stripe near the cap like the robot's smokestacks
+u, v = vu['stack_v']
+fx, fy = u + 5, v + 5
+drv.rectangle([fx, fy + 2, fx + 4, fy + 5], fill=BLUE + (255,))
 
 img_v.save(os.path.join(TEX_DIR, 'optimus_prime_vehicle.png'))
 
