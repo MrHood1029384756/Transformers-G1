@@ -311,7 +311,8 @@ public final class DamageDecalSystem {
             return false;
         }
         boolean medic = isMedic(repairer);
-        int amount = medic ? 2 : 1;
+        boolean self = repairer == target;
+        int amount = self ? 1 : (medic ? 2 : 1);
         ModAttachmentsAndNetwork.DamageState state = target.getData(ModAttachmentsAndNetwork.DAMAGE_STATE);
         target.setData(ModAttachmentsAndNetwork.DAMAGE_STATE, state.withPart(best, bestVal - amount));
         sync(target);
@@ -323,9 +324,15 @@ public final class DamageDecalSystem {
                     8, 0.3D, 0.4D, 0.3D, 0.02D);
         }
         String partKey = partNameKey(best - 6);
-        repairer.displayClientMessage(Component.translatable(
-                "message.transformers_g1.repair_done", amount,
-                Component.translatable(partKey)), true);
+        if (self) {
+            repairer.displayClientMessage(Component.translatable(
+                    "message.transformers_g1.repair_self", amount,
+                    Component.translatable(partKey)), true);
+        } else {
+            repairer.displayClientMessage(Component.translatable(
+                    "message.transformers_g1.repair_done", amount,
+                    Component.translatable(partKey)), true);
+        }
         if (target != repairer) {
             target.displayClientMessage(Component.translatable(
                     "message.transformers_g1.repair_by",

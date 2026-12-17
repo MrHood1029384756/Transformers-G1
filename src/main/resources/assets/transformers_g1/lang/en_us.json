@@ -70,5 +70,7 @@
   "message.transformers_g1.repair_by": "%s repaired your burns",
   "message.transformers_g1.repair_need_iron": "Need %s iron ingots to repair burns",
   "message.transformers_g1.repair_no_damage": "No burn damage to repair",
-  "message.transformers_g1.repair_target_clean": "Target has no burn damage"
+  "message.transformers_g1.repair_target_clean": "Target has no burn damage",
+  "message.transformers_g1.repair_self": "Self-repair (low efficiency): sealed %s burn(s): %s",
+  "message.transformers_g1.energon_starving": "Energon depleted! You are starving — refill with energon!"
 }

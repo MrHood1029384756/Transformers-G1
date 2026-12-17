@@ -8,14 +8,14 @@ from PIL import Image, ImageDraw
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'transformers_g1')
 DATA = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'data', 'transformers_g1')
 
-METAL = (108, 118, 130, 255)
-DARK_METAL = (58, 64, 74, 255)
-LIGHT_METAL = (158, 168, 180, 255)
-GLASS = (168, 226, 246, 120)
-GLASS_EDGE = (210, 240, 252, 190)
-CORE_PINK = (238, 92, 214, 255)
-CORE_DEEP = (168, 40, 168, 255)
-CORE_GLOW = (255, 190, 240, 255)
+METAL = (198, 202, 208, 255)
+DARK_METAL = (104, 110, 120, 255)
+LIGHT_METAL = (232, 234, 240, 255)
+GLASS = (170, 214, 240, 66)
+GLASS_EDGE = (222, 242, 252, 130)
+CORE_PINK = (222, 104, 240, 255)
+CORE_DEEP = (142, 52, 200, 255)
+CORE_GLOW = (244, 214, 255, 255)
 
 
 def shade(c, f):

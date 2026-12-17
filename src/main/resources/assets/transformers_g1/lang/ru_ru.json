@@ -70,5 +70,7 @@
   "message.transformers_g1.repair_by": "%s запаял ваши прожоги",
   "message.transformers_g1.repair_need_iron": "Нужно %s железных слитка для пайки прожогов",
   "message.transformers_g1.repair_no_damage": "Прожогов нет — ремонт не нужен",
-  "message.transformers_g1.repair_target_clean": "У цели нет прожогов"
+  "message.transformers_g1.repair_target_clean": "У цели нет прожогов",
+  "message.transformers_g1.repair_self": "Само-ремонт (малая эффективность): запаяно прожогов: %s (%s)",
+  "message.transformers_g1.energon_starving": "Энергон закончился! Вы умираете от голода — пополните энергон!"
 }

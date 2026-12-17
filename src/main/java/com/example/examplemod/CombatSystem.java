@@ -369,7 +369,24 @@ public final class CombatSystem {
         vehicleRam(player, state);
         vehicleSteam(player, state);
         giantFootsteps(player, state);
+        energonStarvation(player);
         DamageDecalSystem.tick(player);
+    }
+
+    private static void energonStarvation(Player player) {
+        ModAttachmentsAndNetwork.TransformerState state =
+                player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+        if (!state.ratchetEquipped() || state.energon() > 0.0F) {
+            return;
+        }
+        if (player.isCreative() || player.isSpectator() || player.getAbilities().invulnerable) {
+            return;
+        }
+        if (player.tickCount % 40 == 0) {
+            player.hurt(player.level().damageSources().starve(), 2.0F);
+            player.displayClientMessage(
+                    Component.translatable("message.transformers_g1.energon_starving"), true);
+        }
     }
 
     private static final java.util.Map<java.util.UUID, Vec3> STEP_TRACKER = new java.util.HashMap<>();
