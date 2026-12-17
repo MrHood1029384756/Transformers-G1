@@ -96,6 +96,11 @@ public final class CombatSystem {
                         player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, state.withTrailer(attached));
                         TransformerActionHandler.writeCombatToArmor(player);
                         TransformerActionHandler.syncEnergon(player);
+                        if (attached) {
+                            VehicleSeats.spawnTrailerSeats(player);
+                        } else {
+                            VehicleSeats.removeTrailerSeats(player);
+                        }
                         player.displayClientMessage(Component.translatable(attached
                                 ? "message.transformers_g1.trailer_attached"
                                 : "message.transformers_g1.trailer_detached"), true);
@@ -423,6 +428,14 @@ public final class CombatSystem {
 
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (blocksWorld(event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
+        if (event.getTarget() instanceof Player vehicle
+                && !event.getLevel().isClientSide
+                && vehicle.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).ratchetEquipped()
+                && vehicle.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).form() == 1) {
+            VehicleSeats.handleBoarding(event.getEntity(), vehicle);
             event.setCanceled(true);
         }
     }

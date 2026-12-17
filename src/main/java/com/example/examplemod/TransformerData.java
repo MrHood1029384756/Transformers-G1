@@ -19,7 +19,8 @@ public record TransformerData(
         float vehicleHeight,
         Supplier<SoundEvent> transformSound,
         CombatStats stats,
-        CombatStance combatStance) {
+        CombatStance combatStance,
+        int vehicleSeats) {
 
     public static TransformerData of(String name,
                                      float robotWidth,
@@ -41,7 +42,18 @@ public record TransformerData(
                 vehicleHeight,
                 transformSound,
                 stats,
-                CombatStance.DEFAULT);
+                CombatStance.DEFAULT,
+                vehicleSeatsFor(name));
+    }
+
+    private static int vehicleSeatsFor(String name) {
+        return switch (name) {
+            case "ratchet" -> 6;
+            case "optimus_prime" -> 2;
+            case "soundwave" -> 4;
+            case "megatron" -> 2;
+            default -> 0;
+        };
     }
 
     private static ResourceLocation rl(String path) {

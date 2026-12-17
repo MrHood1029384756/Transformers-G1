@@ -89,7 +89,7 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         poseStack.pushPose();
         applyGeoOrientation(poseStack);
         prepBoneMatrix(poseStack, hand);
-        poseStack.translate(-0.05D, 0.1D, 0.0D);
+        poseStack.translate(0.1D, -0.6875D, 0.1D);
         this.renderer.reRender(axe, poseStack, bufferSource, animatable, renderType, null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         poseStack.popPose();

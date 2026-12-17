@@ -1,5 +1,22 @@
 {
   "variants": {
-    "": { "model": "transformers_g1:block/energon_cube" }
+    "charge=0": {
+      "model": "transformers_g1:block/energon_cube"
+    },
+    "charge=1": {
+      "model": "transformers_g1:block/energon_cube"
+    },
+    "charge=2": {
+      "model": "transformers_g1:block/energon_cube"
+    },
+    "charge=3": {
+      "model": "transformers_g1:block/energon_cube"
+    },
+    "charge=4": {
+      "model": "transformers_g1:block/energon_cube"
+    },
+    "charge=5": {
+      "model": "transformers_g1:block/energon_cube"
+    }
   }
 }

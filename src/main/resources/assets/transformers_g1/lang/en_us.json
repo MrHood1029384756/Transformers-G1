@@ -38,5 +38,19 @@
   "message.transformers_g1.trailer_attached": "Combat trailer attached",
   "message.transformers_g1.trailer_detached": "Combat trailer detached",
   "message.transformers_g1.station_summoned": "Med station deployed",
-  "message.transformers_g1.station_recalled": "Med station recalled"
+  "message.transformers_g1.station_recalled": "Med station recalled",
+  "hud.transformers_g1.speed": "Speed: %s km/h",
+  "hud.transformers_g1.cube_converting": "Converting energon: %s%%",
+  "hud.transformers_g1.cube_charged": "Energon charge: %s/%s",
+  "hud.transformers_g1.cube_loading": "Loading resources...",
+  "message.transformers_g1.energon_humans_only": "Only Transformers can drink energon!",
+  "message.transformers_g1.seat_mounted": "You boarded as a passenger",
+  "message.transformers_g1.seats_full": "All seats are taken",
+  "tooltip.transformers_g1.energon_cube_charged": "Charged: %s/%s sips (RMB — drink, Shift+RMB — place)",
+  "tooltip.transformers_g1.energon_cube_empty": "Empty cube. Fill it with energy, fuel or crystals",
+  "entity.transformers_g1.seat": "Seat",
+  "item.transformers_g1.morph_optimus_prime": "Morph: Optimus Prime",
+  "item.transformers_g1.morph_ratchet": "Morph: Ratchet",
+  "item.transformers_g1.morph_megatron": "Morph: Megatron",
+  "item.transformers_g1.morph_soundwave": "Morph: Soundwave"
 }

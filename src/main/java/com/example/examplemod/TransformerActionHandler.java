@@ -64,6 +64,12 @@ public final class TransformerActionHandler {
         if (player.getVehicle() instanceof RatchetEntity ratchet) {
             ratchet.setForm(newForm);
         }
+        if (newForm == 1) {
+            VehicleSeats.spawnVehicleSeats(player);
+        } else {
+            VehicleSeats.removeVehicleSeats(player);
+            VehicleSeats.removeTrailerSeats(player);
+        }
         player.refreshDimensions();
         return true;
     }
@@ -216,6 +222,8 @@ public final class TransformerActionHandler {
         player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
                 state.withCombat(CombatStance.DEFAULT, false).withTrailer(false));
         armorSetData(player, false);
+        VehicleSeats.removeVehicleSeats(player);
+        VehicleSeats.removeTrailerSeats(player);
         if (had) {
             clearStatsModifiers(player);
             player.refreshDimensions();

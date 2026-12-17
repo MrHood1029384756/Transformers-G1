@@ -38,5 +38,19 @@
   "message.transformers_g1.trailer_attached": "Боевой прицеп прицеплен",
   "message.transformers_g1.trailer_detached": "Боевой прицеп отцеплен",
   "message.transformers_g1.station_summoned": "Медстанция развёрнута",
-  "message.transformers_g1.station_recalled": "Медстанция отозвана"
+  "message.transformers_g1.station_recalled": "Медстанция отозвана",
+  "hud.transformers_g1.speed": "Скорость: %s км/ч",
+  "hud.transformers_g1.cube_converting": "Конвертация энергона: %s%%",
+  "hud.transformers_g1.cube_charged": "Заряд энергона: %s/%s",
+  "hud.transformers_g1.cube_loading": "Загрузка сырья...",
+  "message.transformers_g1.energon_humans_only": "Только трансформеры могут пить энергон!",
+  "message.transformers_g1.seat_mounted": "Вы сели как пассажир",
+  "message.transformers_g1.seats_full": "Все места заняты",
+  "tooltip.transformers_g1.energon_cube_charged": "Заряжен: %s/%s глотков (ПКМ — пить, Shift+ПКМ — поставить)",
+  "tooltip.transformers_g1.energon_cube_empty": "Пустой куб. Заправьте энергией, топливом или кристаллами",
+  "entity.transformers_g1.seat": "Место",
+  "item.transformers_g1.morph_optimus_prime": "Морф: Оптимус Прайм",
+  "item.transformers_g1.morph_ratchet": "Морф: Рэтчет",
+  "item.transformers_g1.morph_megatron": "Морф: Мегатрон",
+  "item.transformers_g1.morph_soundwave": "Морф: Саундвейв"
 }

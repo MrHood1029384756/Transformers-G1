@@ -24,6 +24,9 @@ public final class EnergonHudAndCamera {
     private static boolean hadChestArmor = false;
     private static int lastArmorForm = -1;
     private static String lastArmorTransformer = null;
+    private static double lastPosX = Double.NaN;
+    private static double lastPosZ = Double.NaN;
+    private static double speedKmh = 0.0D;
 
     private EnergonHudAndCamera() {
     }
@@ -82,6 +85,60 @@ public final class EnergonHudAndCamera {
     public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(EnergonHudAndCamera.hudId("energon_bar"),
                 EnergonHudAndCamera::renderEnergonBar);
+        event.registerAboveAll(EnergonHudAndCamera.hudId("speedometer"),
+                EnergonHudAndCamera::renderSpeedometer);
+        event.registerAboveAll(EnergonHudAndCamera.hudId("energon_cube_info"),
+                EnergonHudAndCamera::renderEnergonCubeInfo);
+    }
+
+    private static void renderSpeedometer(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || ClientState.form() != 1) {
+            return;
+        }
+        if (!(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                .getItem() instanceof com.example.examplemod.RatchetArmorItem)) {
+            return;
+        }
+        int speed = (int) Math.round(speedKmh);
+        String text = Component.translatable("hud.transformers_g1.speed", speed).getString();
+        int textWidth = mc.font.width(text);
+        int x = guiGraphics.guiWidth() / 2 - textWidth / 2 - 6;
+        int y = guiGraphics.guiHeight() - 46;
+        RenderSystem.enableBlend();
+        guiGraphics.fill(x, y, x + textWidth + 12, y + 13, 0x90101420);
+        int color = speed > 80 ? 0xFFE05040 : (speed > 40 ? 0xFFE0B020 : 0xFF7CE070);
+        guiGraphics.drawString(mc.font, text, x + 6, y + 3, color, true);
+        RenderSystem.disableBlend();
+    }
+
+    private static void renderEnergonCubeInfo(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || mc.hitResult == null
+                || !(mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)
+                || !(mc.level.getBlockState(hit.getBlockPos())
+                        .getBlock() instanceof com.example.examplemod.EnergonCubeBlock)) {
+            return;
+        }
+        if (!(mc.level.getBlockEntity(hit.getBlockPos())
+                instanceof com.example.examplemod.EnergonCubeBlockEntity cube)) {
+            return;
+        }
+        Component text;
+        if (cube.isProcessing()) {
+            text = Component.translatable("hud.transformers_g1.cube_converting",
+                    Math.round(cube.progress() * 100.0F));
+        } else if (cube.getSips() > 0) {
+            text = Component.translatable("hud.transformers_g1.cube_charged",
+                    cube.getSips(), com.example.examplemod.EnergonCubeBlockEntity.MAX_SIPS);
+        } else if (cube.getEnergy() > 0 || cube.getFluid() > 0 || cube.getCrystals() > 0) {
+            text = Component.translatable("hud.transformers_g1.cube_loading");
+        } else {
+            return;
+        }
+        int x = guiGraphics.guiWidth() / 2 - mc.font.width(text) / 2;
+        int y = guiGraphics.guiHeight() / 2 + 14;
+        guiGraphics.drawString(mc.font, text, x, y, 0xFFE85CD6, true);
     }
 
     private static void renderEnergonBar(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
@@ -132,6 +189,21 @@ public final class EnergonHudAndCamera {
         }
         net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.isAddedToLevel()) {
+            if (lastPosX == Double.NaN || java.lang.Double.isNaN(lastPosX)) {
+                lastPosX = player.getX();
+                lastPosZ = player.getZ();
+            } else {
+                double dx = player.getX() - lastPosX;
+                double dz = player.getZ() - lastPosZ;
+                lastPosX = player.getX();
+                lastPosZ = player.getZ();
+                double blocksPerTick = Math.sqrt(dx * dx + dz * dz);
+                double target = blocksPerTick * 72.0D;
+                speedKmh += (target - speedKmh) * 0.25D;
+                if (speedKmh < 0.05D) {
+                    speedKmh = 0.0D;
+                }
+            }
             net.minecraft.world.item.ItemStack chest =
                     player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
             boolean hasArmor = chest.getItem() instanceof com.example.examplemod.RatchetArmorItem;
@@ -168,6 +240,9 @@ public final class EnergonHudAndCamera {
         event.registerEntityRenderer(TransformerRegistry.RATCHET_ENTITY.get(), CraftformersModelRenderer::new);
         event.registerEntityRenderer(TransformerRegistry.LASER_BOLT.get(), LaserBoltRenderer::new);
         event.registerEntityRenderer(TransformerRegistry.MED_STATION.get(), MedStationRenderer::new);
+        event.registerEntityRenderer(TransformerRegistry.SEAT_ENTITY.get(), SeatRenderer::new);
+        event.registerBlockEntityRenderer(TransformerRegistry.ENERGON_CUBE_ENTITY.get(),
+                context -> new EnergonCubeRenderers.BlockRenderer());
     }
 
     @SubscribeEvent
@@ -184,6 +259,12 @@ public final class EnergonHudAndCamera {
                 return new software.bernie.geckolib.renderer.GeoItemRenderer<>(new BlasterGeoModel());
             }
         }, TransformerRegistry.RATCHET_BLASTER.get());
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return new EnergonCubeRenderers.ItemRenderer();
+            }
+        }, TransformerRegistry.ENERGON_CUBE_ITEM.get());
     }
 
     public static class BlasterGeoModel extends software.bernie.geckolib.model.GeoModel<com.example.examplemod.BlasterItem> {

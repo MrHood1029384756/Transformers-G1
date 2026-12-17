@@ -55,6 +55,10 @@ public final class TransformerRegistry {
 
     public static final Map<String, Supplier<SoundEvent>> MUSIC = musicTracks();
 
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> GEM_TAG =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "gems"));
+
     public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> CYBERTRONIAN_WEAPON_TAG =
             net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
                     TransformersG1Mod.id("cybertronian_weapon"));
@@ -211,8 +215,35 @@ public final class TransformerRegistry {
     public static final DeferredHolder<Block, EnergonCubeBlock> ENERGON_CUBE_BLOCK =
             BLOCKS.register("energon_cube", () -> new EnergonCubeBlock());
 
-    public static final DeferredItem<BlockItem> ENERGON_CUBE_ITEM =
-            ITEMS.registerSimpleBlockItem("energon_cube", ENERGON_CUBE_BLOCK);
+    public static final DeferredItem<EnergonCubeBlockItem> ENERGON_CUBE_ITEM =
+            ITEMS.register("energon_cube", () -> new EnergonCubeBlockItem(ENERGON_CUBE_BLOCK.get(),
+                    new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE)));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergonCubeBlockEntity>> ENERGON_CUBE_ENTITY =
+            BLOCK_ENTITIES.register("energon_cube", () -> BlockEntityType.Builder
+                    .of(EnergonCubeBlockEntity::new, ENERGON_CUBE_BLOCK.get())
+                    .build(null));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SeatEntity>> SEAT_ENTITY =
+            ENTITIES.register("seat", () -> EntityType.Builder
+                    .<SeatEntity>of(SeatEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F)
+                    .clientTrackingRange(10)
+                    .updateInterval(3)
+                    .build("seat"));
+
+    public static final Map<String, DeferredItem<MorphItem>> MORPH_ITEMS = morphItems();
+
+    private static Map<String, DeferredItem<MorphItem>> morphItems() {
+        Map<String, DeferredItem<MorphItem>> map = new LinkedHashMap<>();
+        for (String name : TRANSFORMERS.keySet()) {
+            final String transformerName = name;
+            map.put(name, ITEMS.register("morph_" + name,
+                    () -> new MorphItem(new Item.Properties().stacksTo(1)
+                            .rarity(net.minecraft.world.item.Rarity.EPIC), transformerName)));
+        }
+        return map;
+    }
 
     public static final DeferredHolder<Block, SoundwavePlayerBlock> SOUNDWAVE_PLAYER_BLOCK =
             BLOCKS.register("soundwave_player", () -> new SoundwavePlayerBlock());
@@ -224,21 +255,6 @@ public final class TransformerRegistry {
             BLOCK_ENTITIES.register("soundwave_player", () -> BlockEntityType.Builder
                     .of(SoundwavePlayerBlockEntity::new, SOUNDWAVE_PLAYER_BLOCK.get())
                     .build(null));
-
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> G1_TAB =
-            TABS.register("g1", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.transformers_g1"))
-                    .icon(() -> new ItemStack(RATCHET_SPAWN_EGG.get()))
-                    .displayItems((parameters, output) -> {
-                        output.accept(RATCHET_SPAWN_EGG.get());
-                        output.accept(ENERGON_RATION.get());
-                        output.accept(ION_BLASTER.get());
-                        output.accept(RATCHET_BLASTER.get());
-                        output.accept(SOUNDWAVE_BLASTER.get());
-                        output.accept(ENERGON_CUBE_ITEM.get());
-                        output.accept(SOUNDWAVE_PLAYER_ITEM.get());
-                    })
-                    .build());
 
     private TransformerRegistry() {
     }

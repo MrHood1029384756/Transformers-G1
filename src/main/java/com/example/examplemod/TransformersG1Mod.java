@@ -14,6 +14,10 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public class TransformersG1Mod {
     public static final String MODID = "transformers_g1";
 
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> FUEL_FLUID_TAG =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", "fuels"));
+
     public static net.minecraft.resources.ResourceLocation id(String path) {
         return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, path);
     }
@@ -25,6 +29,9 @@ public class TransformersG1Mod {
         TransformerRegistry.BLOCK_ENTITIES.register(modEventBus);
         TransformerRegistry.SOUNDS.register(modEventBus);
         TransformerRegistry.TABS.register(modEventBus);
+        ModCreativeTabs.TABS.register(modEventBus);
+
+        modEventBus.addListener(this::registerCapabilities);
         ModAttachmentsAndNetwork.ATTACHMENTS.register(modEventBus);
 
         modEventBus.addListener(ModAttachmentsAndNetwork::registerPayloads);
@@ -51,6 +58,18 @@ public class TransformersG1Mod {
     private void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         TransformerActionHandler.enforceRatchetArmor(event.getEntity());
         CombatSystem.tickPlayer(event.getEntity());
+    }
+
+    private void registerCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK,
+                TransformerRegistry.ENERGON_CUBE_ENTITY.get(),
+                (be, side) -> be.energyStorage());
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK,
+                TransformerRegistry.ENERGON_CUBE_ENTITY.get(),
+                (be, side) -> be.fluidHandler());
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                TransformerRegistry.ENERGON_CUBE_ENTITY.get(),
+                (be, side) -> be.itemHandler());
     }
 
     private void registerAttributes(EntityAttributeCreationEvent event) {
