@@ -97,8 +97,8 @@ alt_geo = {
     "minecraft:geometry": [{
         "description": {
             "identifier": "geometry.alt_parts",
-            "texture_width": 64,
-            "texture_height": 64,
+            "texture_width": 128,
+            "texture_height": 128,
             "visible_bounds_width": 6.0,
             "visible_bounds_height": 4.0,
             "visible_bounds_offset": [0, 1.5, 0]
@@ -144,9 +144,17 @@ alt_geo = {
             ]),
             bone("ratchet_tool", "right_arm", [-6, 13, 0],
                  [cube((-7.2, 11.5, -4.5), (2.5, 3, 6), (0, 52))]),
-            bone("seeker_null_rays_right", "right_arm", [-6, 14, 0],
+            bone("seeker_robot_wings", "body", [0, 22, 2], [
+                cube((-16, 10, 2.5), (12, 18, 1.2), (64, 0),
+                     rotation=(10, 22, -12), pivot=(-4, 20, 2.5)),
+                cube((4, 10, 2.5), (12, 18, 1.2), (64, 0),
+                     rotation=(10, -22, 12), pivot=(4, 20, 2.5)),
+                cube((-8, 4, 2.5), (5, 9, 1), (92, 0)),
+                cube((3, 4, 2.5), (5, 9, 1), (92, 0))
+            ]),
+            bone("null_ray_right", "right_arm", [-6, 14, 0],
                  [cube((-7.6, 13, -3), (2, 2, 6), (48, 0))]),
-            bone("seeker_null_rays_left", "left_arm", [6, 14, 0],
+            bone("null_ray_left", "left_arm", [6, 14, 0],
                  [cube((5.6, 13, -3), (2, 2, 6), (48, 0))]),
             bone("shoulder_cannon", "body", [-6, 24, 0],
                  [cube((-7, 23, -3), (2, 3, 6), (49, 28))]),
@@ -318,9 +326,9 @@ with open(os.path.join(GEO_DIR, "ratchet_van.geo.json"), "w") as f:
     json.dump(van_geo, f, indent=2)
 
 # ---------------------------------------------------------------------------
-# 2d. starscream_jet.geo.json - dedicated G1 F-15 Eagle fighter (128x128)
-#     Exact hitbox proportions: wingspan X -16..+16 = 32px = 2.0 blocks,
-#     tail fins up to Y = 48 = 3.0 blocks, ground at Y = 0, nose at -Z.
+# 2d. starscream_jet.geo.json - G1 F-15 Eagle fighter (128x128)
+#     Proper F-15 proportions: wingspan X -24..+24 = 48px = 3.0 blocks,
+#     tail fins up to Y = 28 = 1.75 blocks, ground at Y = 0, nose at -Z.
 # ---------------------------------------------------------------------------
 jet_geo = {
     "format_version": "1.12.0",
@@ -330,42 +338,44 @@ jet_geo = {
             "texture_width": 128,
             "texture_height": 128,
             "visible_bounds_width": 5.0,
-            "visible_bounds_height": 3.5,
-            "visible_bounds_offset": [0, 1.5, 0]
+            "visible_bounds_height": 2.5,
+            "visible_bounds_offset": [0, 1.0, 0]
         },
         "bones": [
             bone("jet_root", None, [0, 0, 0]),
-            bone("fuselage", "jet_root", [0, 18, -8], [
-                cube((-6, 12, -16), (12, 8, 34), (0, 0)),
-                cube((-4.5, 13, -25), (9, 6, 9), (0, 42)),
-                cube((-3, 14, -33), (6, 4.5, 8), (36, 42)),
-                cube((-1.5, 15, -40), (3, 3, 7), (64, 42)),
-                cube((-3.5, 20, -20), (7, 5, 15), (84, 0)),
-                cube((-9.5, 12, -15), (3.5, 8, 18), (0, 58)),
-                cube((6, 12, -15), (3.5, 8, 18), (44, 58)),
-                cube((-5, 13, 18), (4, 6, 6), (84, 20)),
-                cube((1, 13, 18), (4, 6, 6), (104, 20))
+            bone("fuselage", "jet_root", [0, 10, 0], [
+                cube((-6, 8, -12), (12, 6, 26), (0, 0)),
+                cube((-9.5, 8, -14), (3.5, 6, 22), (0, 34)),
+                cube((6, 8, -14), (3.5, 6, 22), (52, 34)),
+                cube((-4.5, 9, -20), (9, 4.5, 8), (0, 64)),
+                cube((-3, 9.5, -27), (6, 3.5, 7), (36, 64)),
+                cube((-1.5, 10, -33), (3, 2.5, 6), (64, 64)),
+                cube((-3, 13.5, -18), (6, 3.5, 13), (84, 0)),
+                cube((-5, 9, 14), (4, 4, 4), (84, 18)),
+                cube((1, 9, 14), (4, 4, 4), (102, 18))
             ]),
-            bone("wings", "fuselage", [0, 17, 0], [
-                cube((-16, 16.5, -4), (6.5, 1.5, 18), (0, 84)),
-                cube((9.5, 16.5, -4), (6.5, 1.5, 18), (50, 84)),
-                cube((-13, 16.5, -10), (3.5, 1.5, 6), (0, 104)),
-                cube((9.5, 16.5, -10), (3.5, 1.5, 6), (20, 104)),
-                cube((-12.5, 13.5, -2), (2, 3, 8), (84, 34)),
-                cube((10.5, 13.5, -2), (2, 3, 8), (84, 52)),
-                cube((-14, 15.5, 14), (8, 1.5, 8), (40, 104)),
-                cube((6, 15.5, 14), (8, 1.5, 8), (72, 104))
+            bone("wings", "fuselage", [0, 12, 0], [
+                cube((-16, 12, -5), (10, 1.2, 17), (0, 78)),
+                cube((6, 12, -5), (10, 1.2, 17), (56, 78)),
+                cube((-21, 12, -1), (5, 1.2, 13), (0, 98)),
+                cube((16, 12, -1), (5, 1.2, 13), (38, 98)),
+                cube((-24, 12, 3), (3, 1.2, 9), (0, 114)),
+                cube((21, 12, 3), (3, 1.2, 9), (26, 114)),
+                cube((-14, 10, -4), (1.8, 1.8, 12), (84, 28)),
+                cube((12.2, 10, -4), (1.8, 1.8, 12), (84, 44)),
+                cube((-14, 11.5, 11), (8, 1, 7), (56, 98)),
+                cube((6, 11.5, 11), (8, 1, 7), (88, 98))
             ]),
-            bone("tail_fins", "fuselage", [0, 20, 15], [
-                cube((-6.5, 20, 10), (1.5, 28, 10), (104, 70),
-                     rotation=(0, 0, -10), pivot=(-5.75, 20, 15)),
-                cube((5, 20, 10), (1.5, 28, 10), (104, 70),
-                     rotation=(0, 0, 10), pivot=(5.75, 20, 15))
+            bone("tail_fins", "fuselage", [0, 14, 9.5], [
+                cube((-6.5, 14, 5), (1.2, 13, 9), (104, 64),
+                     rotation=(0, 0, -8), pivot=(-6, 14, 9.5)),
+                cube((5.3, 14, 5), (1.2, 13, 9), (104, 64),
+                     rotation=(0, 0, 8), pivot=(6, 14, 9.5))
             ]),
-            bone("landing_gear", "fuselage", [0, 12, -8], [
-                cube((-1, 0, -22), (2, 12, 2), (0, 114)),
-                cube((-7, 0, 6), (2, 12, 2), (12, 114)),
-                cube((5, 0, 6), (2, 12, 2), (24, 114))
+            bone("landing_gear", "fuselage", [0, 8, 0], [
+                cube((-1, 0, -16), (2, 8, 2), (56, 112)),
+                cube((-6.5, 0, 6), (2, 8, 2), (68, 112)),
+                cube((4.5, 0, 6), (2, 8, 2), (80, 112))
             ])
         ]
     }]
@@ -1030,7 +1040,7 @@ def wheel_texture(draw, u, v, w, h, d):
     draw.rectangle([u + d, v + d + h, u + d + w - 1, v + 2 * d + h - 1], fill=TIRE, outline=(12, 12, 16), width=1)
 
 
-img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
 draw = ImageDraw.Draw(img)
 
 random.seed(7)
@@ -1094,6 +1104,19 @@ draw.rectangle([52, 4, 55, 7], fill=PURPLE)
 
 # scalpel (48,8) 0.8x0.8x7
 paint_part(draw, 48, 8, 0.8, 0.8, 7, {"all": (225, 228, 235)})
+# seeker robot wings (64,0) 12x18x1.2 (shared UV) - G1 Starscream armour
+paint_part(draw, 64, 0, 12, 18, 1.2, {"all": SGREY_W})
+ffx, ffy = 65, 2
+for i in range(0, 12, 4):
+    draw.line([(ffx + i, ffy), (ffx + i, ffy + 17)], fill=(140, 144, 154), width=1)
+draw.rectangle([ffx + 1, ffy + 2, ffx + 4, ffy + 6], fill=SRED)
+draw.rectangle([ffx + 6, ffy + 2, ffx + 10, ffy + 4], fill=(250, 250, 252))
+bfx3, bfy3 = 78, 2
+draw.rectangle([bfx3 + 1, bfy3 + 2, bfx3 + 4, bfy3 + 6], fill=SRED)
+draw.rectangle([bfx3 + 6, bfy3 + 2, bfx3 + 10, bfy3 + 4], fill=(250, 250, 252))
+# wing stabilizers (92,0) 5x9x1
+paint_part(draw, 92, 0, 5, 9, 1, {"all": SGREY_W})
+draw.rectangle([95, 3, 97, 7], fill=SRED)
 # soundwave shoulder cannon (49,28) 1.5x3x6 - silver with blue stripe
 paint_part(draw, 49, 28, 1.5, 3, 6, {"all": SILVER})
 scx, scy, _, _ = face_of(49, 28, 1.5, 3, 6, "front")
@@ -1218,10 +1241,8 @@ timg.save(os.path.join(TEX_DIR, "optimus_truck.png"))
 
 # --- starscream_jet.png (128x128) ---------------------------------------------
 JET_GREY = (203, 213, 225)
-JET_GREY_HI = (226, 232, 240)
 JET_SEAM = (148, 163, 184)
 JET_NOSE = (51, 65, 85)
-JET_NOZZLE = (30, 41, 59)
 JET_RED = (220, 38, 38)
 JET_WHITE = (250, 250, 252)
 JET_CANOPY_TOP = (245, 158, 11)
@@ -1246,13 +1267,13 @@ def jet_metal(x, y, w, h, base=JET_GREY, dark=JET_SEAM, seams=True):
             jdraw.line([(x + 1, sy), (x + w - 2, sy)], fill=JET_SEAM, width=1)
 
 
-def jet_glass(x, y, w, h, top=JET_CANOPY_TOP, bottom=JET_CANOPY_BOT):
+def jet_glass(x, y, w, h):
     w, h = int(w + 0.5), int(h + 0.5)
     for yy in range(y, y + h):
         t = (yy - y) / max(1, h - 1)
-        col = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
+        col = tuple(int(JET_CANOPY_TOP[i] + (JET_CANOPY_BOT[i] - JET_CANOPY_TOP[i]) * t) for i in range(3))
         jdraw.line([(x, yy), (x + w - 1, yy)], fill=col)
-    for s in range(-h, w, 6):
+    for s in range(-h, w, 5):
         for k in range(h):
             px, py = x + s + k, y + k
             if x <= px < x + w and y <= py < y + h:
@@ -1260,60 +1281,69 @@ def jet_glass(x, y, w, h, top=JET_CANOPY_TOP, bottom=JET_CANOPY_BOT):
     jdraw.rectangle([x, y, x + w - 1, y + h - 1], outline=(120, 80, 10), width=1)
 
 
-# fuselage main (0,0) 12x8x34 - light grey, panel seams, red stripes on sides
-jet_metal(0, 0, 92, 42)
-for fx, fy, fw in [(0, 34, 34), (46, 34, 34)]:
-    jdraw.rectangle([fx, fy + 1, fx + fw - 1, fy + 3], fill=JET_RED)
-    jdraw.rectangle([fx, fy + 4, fx + fw - 1, fy + 6], fill=JET_WHITE)
-# nose segment 2 (0,42) 9x6x9
-jet_metal(0, 42, 36, 15)
-# nose segment 3 (36,42) 6x4.5x8
-jet_metal(36, 42, 28, 13)
-# nose tip (64,42) 3x3x7 - dark grey radome
-jet_metal(64, 42, 20, 10, base=JET_NOSE, dark=(20, 30, 46), seams=False)
-# cockpit canopy (84,0) 7x5x15 - amber-gold glass
-jx, jy, _, _ = (99, 0, 7, 15)
-jet_metal(84, 0, 44, 20)
-jet_glass(99, 0, 7, 15)
-jet_glass(84, 15, 15, 5)
-jet_glass(114, 15, 15, 5)
-jet_glass(99, 15, 7, 5)
-# intakes (0,58)/(44,58) 3.5x8x18 - grey with red stripe, dark openings
-for iu in (0, 44):
-    jet_metal(iu, 58, 43, 26)
-    jdraw.rectangle([iu + 18, 76, iu + 21, 83], fill=(30, 34, 44))
-    jdraw.rectangle([iu + 2, 66, iu + 15, 68], fill=JET_RED)
-# nozzles (84,20)/(104,20) 4x6x6 - dark metal, glowing exhaust on rear face
-for nu in (84, 104):
-    jet_metal(nu, 20, 20, 12, base=(100, 108, 122), dark=(40, 46, 58), seams=False)
-    jdraw.rectangle([nu + 12, 26, nu + 15, 31], fill=(20, 24, 34))
-    jdraw.rectangle([nu + 13, 27, nu + 14, 30], fill=(255, 150, 50))
-# wings (0,84)/(50,84) 6.5x1.5x18 - grey with red/white stripes on top
-for wu in (0, 50):
-    jet_metal(wu, 84, 49, 20)
-    jdraw.rectangle([wu + 20, 88, wu + 24, 100], fill=JET_RED)
-    jdraw.rectangle([wu + 26, 88, wu + 28, 100], fill=JET_WHITE)
-# wing strakes (0,104)/(20,104) 3.5x1.5x6
-jet_metal(0, 104, 19, 8, seams=False)
-jet_metal(20, 104, 19, 8, seams=False)
-# null rays (84,34)/(84,52) 2x3x8 - purple-pink energy rays
-for ru in (84, 52):
-    jet_metal(84, ru, 20, 11, base=JET_RAY, dark=(90, 30, 150), seams=False)
-    jdraw.rectangle([89, ru + 5, 92, ru + 8], fill=JET_RAY_HI)
-# tail stabilizers (40,104)/(72,104) 8x1.5x8 - grey with red stripe
-jet_metal(40, 104, 32, 10, seams=False)
-jet_metal(72, 104, 32, 10, seams=False)
-jdraw.rectangle([56, 108, 60, 112], fill=JET_RED)
-jdraw.rectangle([88, 108, 92, 112], fill=JET_RED)
-# tail fins (104,70) 1.5x28x10 (shared) - grey, red/white band
-jet_metal(104, 70, 23, 38)
-jdraw.rectangle([107, 86, 126, 92], fill=JET_RED)
-jdraw.rectangle([107, 93, 126, 99], fill=JET_WHITE)
-# landing gear (0,114)/(12,114)/(24,114) 2x12x2 - strut with black wheel
-for gu in (0, 12, 24):
-    jet_metal(gu, 114, 8, 14, base=(180, 186, 198), dark=(90, 96, 110), seams=False)
-    jdraw.rectangle([gu + 2, 122, gu + 5, 126], fill=(20, 20, 24))
-    jdraw.point((gu + 3, 124), fill=(150, 154, 162))
+def jet_wing(u, v, w, ln):
+    jet_metal(u, v, 2 * (w + ln), 2 * ln + 14, seams=False)
+    tx, ty = int(u + ln), int(v)
+    jdraw.rectangle([tx + 1, ty + 1, tx + w - 1, ty + ln - 1], outline=JET_SEAM, width=1)
+    if w >= 5:
+        jdraw.rectangle([tx + 2, ty + 2, tx + w - 2, ty + 5], fill=JET_RED)
+        jdraw.rectangle([tx + 2, ty + 6, tx + w - 2, ty + 8], fill=JET_WHITE)
+        jdraw.rectangle([tx + 2, ty + 9, tx + w - 2, ty + 11], fill=JET_RED)
+    else:
+        jdraw.rectangle([tx + 1, ty + 2, tx + w - 1, ty + 4], fill=JET_RED)
+        jdraw.rectangle([tx + 1, ty + 5, tx + w - 1, ty + 6], fill=JET_WHITE)
+    jdraw.line([(tx, ty), (tx + w - 1, ty + ln - 1)], fill=JET_SEAM, width=1)
+
+
+# fuselage main (0,0) 12x6x26
+jet_metal(0, 0, 76, 32)
+# intakes (0,34)/(52,34) 3.5x6x22 - grey, dark openings on front face
+for iu in (0, 52):
+    jet_metal(iu, 34, 51, 28)
+    jdraw.rectangle([iu + 22, 56, iu + 26, 61], fill=(30, 34, 44))
+    jdraw.rectangle([iu + 2, 42, iu + 18, 44], fill=JET_RED)
+# nose section 1 (0,64) 9x4.5x8
+jet_metal(0, 64, 34, 13)
+# nose section 2 (36,64) 6x3.5x7
+jet_metal(36, 64, 26, 11)
+# nose tip (64,64) 3x2.5x6 - dark radome
+jet_metal(64, 64, 18, 9, base=JET_NOSE, dark=(20, 30, 46), seams=False)
+# cockpit canopy (84,0) 6x3.5x13 - amber glass
+jet_metal(84, 0, 38, 17)
+jet_glass(97, 0, 6, 13)
+jet_glass(84, 13, 13, 4)
+jet_glass(97, 13, 6, 4)
+jet_glass(110, 13, 13, 4)
+# nozzles (84,18)/(102,18) 4x4x4 - dark metal with glowing exhaust
+for nu in (84, 102):
+    jet_metal(nu, 18, 16, 8, base=(100, 108, 122), dark=(40, 46, 58), seams=False)
+    jdraw.rectangle([nu + 12, 22, nu + 15, 25], fill=(20, 24, 34))
+    jdraw.rectangle([nu + 13, 23, nu + 14, 24], fill=(255, 150, 50))
+# wings: inner (0,78)/(56,78) 10x1.2x17, mid (0,98)/(38,98) 5x1.2x13, tip (0,114)/(26,114) 3x1.2x9
+jet_wing(0, 78, 10, 17)
+jet_wing(56, 78, 10, 17)
+jet_wing(0, 98, 5, 13)
+jet_wing(38, 98, 5, 13)
+jet_wing(0, 114, 3, 9)
+jet_wing(26, 114, 3, 9)
+# null rays (84,28)/(84,44) 1.8x1.8x12 - purple-pink
+for ru in (28, 44):
+    jet_metal(84, ru, 28, 14, base=JET_RAY, dark=(90, 30, 150), seams=False)
+    jdraw.rectangle([92, ru + 5, 96, ru + 9], fill=JET_RAY_HI)
+# tail stabilizers (56,98)/(88,98) 8x1x7 - grey with red stripe
+jet_metal(56, 98, 30, 8, seams=False)
+jet_metal(88, 98, 30, 8, seams=False)
+jdraw.rectangle([70, 101, 74, 104], fill=JET_RED)
+jdraw.rectangle([102, 101, 106, 104], fill=JET_RED)
+# tail fins (104,64) 1.2x13x9 (shared) - grey with red/white band
+jet_metal(104, 64, 21, 22)
+jdraw.rectangle([106, 74, 124, 78], fill=JET_RED)
+jdraw.rectangle([106, 79, 124, 83], fill=JET_WHITE)
+# landing gear (56,112)/(68,112)/(80,112) 2x8x2 - strut with black wheel
+for gu in (56, 68, 80):
+    jet_metal(gu, 112, 8, 10, base=(180, 186, 198), dark=(90, 96, 110), seams=False)
+    jdraw.rectangle([gu + 2, 117, gu + 5, 121], fill=(20, 20, 24))
+    jdraw.point((gu + 3, 119), fill=(150, 154, 162))
 jimg.save(os.path.join(TEX_DIR, "starscream_jet.png"))
 
 # --- ratchet_van.png (128x128) -----------------------------------------------

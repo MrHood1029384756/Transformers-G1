@@ -187,11 +187,9 @@ public final class ClientEvents {
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
         poseStack.scale(scale, scale, scale);
         RENDERER.render(baked, poseStack, bufferSource, animatable, partialTick, packedLight);
-        if (data.isVehicle() && data.character() == TransformerCharacter.STARSCREAM) {
-            RENDERER.reRender(altBaked, poseStack, bufferSource, animatable,
-                    RenderType.entityTranslucent(PlayerTransformerModel.ALT_TEXTURE), null,
-                    partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-        }
+        RENDERER.reRender(altBaked, poseStack, bufferSource, animatable,
+                RenderType.entityTranslucent(PlayerTransformerModel.ALT_TEXTURE), null,
+                partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         poseStack.popPose();
     }
 
@@ -224,13 +222,19 @@ public final class ClientEvents {
         altBaked.getBone("seeker_nose").ifPresent(bone ->
                 bone.setHidden(!vehicle || !isStarscream));
         altBaked.getBone("seeker_wings").ifPresent(bone -> bone.setHidden(!isStarscream));
+        altBaked.getBone("seeker_robot_wings").ifPresent(bone ->
+                bone.setHidden(!isStarscream || vehicle));
+        altBaked.getBone("null_ray_right").ifPresent(bone ->
+                bone.setHidden(!isStarscream || vehicle));
+        altBaked.getBone("null_ray_left").ifPresent(bone ->
+                bone.setHidden(!isStarscream || vehicle));
         altBaked.getBone("shoulder_cannon").ifPresent(bone ->
                 bone.setHidden(!(character == TransformerCharacter.SOUNDWAVE && !vehicle)));
         for (String wheel : new String[]{"front_wheels", "rear_wheels", "rear_wheels_lower"}) {
             altBaked.getBone(wheel).ifPresent(bone -> bone.setHidden(!groundVehicle));
         }
         for (String weapon : new String[]{"energon_axe", "ratchet_scalpel", "null_blade",
-                "optimus_blaster", "ratchet_tool", "seeker_null_rays_right", "seeker_null_rays_left"}) {
+                "optimus_blaster", "ratchet_tool"}) {
             altBaked.getBone(weapon).ifPresent(bone -> bone.setHidden(true));
         }
         if (data.weaponTimer() > 0 && !vehicle) {
@@ -238,12 +242,9 @@ public final class ClientEvents {
                 String melee = character == TransformerCharacter.OPTIMUS ? "energon_axe"
                         : character == TransformerCharacter.RATCHET ? "ratchet_scalpel" : "null_blade";
                 altBaked.getBone(melee).ifPresent(bone -> bone.setHidden(false));
-            } else if (data.weaponMode() == 2) {
+            } else if (data.weaponMode() == 2 && !isStarscream) {
                 String ranged = rangedBoneFor(character);
                 altBaked.getBone(ranged).ifPresent(bone -> bone.setHidden(false));
-                if (isStarscream) {
-                    altBaked.getBone("seeker_null_rays_left").ifPresent(bone -> bone.setHidden(false));
-                }
             }
         }
     }
@@ -293,7 +294,7 @@ public final class ClientEvents {
             case OPTIMUS -> "optimus_blaster";
             case RATCHET -> "ratchet_tool";
             case SOUNDWAVE -> "soundwave_blaster";
-            default -> "seeker_null_rays_right";
+            default -> "null_ray_right";
         };
     }
 
