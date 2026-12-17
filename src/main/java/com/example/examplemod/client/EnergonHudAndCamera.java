@@ -293,15 +293,21 @@ public final class EnergonHudAndCamera {
         event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
             @Override
             public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return new software.bernie.geckolib.renderer.GeoItemRenderer<>(new BlasterGeoModel());
+                return new com.example.examplemod.client.BlasterGuiRenderer();
             }
         }, TransformerRegistry.ION_BLASTER.get());
         event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
             @Override
             public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return new software.bernie.geckolib.renderer.GeoItemRenderer<>(new BlasterGeoModel());
+                return new com.example.examplemod.client.BlasterGuiRenderer();
             }
         }, TransformerRegistry.RATCHET_BLASTER.get());
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return new com.example.examplemod.client.BlasterGuiRenderer();
+            }
+        }, TransformerRegistry.SOUNDWAVE_BLASTER.get());
         event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
             @Override
             public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {

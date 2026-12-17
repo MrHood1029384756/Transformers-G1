@@ -182,6 +182,11 @@ public final class TransformerRegistry {
     }
 
     public static float playerEyeHeight(String transformer, int form) {
+        return dataFloat(transformer, form == 1 ? "vehicleEyeHeight" : "robotEyeHeight",
+                fallbackEye(transformer, form));
+    }
+
+    private static float fallbackEye(String transformer, int form) {
         if (isMegatron(transformer)) {
             return form == 1 ? 1.7F : 8.4F;
         }
@@ -194,7 +199,36 @@ public final class TransformerRegistry {
         return form == 1 ? 2.1F : 7.9F;
     }
 
+    private static final java.util.Map<String, com.google.gson.JsonObject> TRANSFORMER_DATA = loadData();
+
+    private static java.util.Map<String, com.google.gson.JsonObject> loadData() {
+        java.util.Map<String, com.google.gson.JsonObject> map = new java.util.HashMap<>();
+        try (java.io.InputStream is = TransformerRegistry.class
+                .getResourceAsStream("/data/transformers_g1/transformers.json")) {
+            if (is != null) {
+                com.google.gson.JsonArray array = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(is, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonArray();
+                for (com.google.gson.JsonElement element : array) {
+                    com.google.gson.JsonObject object = element.getAsJsonObject();
+                    map.put(object.get("name").getAsString(), object);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return map;
+    }
+
+    private static float dataFloat(String transformer, String key, float fallback) {
+        com.google.gson.JsonObject object = TRANSFORMER_DATA.get(transformer);
+        return object != null && object.has(key) ? object.get(key).getAsFloat() : fallback;
+    }
+
     public static float playerWidth(String transformer, int form) {
+        return dataFloat(transformer, form == 1 ? "vehicleWidth" : "robotWidth",
+                fallbackWidth(transformer, form));
+    }
+
+    private static float fallbackWidth(String transformer, int form) {
         if (isMegatron(transformer)) {
             return form == 1 ? 2.8F : 2.5F;
         }
@@ -208,6 +242,11 @@ public final class TransformerRegistry {
     }
 
     public static float playerHeight(String transformer, int form) {
+        return dataFloat(transformer, form == 1 ? "vehicleHeight" : "robotHeight",
+                fallbackHeight(transformer, form));
+    }
+
+    private static float fallbackHeight(String transformer, int form) {
         if (isMegatron(transformer)) {
             return form == 1 ? 2.2F : 9.0F;
         }
@@ -225,31 +264,27 @@ public final class TransformerRegistry {
     }
 
     public static double stepHeight(String transformer, int form) {
-        if (form == 1 && isSoundwave(transformer)) {
-            return 0.5D;
-        }
-        return form == 1 ? 1.0D : 2.0D;
+        return dataFloat(transformer, form == 1 ? "vehicleStepHeight" : "robotStepHeight",
+                form == 1 ? 1.0F : 2.0F);
     }
 
     public static float jumpVelocity(String transformer) {
-        return 0.98F;
+        return dataFloat(transformer, "jumpVelocity", 0.98F);
     }
 
     public static float fallTolerance(String transformer) {
-        return 35.0F;
+        return dataFloat(transformer, "fallTolerance", 35.0F);
     }
 
     public static float speedMultiplier(String transformer, int form, boolean hasTrailer) {
         if (form != 1) {
             return 1.0F;
         }
-        if (isMegatron(transformer)) {
-            return 1.35F;
+        float base = dataFloat(transformer, "speedMultiplierVehicle", -1.0F);
+        if (base < 0.0F) {
+            base = isMegatron(transformer) ? 1.35F : (isSoundwave(transformer) ? 0.25F : 2.0F);
         }
-        if (isSoundwave(transformer)) {
-            return 0.25F;
-        }
-        return hasTrailer ? 2.0F * 0.85F : 2.0F;
+        return hasTrailer ? base * 0.85F : base;
     }
 
     public static float meleeDamage(String transformer) {

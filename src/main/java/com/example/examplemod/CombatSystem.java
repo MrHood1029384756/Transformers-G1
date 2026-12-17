@@ -367,7 +367,40 @@ public final class CombatSystem {
         }
         applyAttributes(player, state);
         vehicleRam(player, state);
+        vehicleSteam(player, state);
+        giantFootsteps(player, state);
         DamageDecalSystem.tick(player);
+    }
+
+    private static final java.util.Map<java.util.UUID, Vec3> STEP_TRACKER = new java.util.HashMap<>();
+
+    private static void giantFootsteps(Player player, ModAttachmentsAndNetwork.TransformerState state) {
+        if (!state.ratchetEquipped() || state.form() != 0 || !player.onGround()) {
+            return;
+        }
+        Vec3 pos = player.position();
+        Vec3 last = STEP_TRACKER.get(player.getUUID());
+        if (last == null) {
+            STEP_TRACKER.put(player.getUUID(), pos);
+            return;
+        }
+        if (last.subtract(pos).horizontalDistance() >= 2.2D) {
+            STEP_TRACKER.put(player.getUUID(), pos);
+            player.level().playSound(null, player.blockPosition(),
+                    SoundEvents.IRON_GOLEM_STEP, net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 0.55F);
+        }
+    }
+
+    private static void vehicleSteam(Player player, ModAttachmentsAndNetwork.TransformerState state) {
+        if (!state.ratchetEquipped() || state.form() != 1
+                || player.getDeltaMovement().horizontalDistance() < 0.08D
+                || player.level().getGameTime() % 15L != 0L
+                || !(player.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        Vec3 back = player.position().subtract(player.getLookAngle().scale(player.getBbWidth()));
+        serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                back.x, player.getY() + player.getBbHeight() * 0.8D, back.z, 1, 0.05D, 0.05D, 0.05D, 0.005D);
     }
 
     public static final float RAM_DAMAGE = 7.0F;

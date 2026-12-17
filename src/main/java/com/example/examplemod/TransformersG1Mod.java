@@ -85,6 +85,7 @@ public class TransformersG1Mod {
 
     private void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         TransformerActionHandler.syncEnergon(event.getEntity());
+        DamageDecalSystem.sync(event.getEntity());
     }
 
     private void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {

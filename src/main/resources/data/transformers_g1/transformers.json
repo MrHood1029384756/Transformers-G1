@@ -1,0 +1,30 @@
+[
+  {
+    "name": "ratchet",
+    "robotWidth": 0.875, "robotHeight": 6.1, "robotEyeHeight": 5.6,
+    "vehicleWidth": 5.5, "vehicleHeight": 3.0, "vehicleEyeHeight": 2.5,
+    "robotStepHeight": 2.0, "vehicleStepHeight": 1.0,
+    "speedMultiplierVehicle": 2.0, "jumpVelocity": 0.98, "fallTolerance": 35.0
+  },
+  {
+    "name": "optimus_prime",
+    "robotWidth": 2.4, "robotHeight": 8.5, "robotEyeHeight": 7.9,
+    "vehicleWidth": 2.6, "vehicleHeight": 2.8, "vehicleEyeHeight": 2.1,
+    "robotStepHeight": 2.0, "vehicleStepHeight": 1.0,
+    "speedMultiplierVehicle": 1.7, "jumpVelocity": 0.98, "fallTolerance": 35.0
+  },
+  {
+    "name": "megatron",
+    "robotWidth": 2.5, "robotHeight": 9.0, "robotEyeHeight": 8.4,
+    "vehicleWidth": 2.8, "vehicleHeight": 2.2, "vehicleEyeHeight": 1.7,
+    "robotStepHeight": 2.0, "vehicleStepHeight": 1.0,
+    "speedMultiplierVehicle": 1.35, "jumpVelocity": 0.98, "fallTolerance": 35.0
+  },
+  {
+    "name": "soundwave",
+    "robotWidth": 2.2, "robotHeight": 7.5, "robotEyeHeight": 7.0,
+    "vehicleWidth": 0.55, "vehicleHeight": 0.42, "vehicleEyeHeight": 0.32,
+    "robotStepHeight": 2.0, "vehicleStepHeight": 0.5,
+    "speedMultiplierVehicle": 0.25, "jumpVelocity": 0.98, "fallTolerance": 35.0
+  }
+]

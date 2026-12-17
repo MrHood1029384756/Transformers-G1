@@ -81,6 +81,13 @@ public final class TransformerActionHandler {
         writeFormToArmor(player, newForm);
         writeCombatToArmor(player);
         playTransformSound(player);
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            double midY = player.getY() + player.getBbHeight() * 0.5D;
+            serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                    player.getX(), midY, player.getZ(), 10, 0.5D, 0.7D, 0.5D, 0.02D);
+            serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                    player.getX(), midY, player.getZ(), 25, 0.6D, 0.9D, 0.6D, 0.12D);
+        }
         if (player.getVehicle() instanceof RatchetEntity ratchet) {
             ratchet.setForm(newForm);
         }

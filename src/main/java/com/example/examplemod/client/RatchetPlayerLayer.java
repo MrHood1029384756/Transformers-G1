@@ -43,6 +43,10 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         if (player.isInvisible()) {
             return;
         }
+        net.minecraft.client.Camera camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
+        if (player.distanceToSqr(camera.getPosition()) > 128.0D * 128.0D) {
+            return;
+        }
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (!(chest.getItem() instanceof RatchetArmorItem)) {
             return;
@@ -108,6 +112,8 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
             DamageDecals.renderDecals(this.renderer, baked, poseStack, bufferSource, animatable,
                     partialTick, packedLight, player.getUUID(), transformer);
         }
+        renderEmissive(poseStack, bufferSource, baked, animatable, partialTick, packedLight,
+                transformer, form);
         poseStack.popPose();
 
         ItemStack mainHand = player.getMainHandItem();
@@ -134,6 +140,15 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         if (optimus && form == 1 && trailer) {
             renderTrailer(poseStack, bufferSource, packedLight, partialTick, player, animatable);
         }
+    }
+
+    private void renderEmissive(PoseStack poseStack, MultiBufferSource bufferSource, BakedGeoModel baked,
+                                PlayerRatchetAnimatable animatable, float partialTick, int packedLight,
+                                String transformer, int form) {
+        String path = "textures/entity/" + transformer + (form == 1 ? "_vehicle" : "") + "_emissive.png";
+        RenderType eyes = RenderType.eyes(TransformersG1Mod.id(path));
+        this.renderer.reRender(baked, poseStack, bufferSource, animatable, eyes, null,
+                partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
     }
 
     private static Vec3 carriedOffset(net.minecraft.client.player.AbstractClientPlayer carrier) {
