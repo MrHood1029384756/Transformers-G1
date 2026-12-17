@@ -20,6 +20,18 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
     private static final Map<UUID, PlayerTransformerAnimatable> INSTANCES = new ConcurrentHashMap<>();
     public static final String CONTROLLER = "main";
     private static final long TRANSFORM_TICKS = 24L;
+    private static final long VEHICLE_SWITCH_TICKS = 14L;
+
+    public boolean inDedicatedVehiclePhase() {
+        if (!this.vehicle) {
+            return false;
+        }
+        TransformerCharacter character = TransformerCharacter.byIndex(this.characterIndex);
+        if (character != TransformerCharacter.OPTIMUS && character != TransformerCharacter.RATCHET) {
+            return false;
+        }
+        return getTick(null) >= this.forwardUntil - VEHICLE_SWITCH_TICKS;
+    }
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final UUID playerId;
@@ -105,6 +117,17 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
         String prefix = character.animPrefix();
         double now = getTick(null);
         if (this.vehicle) {
+            if (inDedicatedVehiclePhase()) {
+                boolean optimus = character == TransformerCharacter.OPTIMUS;
+                String appear = optimus ? "truck_appear" : "van_appear";
+                String drive = optimus ? "truck_drive" : "van_drive";
+                if (now < this.forwardUntil) {
+                    return state.setAndContinue(RawAnimation.begin()
+                            .then(appear, LoopType.PLAY_ONCE)
+                            .thenLoop(drive));
+                }
+                return state.setAndContinue(RawAnimation.begin().thenLoop(drive));
+            }
             String loop = character == TransformerCharacter.STARSCREAM ? prefix + "_fly" : prefix + "_drive";
             if (now < this.forwardUntil) {
                 return state.setAndContinue(RawAnimation.begin()

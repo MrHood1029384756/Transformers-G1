@@ -187,6 +187,118 @@ with open(os.path.join(GEO_DIR, "optimus_trailer.geo.json"), "w") as f:
 # ---------------------------------------------------------------------------
 # 4. Animations
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# 2b. optimus_truck.geo.json - dedicated G1 Freightliner FL86 tractor (128x128)
+# ---------------------------------------------------------------------------
+truck_geo = {
+    "format_version": "1.12.0",
+    "minecraft:geometry": [{
+        "description": {
+            "identifier": "geometry.optimus_truck",
+            "texture_width": 128,
+            "texture_height": 128,
+            "visible_bounds_width": 6.0,
+            "visible_bounds_height": 3.0,
+            "visible_bounds_offset": [0, 1.0, 0]
+        },
+        "bones": [
+            bone("truck_root", None, [0, 0, 0]),
+            bone("chassis", "truck_root", [0, 0, 0], [
+                cube((-7, 3, -22), (14, 3, 44), (0, 0)),
+                cube((-12, 6, 2), (5, 2, 16), (0, 48)),
+                cube((7, 6, 2), (5, 2, 16), (0, 48)),
+                cube((-4, 6, 14), (8, 1.5, 8), (44, 48)),
+                cube((-9.5, 3.5, -6), (3.5, 4, 12), (0, 68)),
+                cube((6, 3.5, -6), (3.5, 4, 12), (0, 68))
+            ]),
+            bone("cab", "truck_root", [0, 6, -12], [
+                cube((-9, 6, -21), (18, 16, 15), (0, 86)),
+                cube((-8, 14, -21.3), (7, 6, 1), (68, 0)),
+                cube((1, 14, -21.3), (7, 6, 1), (68, 0)),
+                cube((-9.3, 20.5, -22.2), (18.6, 1.5, 2), (68, 10)),
+                cube((-2.5, 22, -11), (1, 0.8, 1), (68, 15)),
+                cube((-0.5, 22, -11), (1, 0.8, 1), (68, 15)),
+                cube((1.5, 22, -11), (1, 0.8, 1), (68, 15)),
+                cube((-3, 6.5, -21.5), (6, 7, 1.2), (68, 22)),
+                cube((-9.5, 3, -22.5), (19, 3, 2.5), (76, 52)),
+                cube((-10.5, 6, -7.5), (2, 20, 2), (114, 0)),
+                cube((8.5, 6, -7.5), (2, 20, 2), (114, 0)),
+                cube((-10, 16, -20), (0.8, 4, 0.8), (104, 0)),
+                cube((9.2, 16, -20), (0.8, 4, 0.8), (104, 0)),
+                cube((-11, 17, -20.8), (2, 3, 0.8), (108, 0)),
+                cube((9, 17, -20.8), (2, 3, 0.8), (108, 0))
+            ]),
+            bone("wheel_fl", "truck_root", [-8.95, 3, -15],
+                 [cube((-10.2, 0, -18), (2.5, 6, 6), (92, 24))]),
+            bone("wheel_fr", "truck_root", [8.95, 3, -15],
+                 [cube((7.7, 0, -18), (2.5, 6, 6), (92, 24))]),
+            bone("wheel_rl1", "truck_root", [-8.7, 3, 10],
+                 [cube((-10.2, 0, 7), (3, 6, 6), (92, 38))]),
+            bone("wheel_rr1", "truck_root", [8.7, 3, 10],
+                 [cube((7.2, 0, 7), (3, 6, 6), (92, 38))]),
+            bone("wheel_rl2", "truck_root", [-8.7, 3, 18],
+                 [cube((-10.2, 0, 15), (3, 6, 6), (92, 38))]),
+            bone("wheel_rr2", "truck_root", [8.7, 3, 18],
+                 [cube((7.2, 0, 15), (3, 6, 6), (92, 38))])
+        ]
+    }]
+}
+with open(os.path.join(GEO_DIR, "optimus_truck.geo.json"), "w") as f:
+    json.dump(truck_geo, f, indent=2)
+
+# ---------------------------------------------------------------------------
+# 2c. ratchet_van.geo.json - dedicated G1 Nissan Cherry Vanette ambulance
+# ---------------------------------------------------------------------------
+van_geo = {
+    "format_version": "1.12.0",
+    "minecraft:geometry": [{
+        "description": {
+            "identifier": "geometry.ratchet_van",
+            "texture_width": 128,
+            "texture_height": 128,
+            "visible_bounds_width": 5.0,
+            "visible_bounds_height": 2.5,
+            "visible_bounds_offset": [0, 1.0, 0]
+        },
+        "bones": [
+            bone("van_root", None, [0, 0, 0]),
+            bone("chassis", "van_root", [0, 0, 0], [
+                cube((-7.5, 2.5, -18), (15, 2.5, 36), (0, 0)),
+                cube((-8.5, 2.5, -19.5), (17, 2.5, 2), (32, 98)),
+                cube((-8.5, 2.5, 17.5), (17, 2.5, 2), (32, 104))
+            ]),
+            bone("van_body", "van_root", [0, 5, 0], [
+                cube((-8, 5, -18), (16, 13, 36), (0, 40)),
+                cube((-7.5, 11, -18.5), (15, 6, 1), (0, 90)),
+                cube((-4, 6, -18.4), (8, 3.5, 0.8), (102, 6)),
+                cube((-8.2, 11.5, -16), (0.5, 5, 7), (34, 90)),
+                cube((7.7, 11.5, -16), (0.5, 5, 7), (34, 90)),
+                cube((-7, 6, 17.8), (14, 11, 0.6), (0, 98)),
+                cube((-8.8, 12, -16), (0.6, 4, 0.6), (102, 0)),
+                cube((8.2, 12, -16), (0.6, 4, 0.6), (102, 0)),
+                cube((-9.9, 13, -16.4), (1.5, 2.5, 0.6), (105, 0)),
+                cube((8.4, 13, -16.4), (1.5, 2.5, 0.6), (105, 0))
+            ]),
+            bone("siren_lightbar", "van_body", [0, 18, -8], [
+                cube((-5.5, 18, -9.5), (11, 1, 3), (72, 98)),
+                cube((-5.2, 19, -9.2), (4, 2, 2.4), (62, 104)),
+                cube((-1.2, 19, -9.2), (2.4, 2, 2.4), (76, 104)),
+                cube((1.2, 19, -9.2), (4, 2, 2.4), (87, 104))
+            ]),
+            bone("wheel_fl", "van_root", [-8.1, 2.75, -10.25],
+                 [cube((-9.2, 0, -13), (2.2, 5.5, 5.5), (102, 12))]),
+            bone("wheel_fr", "van_root", [8.1, 2.75, -10.25],
+                 [cube((7.0, 0, -13), (2.2, 5.5, 5.5), (102, 12))]),
+            bone("wheel_rl", "van_root", [-8.1, 2.75, 11.75],
+                 [cube((-9.2, 0, 9), (2.2, 5.5, 5.5), (102, 12))]),
+            bone("wheel_rr", "van_root", [8.1, 2.75, 11.75],
+                 [cube((7.0, 0, 9), (2.2, 5.5, 5.5), (102, 12))])
+        ]
+    }]
+}
+with open(os.path.join(GEO_DIR, "ratchet_van.geo.json"), "w") as f:
+    json.dump(van_geo, f, indent=2)
+
 HIDE = [0.001, 0.001, 0.001]
 SHOW = [1.0, 1.0, 1.0]
 
@@ -486,6 +598,80 @@ anims = {
         }
     }
 }
+# ---------------------------------------------------------------------------
+# 3b. optimus_truck.animation.json / ratchet_van.animation.json
+#     (also merged into player_transformer.animation.json - GeckoLib binds a
+#      single animation file per model, the controller plays these clips)
+# ---------------------------------------------------------------------------
+truck_anims = {
+    "format_version": "1.8.0",
+    "animations": {
+        "truck_idle": {
+            "loop": True,
+            "animation_length": 0.4,
+            "bones": {
+                "cab": {"position": kfs([(0.0, [0, 0, 0]), (0.2, [0, 0.15, 0]), (0.4, [0, 0, 0])])}
+            }
+        },
+        "truck_drive": {
+            "loop": True,
+            "animation_length": 0.5,
+            "bones": {
+                "cab": {"position": kfs([(0.0, [0, 0, 0]), (0.25, [0, 0.12, 0]), (0.5, [0, 0, 0])])},
+                "wheel_fl": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_fr": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_rl1": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_rr1": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_rl2": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_rr2": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])}
+            }
+        },
+        "truck_appear": {
+            "loop": False,
+            "animation_length": 0.4,
+            "bones": {
+                "truck_root": {"scale": kfs([(0.0, [0.6, 0.6, 0.6]), (0.4, [1.0, 1.0, 1.0])])}
+            }
+        }
+    }
+}
+van_anims = {
+    "format_version": "1.8.0",
+    "animations": {
+        "van_idle": {
+            "loop": True,
+            "animation_length": 0.4,
+            "bones": {
+                "van_body": {"position": kfs([(0.0, [0, 0, 0]), (0.2, [0, 0.12, 0]), (0.4, [0, 0, 0])])}
+            }
+        },
+        "van_drive": {
+            "loop": True,
+            "animation_length": 0.5,
+            "bones": {
+                "van_body": {"position": kfs([(0.0, [0, 0, 0]), (0.25, [0, 0.1, 0]), (0.5, [0, 0, 0])])},
+                "wheel_fl": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_fr": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_rl": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_rr": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])}
+            }
+        },
+        "van_appear": {
+            "loop": False,
+            "animation_length": 0.4,
+            "bones": {
+                "van_root": {"scale": kfs([(0.0, [0.6, 0.6, 0.6]), (0.4, [1.0, 1.0, 1.0])])}
+            }
+        }
+    }
+}
+with open(os.path.join(ANIM_DIR, "optimus_truck.animation.json"), "w") as f:
+    json.dump(truck_anims, f, indent=2)
+with open(os.path.join(ANIM_DIR, "ratchet_van.animation.json"), "w") as f:
+    json.dump(van_anims, f, indent=2)
+anims["animations"].update(truck_anims["animations"])
+anims["animations"].update(van_anims["animations"])
+
 with open(os.path.join(ANIM_DIR, "player_transformer.animation.json"), "w") as f:
     json.dump(anims, f, indent=2)
 
@@ -722,6 +908,237 @@ draw.rectangle([52, 4, 55, 7], fill=PURPLE)
 # scalpel (48,8) 0.8x0.8x7
 paint_part(draw, 48, 8, 0.8, 0.8, 7, {"all": (225, 228, 235)})
 img.save(os.path.join(TEX_DIR, "alt_parts.png"))
+
+# --- optimus_truck.png (128x128) ---------------------------------------------
+TRUCK_RED = (200, 29, 37)
+TRUCK_RED_DARK = (150, 18, 24)
+TRUCK_SILVER = (229, 233, 240)
+TRUCK_BLUE_METAL = (30, 58, 138)
+GLASS_TOP = (94, 129, 172)
+GLASS_BOT = (136, 192, 208)
+CHROME_DARK = (76, 86, 106)
+HEADLIGHT = (255, 236, 150)
+
+timg = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+tdraw = ImageDraw.Draw(timg)
+
+
+def truck_chrome(x, y, w, h, outline=CHROME_DARK):
+    for yy in range(y, y + h):
+        t = (yy - y) / max(1, h - 1)
+        c = int(CHROME[0] + (CHROME_HI[0] - CHROME[0]) * (0.5 - abs(t - 0.5)) * 2)
+        tdraw.line([(x, yy), (x + w - 1, yy)], fill=(c, c + 6, c + 17))
+    tdraw.rectangle([x, y, x + w - 1, y + h - 1], outline=outline, width=1)
+
+
+def truck_metal(x, y, w, h, base, dark):
+    for yy in range(y, y + h):
+        t = (yy - y) / max(1, h - 1)
+        f = 1.0 - 0.25 * t
+        col = tuple(min(255, int(ch * f)) for ch in base)
+        tdraw.line([(x, yy), (x + w - 1, yy)], fill=col)
+    tdraw.rectangle([x, y, x + w - 1, y + h - 1], outline=dark, width=1)
+
+
+def truck_glass(x, y, w, h):
+    for yy in range(y, y + h):
+        t = (yy - y) / max(1, h - 1)
+        col = tuple(int(GLASS_TOP[i] + (GLASS_BOT[i] - GLASS_TOP[i]) * t) for i in range(3))
+        tdraw.line([(x, yy), (x + w - 1, yy)], fill=col)
+    for s in range(-h, w, 7):
+        for k in range(h):
+            px, py = x + s + k, y + k
+            if x <= px < x + w and y <= py < y + h:
+                tdraw.point((px, py), fill=(240, 248, 252))
+    tdraw.rectangle([x, y, x + w - 1, y + h - 1], outline=(40, 50, 70), width=1)
+
+
+def truck_wheel(u, v, w, h, d):
+    fx, fy = int(u + d), int(v + d)
+    w, h, d = int(w + 0.5), int(h + 0.5), int(d + 0.5)
+    for yy in range(fy, fy + h):
+        tread = (46, 52, 64) if (yy - fy) % 2 == 0 else (24, 24, 27)
+        tdraw.line([(fx, yy), (fx + w - 1, yy)], fill=tread)
+        tdraw.line([(fx + w + d, yy), (fx + 2 * w + d - 1, yy)], fill=tread)
+    tdraw.rectangle([fx, fy, fx + w - 1, fy + h - 1], outline=(12, 12, 16), width=1)
+    tdraw.rectangle([fx + w + d, fy, fx + 2 * w + d - 1, fy + h - 1], outline=(12, 12, 16), width=1)
+    for side in (0, 1):
+        sx = fx + (w + d) * side
+        hx, hy = sx + w // 2 - 2, fy + h // 2 - 2
+        tdraw.rectangle([hx, hy, hx + 3, hy + 3], fill=HUB, outline=ALT_DARK, width=1)
+        tdraw.rectangle([hx + 1, hy + 1, hx + 1, hy + 1], fill=ALT_DARK)
+        tdraw.rectangle([hx + 2, hy + 2, hx + 2, hy + 2], fill=ALT_DARK)
+    for rx, ry, rw, rh in [(u + d, v, w, d), (u + d + w, v, w, d), (u, v + d, d, h),
+                           (u + d + w, v + d, d, h), (u + d, v + d + h, w, d)]:
+        tdraw.rectangle([rx, ry, rx + rw - 1, ry + rh - 1], fill=(24, 24, 27), outline=(12, 12, 16), width=1)
+
+
+# chassis frame (0,0) 14x3x44 + fenders (0,48) + fifth wheel (44,48) - dark blue metal
+truck_metal(0, 0, 116, 47, TRUCK_BLUE_METAL, (14, 30, 90))
+truck_metal(0, 48, 42, 18, TRUCK_BLUE_METAL, (14, 30, 90))
+truck_metal(44, 48, 32, 10, (72, 78, 92), (40, 44, 54))
+# fuel tanks (0,68) 3.5x4x12 - chrome
+truck_chrome(0, 68, 31, 16)
+# cab (0,86) 18x16x15 - G1 red with silver band, door seams, Autobot marks
+truck_metal(0, 86, 66, 31, TRUCK_RED, TRUCK_RED_DARK)
+cfx, cfy, cfw, cfh = 15, 101, 18, 16
+for lx, lw in [(0, 15), (33, 15)]:
+    tdraw.rectangle([lx, cfy + 4, lx + lw - 1, cfy + 5], fill=TRUCK_SILVER)
+    tdraw.line([(lx + lw // 2, cfy + 6), (lx + lw // 2, cfy + 15)], fill=TRUCK_RED_DARK, width=1)
+    tdraw.rectangle([lx + lw // 2 - 1, cfy + 7, lx + lw // 2 + 1, cfy + 8], fill=TRUCK_SILVER)
+    ex, ey = lx + lw // 2 - 2, cfy + 10
+    tdraw.rectangle([ex, ey, ex + 3, ey + 3], fill=(226, 60, 74), outline=(120, 20, 26), width=1)
+    tdraw.rectangle([ex + 1, ey + 1, ex + 1, ey + 1], fill=TRUCK_SILVER)
+    tdraw.rectangle([ex + 2, ey + 2, ex + 2, ey + 2], fill=TRUCK_SILVER)
+# windshields (68,0) 7x6x1 - blue gradient with white diagonal glints
+truck_glass(68, 0, 16, 7)
+# sun visor (68,10) - chrome
+truck_chrome(68, 10, 41, 4)
+# roof lights (68,15) - orange beacons
+for i in range(4):
+    tdraw.line([(68 + i, 15), (68 + i, 16)], fill=(255, 150, 40) if i % 2 else (255, 190, 80))
+tdraw.rectangle([68, 15, 71, 16], outline=(120, 60, 10), width=1)
+# radiator grille (68,22) - chrome with vertical slats
+truck_chrome(68, 22, 14, 9)
+gx, gy = 68 + 2, 22 + 2
+for sx2 in range(gx, gx + 10, 2):
+    tdraw.line([(sx2, gy), (sx2, gy + 5)], fill=(52, 56, 66), width=1)
+# front bumper (76,52) - chrome with yellow headlights
+truck_chrome(76, 52, 43, 6)
+bfx, bfy = 76 + 3, 52 + 3
+tdraw.rectangle([bfx, bfy, bfx + 3, bfy + 1], fill=HEADLIGHT)
+tdraw.rectangle([bfx + 13, bfy, bfx + 16, bfy + 1], fill=HEADLIGHT)
+tdraw.rectangle([bfx + 6, bfy, bfx + 10, bfy + 1], fill=(245, 248, 252))
+# exhaust stacks (114,0) 2x20x2 - chrome
+truck_chrome(114, 0, 8, 22)
+for py2 in range(2, 20, 5):
+    tdraw.line([(115, py2), (118, py2)], fill=(250, 252, 255), width=1)
+# mirrors (104,0) post + (108,0) head
+truck_metal(104, 0, 4, 5, (140, 146, 158), (70, 74, 84))
+truck_chrome(108, 0, 6, 4)
+# wheels: front (92,24) 2.5x6x6, rear (92,38) 3x6x6
+truck_wheel(92, 24, 2.5, 6, 6)
+truck_wheel(92, 38, 3, 6, 6)
+timg.save(os.path.join(TEX_DIR, "optimus_truck.png"))
+
+# --- ratchet_van.png (128x128) -----------------------------------------------
+VAN_WHITE = (248, 250, 252)
+VAN_WHITE_DARK = (226, 232, 240)
+MED_RED = (220, 38, 38)
+VAN_GLASS_TOP = (59, 130, 246)
+VAN_GLASS_BOT = (147, 197, 253)
+VAN_CHROME = (203, 213, 225)
+VAN_CHROME_HI = (241, 245, 249)
+
+vimg = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+vdraw = ImageDraw.Draw(vimg)
+
+
+def van_chrome(x, y, w, h, outline=(100, 116, 139)):
+    for yy in range(y, y + h):
+        t = (yy - y) / max(1, h - 1)
+        c = int(VAN_CHROME[0] + (VAN_CHROME_HI[0] - VAN_CHROME[0]) * (0.5 - abs(t - 0.5)) * 2)
+        vdraw.line([(x, yy), (x + w - 1, yy)], fill=(c, c + 4, c + 12))
+    vdraw.rectangle([x, y, x + w - 1, y + h - 1], outline=outline, width=1)
+
+
+def van_metal(x, y, w, h, base, dark):
+    for yy in range(y, y + h):
+        t = (yy - y) / max(1, h - 1)
+        f = 1.0 - 0.18 * t
+        col = tuple(min(255, int(ch * f)) for ch in base)
+        vdraw.line([(x, yy), (x + w - 1, yy)], fill=col)
+    vdraw.rectangle([x, y, x + w - 1, y + h - 1], outline=dark, width=1)
+
+
+def van_glass(x, y, w, h):
+    for yy in range(y, y + h):
+        t = (yy - y) / max(1, h - 1)
+        col = tuple(int(VAN_GLASS_TOP[i] + (VAN_GLASS_BOT[i] - VAN_GLASS_TOP[i]) * t) for i in range(3))
+        vdraw.line([(x, yy), (x + w - 1, yy)], fill=col)
+    for s in range(-h, w, 6):
+        for k in range(h):
+            px, py = x + s + k, y + k
+            if x <= px < x + w and y <= py < y + h:
+                vdraw.point((px, py), fill=(240, 248, 255))
+    vdraw.rectangle([x, y, x + w - 1, y + h - 1], outline=(40, 50, 70), width=1)
+
+
+def van_wheel(u, v, w, h, d):
+    fx, fy = int(u + d), int(v + d)
+    w, h, d = int(w + 0.5), int(h + 0.5), int(d + 0.5)
+    for yy in range(fy, fy + h):
+        tread = (46, 52, 64) if (yy - fy) % 2 == 0 else (24, 24, 27)
+        vdraw.line([(fx, yy), (fx + w - 1, yy)], fill=tread)
+        vdraw.line([(fx + w + d, yy), (fx + 2 * w + d - 1, yy)], fill=tread)
+    vdraw.rectangle([fx, fy, fx + w - 1, fy + h - 1], outline=(12, 12, 16), width=1)
+    vdraw.rectangle([fx + w + d, fy, fx + 2 * w + d - 1, fy + h - 1], outline=(12, 12, 16), width=1)
+    for side in (0, 1):
+        sx = fx + (w + d) * side
+        hx, hy = sx + int(w) // 2 - 1, fy + h // 2 - 1
+        vdraw.rectangle([hx - 1, hy - 1, hx + 2, hy + 2], fill=HUB, outline=ALT_DARK, width=1)
+        vdraw.rectangle([hx, hy, hx, hy], fill=ALT_DARK)
+        vdraw.rectangle([hx + 1, hy + 1, hx + 1, hy + 1], fill=ALT_DARK)
+    for rx, ry, rw, rh in [(u + d, v, w, d), (u + d + w, v, w, d), (u, v + d, d, h),
+                           (u + d + w, v + d, d, h), (u + d, v + d + h, w, d)]:
+        vdraw.rectangle([rx, ry, rx + rw - 1, ry + rh - 1], fill=(24, 24, 27), outline=(12, 12, 16), width=1)
+
+
+def medical_cross(x, y, size, color=MED_RED):
+    arm = max(1, size // 3)
+    vdraw.rectangle([x + size // 2 - arm // 2, y, x + size // 2 + arm // 2, y + size - 1], fill=color)
+    vdraw.rectangle([x, y + size // 2 - arm // 2, x + size - 1, y + size // 2 + arm // 2], fill=color)
+    vdraw.rectangle([x, y, x + size - 1, y + size - 1], outline=(150, 20, 20), width=1)
+
+
+# floor (0,0) 15x2.5x36 - dark underbody
+van_metal(0, 0, 102, 39, (56, 60, 70), (32, 34, 42))
+# body (0,40) 16x13x36 - medical white, red stripe, crosses, seams
+van_metal(0, 40, 104, 49, VAN_WHITE, VAN_WHITE_DARK)
+bfx2, bfy2 = 36, 53
+for lx, lw in [(0, 36), (36 + 16, 36), (36 + 32 + 16, 16)]:
+    pass
+body_faces = {"right": (0, 53, 36, 13), "front": (36, 53, 16, 13), "left": (52, 53, 36, 13), "back": (88, 53, 16, 13)}
+for name, (fx, fy, fw, fh) in body_faces.items():
+    vdraw.rectangle([fx, fy + 2, fx + fw - 1, fy + 3], fill=MED_RED)
+    if name in ("right", "left"):
+        vdraw.line([(fx + fw // 2, fy + 4), (fx + fw // 2, fy + 12)], fill=VAN_WHITE_DARK, width=1)
+        medical_cross(fx + fw // 2 - 4, fy + 5, 8)
+    if name == "front":
+        vdraw.rectangle([fx + 6, fy + 6, fx + 9, fy + 8], fill=(120, 130, 145))
+# windshield (0,90) 15x6x1
+van_glass(0, 90, 32, 7)
+# side cab windows (34,90) 0.5x5x7 (shared)
+van_glass(34, 90, 15, 8)
+# rear doors (0,98) 14x11x0.6 with windows
+van_metal(0, 98, 30, 12, VAN_WHITE, VAN_WHITE_DARK)
+vdraw.rectangle([4, 100, 8, 103], fill=(120, 170, 230), outline=(40, 50, 70), width=1)
+vdraw.rectangle([17, 100, 21, 103], fill=(120, 170, 230), outline=(40, 50, 70), width=1)
+vdraw.line([(15, 98), (15, 109)], fill=VAN_WHITE_DARK, width=1)
+medical_cross(10, 104, 5)
+# bumpers: front (32,98) with headlights, rear (32,104) with brake lights
+van_chrome(32, 98, 38, 5)
+vdraw.rectangle([35, 100, 38, 101], fill=HEADLIGHT)
+vdraw.rectangle([58, 100, 61, 101], fill=HEADLIGHT)
+van_chrome(32, 104, 38, 5)
+vdraw.rectangle([35, 106, 38, 107], fill=(220, 60, 60))
+vdraw.rectangle([58, 106, 58, 107], fill=(220, 60, 60))
+vdraw.rectangle([61, 106, 64, 107], fill=(220, 60, 60))
+# lightbar base (72,98) + lamps (62/76/87,104)
+van_chrome(72, 98, 28, 4)
+van_metal(62, 104, 13, 5, (239, 68, 68), (150, 30, 30))
+van_chrome(76, 104, 10, 5)
+van_metal(87, 104, 13, 5, (239, 68, 68), (150, 30, 30))
+vdraw.rectangle([91, 105, 95, 108], fill=(37, 99, 235))
+# grille (102,6) - chrome with emblem
+van_chrome(102, 6, 18, 5)
+vdraw.rectangle([108, 7, 111, 9], fill=MED_RED)
+# mirrors (102,0)/(105,0)
+van_metal(102, 0, 3, 5, (140, 146, 158), (70, 74, 84))
+van_chrome(105, 0, 5, 4)
+# wheels shared (102,12) 2.2x5.5x5.5
+van_wheel(102, 12, 2.2, 5.5, 5.5)
+vimg.save(os.path.join(TEX_DIR, "ratchet_van.png"))
 
 # --- optimus_trailer.png (128x128) -------------------------------------------
 TRAILER_SILVER = (196, 200, 208)

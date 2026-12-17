@@ -166,6 +166,13 @@ public final class ServerEvents {
                     ally.getY() + ally.getBbHeight() + 0.3D, ally.getZ(), 0, 0.1D, 0);
         }
         if (data.isVehicle()) {
+            for (int i = 0; i < 10; i++) {
+                double angle = Math.PI * 2.0D * i / 10.0D;
+                player.level().addParticle(ParticleTypes.HEART,
+                        player.getX() + Math.cos(angle) * 2.5D,
+                        player.getY() + 1.0D + 0.4D * (i % 3),
+                        player.getZ() + Math.sin(angle) * 2.5D, 0, 0.1D, 0);
+            }
             AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speed != null) {
                 speed.removeModifier(SPEED_MOD);

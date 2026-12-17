@@ -75,7 +75,7 @@ public final class ClientEvents {
             return;
         }
         float distance = data.character() == TransformerCharacter.STARSCREAM ? 9.0F
-                : data.character() == TransformerCharacter.OPTIMUS ? 8.0F : 7.0F;
+                : data.character() == TransformerCharacter.OPTIMUS ? 12.0F : 8.0F;
         if (data.hasTrailer()) {
             distance += 3.0F;
         }
@@ -121,17 +121,33 @@ public final class ClientEvents {
         float bodyRot = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
         float scale = BASE_SCALE * data.character().scaleMultiplier();
 
+        if (animatable.inDedicatedVehiclePhase()) {
+            boolean optimus = data.character() == TransformerCharacter.OPTIMUS;
+            BakedGeoModel vehicleModel = RENDERER.getGeoModel()
+                    .getBakedModel(optimus ? PlayerTransformerModel.TRUCK_GEO : PlayerTransformerModel.VAN_GEO);
+            RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
+            poseStack.scale(scale, scale, scale);
+            RENDERER.reRender(vehicleModel, poseStack, bufferSource, animatable,
+                    RenderType.entityTranslucent(optimus ? PlayerTransformerModel.TRUCK_TEXTURE
+                            : PlayerTransformerModel.VAN_TEXTURE), null,
+                    partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            if (optimus && data.hasTrailer()) {
+                renderTrailer(poseStack, bufferSource, animatable, partialTick, packedLight);
+            }
+            poseStack.popPose();
+            return;
+        }
+
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
         poseStack.scale(scale, scale, scale);
         RENDERER.render(baked, poseStack, bufferSource, animatable, partialTick, packedLight);
-        if (data.isVehicle()) {
+        if (data.isVehicle() && data.character() == TransformerCharacter.STARSCREAM) {
             RENDERER.reRender(altBaked, poseStack, bufferSource, animatable,
                     RenderType.entityTranslucent(PlayerTransformerModel.ALT_TEXTURE), null,
                     partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-            if (data.hasTrailer() && data.character() == TransformerCharacter.OPTIMUS) {
-                renderTrailer(poseStack, bufferSource, animatable, partialTick, packedLight);
-            }
         }
         poseStack.popPose();
     }
@@ -196,7 +212,7 @@ public final class ClientEvents {
                     bone.setRotX((float) animatable.wheelAngle()));
         }
         poseStack.pushPose();
-        poseStack.translate(0.0D, -0.125D, 1.375D);
+        poseStack.translate(0.0D, 0.0D, 1.375D);
         RENDERER.reRender(trailer, poseStack, bufferSource, animatable,
                 RenderType.entityTranslucent(PlayerTransformerModel.TRAILER_TEXTURE), null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
