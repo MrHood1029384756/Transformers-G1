@@ -77,7 +77,10 @@ def cube(origin, size, uv, rotation=None, mirror=False):
 
 
 def bone(name, parent, pivot, cubes=None):
-    b = {'name': name, 'parent': parent, 'pivot': list(pivot)}
+    b = {'name': name}
+    if parent:
+        b['parent'] = parent
+    b['pivot'] = list(pivot)
     if cubes:
         b['cubes'] = cubes
     return b
