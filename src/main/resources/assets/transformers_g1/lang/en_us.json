@@ -1,0 +1,23 @@
+{
+  "itemGroup.transformers_g1": "Transformers G1",
+  "entity.transformers_g1.ratchet": "Ratchet",
+  "item.transformers_g1.ratchet_spawn_egg": "Ratchet Spawn Egg",
+  "item.transformers_g1.energon_cube": "Energon Cube",
+  "block.transformers_g1.energon_cube": "Energon Cube",
+  "item.transformers_g1.soundwave_player": "Soundwave's Music Player",
+  "block.transformers_g1.soundwave_player": "Soundwave's Music Player",
+  "hud.transformers_g1.energon": "Energon: %s%%",
+  "message.transformers_g1.no_energon": "Not enough energon!",
+  "message.transformers_g1.energon_full": "Energon reserves are full!",
+  "message.transformers_g1.energon_restored": "Energon restored: +%s%%",
+  "key.categories.transformers_g1": "Transformers G1",
+  "key.transformers_g1.transform": "Transform",
+  "key.transformers_g1.attack": "Punch",
+  "key.transformers_g1.music": "Play Music",
+  "command.transformers_g1.form_set": "Form set: %s",
+  "command.transformers_g1.energon_set": "Energon set to %s%%",
+  "command.transformers_g1.transformer_set": "Active transformer: %s",
+  "command.transformers_g1.music_playing": "Now playing: %s",
+  "command.transformers_g1.music_stopped": "Music stopped",
+  "command.transformers_g1.unknown_transformer": "Unknown transformer: %s"
+}

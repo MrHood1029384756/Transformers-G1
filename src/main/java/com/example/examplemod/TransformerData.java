@@ -1,0 +1,45 @@
+package com.example.examplemod;
+
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.function.Supplier;
+
+import net.minecraft.sounds.SoundEvent;
+
+public record TransformerData(
+        String name,
+        ResourceLocation robotModel,
+        ResourceLocation vehicleModel,
+        ResourceLocation robotTexture,
+        ResourceLocation vehicleTexture,
+        ResourceLocation animations,
+        float robotWidth,
+        float robotHeight,
+        float vehicleWidth,
+        float vehicleHeight,
+        Supplier<SoundEvent> transformSound) {
+
+    public static TransformerData of(String name,
+                                     float robotWidth,
+                                     float robotHeight,
+                                     float vehicleWidth,
+                                     float vehicleHeight,
+                                     Supplier<SoundEvent> transformSound) {
+        return new TransformerData(
+                name,
+                rl("geo/" + name + ".geo.json"),
+                rl("geo/" + name + "_vehicle.geo.json"),
+                rl("textures/entity/" + name + ".png"),
+                rl("textures/entity/" + name + "_vehicle.png"),
+                rl("animations/" + name + ".animation.json"),
+                robotWidth,
+                robotHeight,
+                vehicleWidth,
+                vehicleHeight,
+                transformSound);
+    }
+
+    private static ResourceLocation rl(String path) {
+        return ResourceLocation.fromNamespaceAndPath(TransformersG1Mod.MODID, path);
+    }
+}

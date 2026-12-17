@@ -1,0 +1,22 @@
+{
+  "entity.ratchet.transform": {
+    "category": "neutral",
+    "sounds": [{ "name": "transformers_g1:ratchet_transform" }]
+  },
+  "item.energon.pickup": {
+    "category": "player",
+    "sounds": [{ "name": "transformers_g1:energon_pickup" }]
+  },
+  "music.soundwave_theme": {
+    "category": "record",
+    "sounds": [{ "name": "transformers_g1:music/soundwave_theme", "stream": true }]
+  },
+  "music.decepticon_march": {
+    "category": "record",
+    "sounds": [{ "name": "transformers_g1:music/decepticon_march", "stream": true }]
+  },
+  "music.autobot_harmony": {
+    "category": "record",
+    "sounds": [{ "name": "transformers_g1:music/autobot_harmony", "stream": true }]
+  }
+}
