@@ -11,5 +11,7 @@
   "character.g1transformers.soundwave": "Саундвейв",
   "message.g1transformers.command_set": "Игроку %s назначен трансформер: %s",
   "message.g1transformers.command_clear": "Форма трансформера у игрока %s сброшена",
-  "message.g1transformers.unknown": "Неизвестный трансформер: %s"
+  "message.g1transformers.unknown": "Неизвестный трансформер: %s",
+  "message.g1transformers.park_on": "Режим парковки ВКЛ — истребитель зависает на месте",
+  "message.g1transformers.park_off": "Режим парковки ВЫКЛ — полёт по взгляду (Ctrl — ускорение)"
 }

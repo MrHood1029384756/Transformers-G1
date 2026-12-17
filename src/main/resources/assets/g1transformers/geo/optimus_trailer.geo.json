@@ -4,19 +4,19 @@
     {
       "description": {
         "identifier": "geometry.optimus_trailer",
-        "texture_width": 128,
-        "texture_height": 128,
-        "visible_bounds_width": 3.0,
-        "visible_bounds_height": 2.0,
+        "texture_width": 256,
+        "texture_height": 256,
+        "visible_bounds_width": 6.0,
+        "visible_bounds_height": 4.0,
         "visible_bounds_offset": [
           0,
-          1.0,
-          0
+          1.5,
+          2.5
         ]
       },
       "bones": [
         {
-          "name": "root",
+          "name": "trailer_root",
           "pivot": [
             0,
             0,
@@ -27,111 +27,272 @@
           "name": "trailer_body",
           "pivot": [
             0,
-            9,
-            13
+            12,
+            46
           ],
-          "parent": "root",
+          "parent": "trailer_root",
           "cubes": [
             {
               "origin": [
-                -12,
-                4,
-                0
+                -20,
+                12,
+                10
               ],
               "size": [
+                40,
+                36,
+                72
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -14,
                 24,
+                8.8
+              ],
+              "size": [
+                28,
+                18,
+                1.2
+              ],
+              "uv": [
+                0,
+                110
+              ]
+            },
+            {
+              "origin": [
+                -19,
+                13,
+                81.5
+              ],
+              "size": [
+                38,
+                34,
+                1
+              ],
+              "uv": [
+                64,
+                110
+              ]
+            }
+          ]
+        },
+        {
+          "name": "trailer_chassis",
+          "pivot": [
+            0,
+            6,
+            46
+          ],
+          "parent": "trailer_root",
+          "cubes": [
+            {
+              "origin": [
+                -15,
+                6,
+                46
+              ],
+              "size": [
+                30,
+                6,
+                32
+              ],
+              "uv": [
+                132,
+                150
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                8,
+                16
+              ],
+              "size": [
+                6,
+                4,
+                8
+              ],
+              "uv": [
+                0,
+                148
+              ]
+            },
+            {
+              "origin": [
+                -14,
+                2,
+                24
+              ],
+              "size": [
+                3,
                 10,
-                26
+                4
               ],
               "uv": [
-                0,
-                0
+                32,
+                148
+              ]
+            },
+            {
+              "origin": [
+                11,
+                2,
+                24
+              ],
+              "size": [
+                3,
+                10,
+                4
+              ],
+              "uv": [
+                48,
+                148
+              ]
+            },
+            {
+              "origin": [
+                -19.5,
+                2,
+                77
+              ],
+              "size": [
+                7,
+                10,
+                1.5
+              ],
+              "uv": [
+                64,
+                148
+              ]
+            },
+            {
+              "origin": [
+                12.5,
+                2,
+                77
+              ],
+              "size": [
+                7,
+                10,
+                1.5
+              ],
+              "uv": [
+                84,
+                148
               ]
             }
           ]
         },
         {
-          "name": "trailer_wheel_front",
+          "name": "trailer_wheel_fl",
           "pivot": [
-            0,
-            2.5,
-            2.5
+            -18,
+            6,
+            56
           ],
-          "parent": "root",
+          "parent": "trailer_root",
           "cubes": [
             {
               "origin": [
-                -12.5,
+                -20.5,
                 0,
-                0
+                50
               ],
               "size": [
-                2,
                 5,
-                5
+                12,
+                12
               ],
               "uv": [
                 0,
-                40
-              ]
-            },
-            {
-              "origin": [
-                10.5,
-                0,
-                0
-              ],
-              "size": [
-                2,
-                5,
-                5
-              ],
-              "uv": [
-                0,
-                40
+                170
               ]
             }
           ]
         },
         {
-          "name": "trailer_wheel_rear",
+          "name": "trailer_wheel_fr",
           "pivot": [
-            0,
-            2.5,
-            22.5
+            18,
+            6,
+            56
           ],
-          "parent": "root",
+          "parent": "trailer_root",
           "cubes": [
             {
               "origin": [
-                -12.5,
+                15.5,
                 0,
-                20
+                50
               ],
               "size": [
-                2,
                 5,
-                5
+                12,
+                12
               ],
               "uv": [
-                16,
-                40
+                36,
+                170
               ]
-            },
+            }
+          ]
+        },
+        {
+          "name": "trailer_wheel_rl",
+          "pivot": [
+            -18,
+            6,
+            70
+          ],
+          "parent": "trailer_root",
+          "cubes": [
             {
               "origin": [
-                10.5,
+                -20.5,
                 0,
-                20
+                64
               ],
               "size": [
-                2,
                 5,
-                5
+                12,
+                12
               ],
               "uv": [
-                16,
-                40
+                0,
+                196
+              ]
+            }
+          ]
+        },
+        {
+          "name": "trailer_wheel_rr",
+          "pivot": [
+            18,
+            6,
+            70
+          ],
+          "parent": "trailer_root",
+          "cubes": [
+            {
+              "origin": [
+                15.5,
+                0,
+                64
+              ],
+              "size": [
+                5,
+                12,
+                12
+              ],
+              "uv": [
+                36,
+                196
               ]
             }
           ]

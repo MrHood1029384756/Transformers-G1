@@ -11,5 +11,7 @@
   "character.g1transformers.soundwave": "Soundwave",
   "message.g1transformers.command_set": "Assigned %s to %s",
   "message.g1transformers.command_clear": "Transformer form cleared for %s",
-  "message.g1transformers.unknown": "Unknown transformer: %s"
+  "message.g1transformers.unknown": "Unknown transformer: %s",
+  "message.g1transformers.park_on": "Parking mode ON - jet hovers in place",
+  "message.g1transformers.park_off": "Parking mode OFF - flying where you look (Ctrl - boost)"
 }

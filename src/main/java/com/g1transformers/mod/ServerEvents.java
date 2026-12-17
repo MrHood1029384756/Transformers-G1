@@ -36,7 +36,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class ServerEvents {
-    private static final Map<UUID, Boolean> BOOSTING = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> RANGED_COOLDOWN = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> MELEE_COOLDOWN = new ConcurrentHashMap<>();
 
@@ -273,10 +272,13 @@ public final class ServerEvents {
     private static void starscreamSpecial(Player player, TransformerData data) {
         Vec3 look = player.getLookAngle();
         if (data.isVehicle()) {
-            player.push(look.x * 1.2D, Math.max(look.y, 0.1D) * 0.8D, look.z * 1.2D);
-        } else {
-            player.push(look.x * 0.8D, 1.0D, look.z * 0.8D);
+            player.level().addParticle(ParticleTypes.CLOUD,
+                    player.getX(), player.getY() + 1.0D, player.getZ(), 0.0D, 0.1D, 0.0D);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
+            return;
         }
+        player.push(look.x * 0.8D, 1.0D, look.z * 0.8D);
         player.hurtMarked = true;
         player.level().addParticle(ParticleTypes.FLAME, player.getX(),
                 player.getY() + 0.5D, player.getZ(), -look.x, -look.y, -look.z);
@@ -397,7 +399,7 @@ public final class ServerEvents {
                     player.onUpdateAbilities();
                 }
             }
-            if (BOOSTING.getOrDefault(player.getUUID(), false)) {
+            if (player.isSprinting()) {
                 applyBoost(player, data.character());
             }
         } else {
@@ -427,7 +429,7 @@ public final class ServerEvents {
                 ? 1.5D / (character.vehicleHeight() * 0.85D) - 1.0D : 0.0D;
         setModifier(player, Attributes.SCALE, SCALE_MOD, vehicle ? vehicleScale : scale - 1.0D,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        setModifier(player, Attributes.STEP_HEIGHT, STEP_MOD, vehicle ? 0.5D : 0.9D,
+        setModifier(player, Attributes.STEP_HEIGHT, STEP_MOD, vehicle ? 0.6D : 0.9D,
                 AttributeModifier.Operation.ADD_VALUE);
         double blockRange = vehicle ? 5.5D : (character == TransformerCharacter.OPTIMUS ? 10.0D : 8.0D);
         setModifier(player, Attributes.BLOCK_INTERACTION_RANGE, BLOCK_RANGE_MOD, blockRange - 4.5D,
@@ -475,11 +477,11 @@ public final class ServerEvents {
     }
 
     private static void applyBoost(Player player, TransformerCharacter character) {
-        Vec3 look = player.getLookAngle();
         if (character == TransformerCharacter.STARSCREAM) {
-            player.push(look.x * 0.30D, look.y * 0.30D, look.z * 0.30D);
-            player.hurtMarked = true;
-        } else if (player.onGround()) {
+            return;
+        }
+        Vec3 look = player.getLookAngle();
+        if (player.onGround()) {
             player.push(look.x * 0.28D, 0.0D, look.z * 0.28D);
             player.hurtMarked = true;
         }
@@ -542,7 +544,6 @@ public final class ServerEvents {
         player.setData(ModAttachments.DATA, data);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.refreshDimensions();
-            BOOSTING.remove(player.getUUID());
             sync(serverPlayer);
         }
     }

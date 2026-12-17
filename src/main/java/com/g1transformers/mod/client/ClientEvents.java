@@ -13,9 +13,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -33,17 +35,21 @@ import software.bernie.geckolib.util.RenderUtil;
 public final class ClientEvents {
     private static final PlayerTransformerRenderer RENDERER = new PlayerTransformerRenderer();
     private static final float BASE_SCALE = 0.9F;
-    private static boolean lastBoostState;
+    private static boolean jetParked;
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) {
-            lastBoostState = false;
+            jetParked = false;
             return;
         }
         TransformerData data = ClientState.get(player.getId());
+        boolean jet = data.character() == TransformerCharacter.STARSCREAM && data.isVehicle();
+        if (!jet) {
+            jetParked = false;
+        }
         if (!data.character().isTransformer()) {
             return;
         }
@@ -61,10 +67,20 @@ public final class ClientEvents {
             if (data.character() == TransformerCharacter.SOUNDWAVE && !data.isVehicle()) {
                 PlayerTransformerAnimatable.get(player.getUUID()).trigger("soundwave_eject_cassette");
             }
+            if (jet) {
+                jetParked = !jetParked;
+                player.displayClientMessage(Component.translatable(jetParked
+                        ? "message.g1transformers.park_on" : "message.g1transformers.park_off"), true);
+            }
         }
-        boolean boost = ModKeys.SPECIAL.isDown();
-        if (boost != lastBoostState) {
-            lastBoostState = boost;
+        if (jet) {
+            if (jetParked) {
+                player.setDeltaMovement(player.getDeltaMovement().multiply(0.5D, 0.0D, 0.5D));
+            } else {
+                Vec3 target = player.getLookAngle().scale(player.isSprinting() ? 1.1F : 0.55F);
+                player.setDeltaMovement(player.getDeltaMovement().add(
+                        target.subtract(player.getDeltaMovement()).scale(0.2D)));
+            }
         }
     }
 
@@ -81,7 +97,7 @@ public final class ClientEvents {
                 : data.character() == TransformerCharacter.OPTIMUS ? 9.0F
                 : data.character() == TransformerCharacter.SOUNDWAVE ? 3.0F : 7.0F;
         if (data.hasTrailer()) {
-            distance += 3.0F;
+            distance = 10.0F;
         }
         float scale = Math.max(1.0F, event.getEntityScalingFactor());
         event.setDistance(distance / scale);
@@ -134,8 +150,16 @@ public final class ClientEvents {
                             : ratchet ? PlayerTransformerModel.VAN_GEO
                             : PlayerTransformerModel.JET_GEO);
             RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
-            float vehicleScaleX = optimus ? 1.35F : ratchet ? 1.9F : 1.0F;
-            float vehicleScaleY = optimus ? 1.85F : ratchet ? 2.3F : 1.0F;
+            float vehicleScaleX = switch (character) {
+                case OPTIMUS -> 1.667F;
+                case RATCHET -> 2.353F;
+                default -> 1.0F;
+            };
+            float vehicleScaleY = switch (character) {
+                case OPTIMUS -> 1.85F;
+                case RATCHET -> 1.524F;
+                default -> 1.0F;
+            };
             if (!optimus && !ratchet) {
                 vehicleModel.getBone("landing_gear").ifPresent(bone ->
                         bone.setHidden(!player.onGround()));
@@ -152,10 +176,10 @@ public final class ClientEvents {
                             : ratchet ? PlayerTransformerModel.VAN_TEXTURE
                             : PlayerTransformerModel.JET_TEXTURE), null,
                     partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-            if (optimus && data.hasTrailer()) {
-                renderTrailer(poseStack, bufferSource, animatable, partialTick, packedLight);
-            }
             poseStack.popPose();
+            if (optimus && data.hasTrailer()) {
+                renderTrailer(poseStack, bufferSource, animatable, partialTick, packedLight, bodyRot);
+            }
             return;
         }
 
@@ -225,14 +249,17 @@ public final class ClientEvents {
     }
 
     private static void renderTrailer(PoseStack poseStack, MultiBufferSource bufferSource,
-                                      PlayerTransformerAnimatable animatable, float partialTick, int packedLight) {
+                                      PlayerTransformerAnimatable animatable, float partialTick, int packedLight,
+                                      float bodyRot) {
         BakedGeoModel trailer = RENDERER.getGeoModel().getBakedModel(PlayerTransformerModel.TRAILER_GEO);
-        for (String wheel : new String[]{"trailer_wheel_left", "trailer_wheel_right"}) {
+        for (String wheel : new String[]{"trailer_wheel_fl", "trailer_wheel_fr",
+                "trailer_wheel_rl", "trailer_wheel_rr"}) {
             trailer.getBone(wheel).ifPresent(bone ->
                     bone.setRotX((float) animatable.wheelAngle()));
         }
         poseStack.pushPose();
-        poseStack.translate(0.0D, 0.0D, 1.019D);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
+        poseStack.translate(0.0D, 0.0D, 0.625D);
         RENDERER.reRender(trailer, poseStack, bufferSource, animatable,
                 RenderType.entityTranslucent(PlayerTransformerModel.TRAILER_TEXTURE), null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);

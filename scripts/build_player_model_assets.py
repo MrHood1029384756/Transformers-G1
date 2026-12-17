@@ -159,31 +159,43 @@ with open(os.path.join(GEO_DIR, "alt_parts.geo.json"), "w") as f:
     json.dump(alt_geo, f, indent=2)
 
 # ---------------------------------------------------------------------------
-# 3. optimus_trailer.geo.json (texture 128x128)
+# 3. optimus_trailer.geo.json - G1 trailer, 2.5 blocks wide (40px),
+#    3.0 blocks tall (48px), 4.5 blocks long (72px), texture 256x256
 # ---------------------------------------------------------------------------
 trailer_geo = {
     "format_version": "1.12.0",
     "minecraft:geometry": [{
         "description": {
             "identifier": "geometry.optimus_trailer",
-            "texture_width": 128,
-            "texture_height": 128,
-            "visible_bounds_width": 3.0,
-            "visible_bounds_height": 2.0,
-            "visible_bounds_offset": [0, 1.0, 0]
+            "texture_width": 256,
+            "texture_height": 256,
+            "visible_bounds_width": 6.0,
+            "visible_bounds_height": 4.0,
+            "visible_bounds_offset": [0, 1.5, 2.5]
         },
         "bones": [
-            bone("root", None, [0, 0, 0]),
-            bone("trailer_body", "root", [0, 9, 13],
-                 [cube((-12, 4, 0), (24, 10, 26), (0, 0))]),
-            bone("trailer_wheel_front", "root", [0, 2.5, 2.5], [
-                cube((-12.5, 0, 0), (2, 5, 5), (0, 40)),
-                cube((10.5, 0, 0), (2, 5, 5), (0, 40))
+            bone("trailer_root", None, [0, 0, 0]),
+            bone("trailer_body", "trailer_root", [0, 12, 46], [
+                cube((-20, 12, 10), (40, 36, 72), (0, 0)),
+                cube((-14, 24, 8.8), (28, 18, 1.2), (0, 110)),
+                cube((-19, 13, 81.5), (38, 34, 1), (64, 110))
             ]),
-            bone("trailer_wheel_rear", "root", [0, 2.5, 22.5], [
-                cube((-12.5, 0, 20), (2, 5, 5), (16, 40)),
-                cube((10.5, 0, 20), (2, 5, 5), (16, 40))
+            bone("trailer_chassis", "trailer_root", [0, 6, 46], [
+                cube((-15, 6, 46), (30, 6, 32), (132, 150)),
+                cube((-3, 8, 16), (6, 4, 8), (0, 148)),
+                cube((-14, 2, 24), (3, 10, 4), (32, 148)),
+                cube((11, 2, 24), (3, 10, 4), (48, 148)),
+                cube((-19.5, 2, 77), (7, 10, 1.5), (64, 148)),
+                cube((12.5, 2, 77), (7, 10, 1.5), (84, 148))
             ]),
+            bone("trailer_wheel_fl", "trailer_root", [-18, 6, 56],
+                 [cube((-20.5, 0, 50), (5, 12, 12), (0, 170))]),
+            bone("trailer_wheel_fr", "trailer_root", [18, 6, 56],
+                 [cube((15.5, 0, 50), (5, 12, 12), (36, 170))]),
+            bone("trailer_wheel_rl", "trailer_root", [-18, 6, 70],
+                 [cube((-20.5, 0, 64), (5, 12, 12), (0, 196))]),
+            bone("trailer_wheel_rr", "trailer_root", [18, 6, 70],
+                 [cube((15.5, 0, 64), (5, 12, 12), (36, 196))])
         ]
     }]
 }
@@ -1423,20 +1435,92 @@ van_chrome(105, 0, 5, 4)
 van_wheel(102, 12, 2.2, 5.5, 5.5)
 vimg.save(os.path.join(TEX_DIR, "ratchet_van.png"))
 
-# --- optimus_trailer.png (128x128) -------------------------------------------
-TRAILER_SILVER = (196, 200, 208)
-TRAILER_BLUE = (48, 80, 156)
-img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+# --- optimus_trailer.png (256x256) --------------------------------------------
+TRAILER_SILVER = (203, 213, 225)
+TRAILER_SILVER_HI = (226, 232, 240)
+TRAILER_RIB = (176, 184, 198)
+TRAILER_BLUE = (29, 78, 216)
+TRAILER_BLUE_MID = (59, 130, 246)
+TTRL_DARK = (51, 60, 76)
+
+img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
 draw = ImageDraw.Draw(img)
-paint_part(draw, 0, 0, 24, 10, 26, {"all": TRAILER_SILVER})
-fx, fy, _, _ = face_of(0, 0, 24, 10, 26, "front")
-draw.rectangle([fx, fy + 2, fx + 23, fy + 4], fill=TRAILER_BLUE)
-bx, by, _, _ = face_of(0, 0, 24, 10, 26, "back")
-draw.rectangle([bx, by + 2, bx + 23, by + 4], fill=TRAILER_BLUE)
-tx, ty, _, _ = face_of(0, 0, 24, 10, 26, "top")
-draw.rectangle([tx + 8, ty + 2, tx + 15, ty + 23], fill=TRAILER_BLUE)
-paint_part(draw, 0, 40, 2, 5, 5, {"all": TIRE})
-paint_part(draw, 16, 40, 2, 5, 5, {"all": TIRE})
+
+
+def trailer_metal(x, y, w, h, base=TRAILER_SILVER, dark=(120, 128, 142), ribs=False):
+    w, h = int(w + 0.5), int(h + 0.5)
+    for yy in range(y, y + h):
+        t = (yy - y) / max(1, h - 1)
+        f = 1.0 + 0.10 * (0.5 - abs(t - 0.5)) * 2
+        col = tuple(min(255, int(ch * f)) for ch in base)
+        draw.line([(x, yy), (x + w - 1, yy)], fill=col)
+    draw.rectangle([x, y, x + w - 1, y + h - 1], outline=dark, width=1)
+    if ribs:
+        for rx in range(x + 2, x + w - 2, 5):
+            draw.line([(rx, y + 1), (rx, y + h - 2)], fill=TRAILER_RIB, width=1)
+
+
+def trailer_wheel(u, v):
+    fx, fy = u + 12, v + 12
+    for yy in range(fy, fy + 12):
+        tread = (46, 52, 64) if (yy - fy) % 2 == 0 else (24, 24, 27)
+        draw.line([(fx, yy), (fx + 4, yy)], fill=tread)
+        draw.line([(fx + 17, yy), (fx + 21, yy)], fill=tread)
+    draw.rectangle([fx, fy, fx + 4, fy + 11], outline=(12, 12, 16), width=1)
+    draw.rectangle([fx + 17, fy, fx + 21, fy + 11], outline=(12, 12, 16), width=1)
+    for side in (0, 1):
+        sx = fx + 17 * side
+        draw.ellipse([sx + 1, fy + 3, sx + 4, fy + 8], fill=HUB, outline=ALT_DARK, width=1)
+        draw.point((sx + 2, fy + 5), fill=ALT_DARK)
+        draw.point((sx + 3, fy + 6), fill=ALT_DARK)
+    for rx, ry, rw, rh in [(u + 12, v, 5, 12), (u + 17, v, 5, 12), (u, v + 12, 12, 12),
+                           (u + 22, v + 12, 12, 12), (u + 12, v + 24, 5, 12)]:
+        draw.rectangle([rx, ry, rx + rw - 1, ry + rh - 1], fill=(24, 24, 27), outline=(12, 12, 16), width=1)
+
+
+# body (0,0) 40x36x72: top (72,0,40,72), bottom (112,0,40,72), sides (0,72) and (112,72)
+trailer_metal(0, 0, 224, 108)
+for sx, sw in [(0, 72), (112, 72)]:
+    trailer_metal(sx, 72, sw, 36, ribs=True)
+    draw.rectangle([sx, 82, sx + sw - 1, 85], fill=TRAILER_BLUE)
+    draw.rectangle([sx, 86, sx + sw - 1, 88], fill=(255, 255, 255))
+    draw.rectangle([sx, 89, sx + sw - 1, 92], fill=TRAILER_BLUE_MID)
+    bx = sx + 50
+    draw.rectangle([bx, 92, bx + 9, 101], fill=(220, 38, 38), outline=(120, 20, 26), width=1)
+    draw.rectangle([bx + 2, 94, bx + 3, 99], fill=(250, 250, 252))
+    draw.rectangle([bx + 4, 95, bx + 7, 98], fill=(250, 250, 252))
+trailer_metal(72, 0, 40, 72)
+trailer_metal(112, 0, 40, 72, base=(70, 76, 90), dark=(40, 46, 58))
+trailer_metal(72, 72, 40, 36, base=(160, 168, 182), dark=(110, 118, 132))
+trailer_metal(152, 72, 40, 36, base=(160, 168, 182), dark=(110, 118, 132))
+# fridge unit (0,110) 28x18x1.2 - dark grey with vents
+trailer_metal(0, 110, 58, 20, base=(110, 118, 132), dark=(70, 76, 90))
+for vx in range(4, 30, 5):
+    draw.line([(vx, 114), (vx + 2, 114)], fill=(50, 56, 68), width=2)
+draw.rectangle([44, 114, 52, 124], fill=(200, 205, 214), outline=(90, 96, 110), width=1)
+# rear doors (64,110) 38x34x1 - silver leaves, seam, locks, marker lights
+trailer_metal(64, 110, 78, 35, ribs=True)
+draw.line([(102, 111), (102, 143)], fill=(110, 118, 132), width=1)
+for dx in (74, 124):
+    draw.rectangle([dx, 124, dx + 4, 129], fill=(216, 222, 233), outline=(90, 96, 110), width=1)
+    draw.point((dx + 2, 126), fill=(60, 66, 80))
+draw.rectangle([66, 111, 69, 114], fill=(220, 60, 60))
+draw.rectangle([134, 111, 137, 114], fill=(220, 60, 60))
+# axle bogie (132,150) 30x6x32 - dark metal
+trailer_metal(132, 150, 124, 38, base=(90, 96, 110), dark=(56, 62, 76))
+# kingpin (0,148) 6x4x8 - dark steel
+trailer_metal(0, 148, 28, 12, base=(90, 96, 110), dark=(56, 62, 76))
+# landing gear (32,148)/(48,148) 3x10x4 - grey struts
+trailer_metal(32, 148, 14, 14, base=(150, 156, 168), dark=(100, 106, 120))
+trailer_metal(48, 148, 14, 14, base=(150, 156, 168), dark=(100, 106, 120))
+# mudflaps (64,148)/(84,148) 7x10x1.5 - black rubber
+trailer_metal(64, 148, 17, 12, base=(28, 28, 34), dark=(12, 12, 16))
+trailer_metal(84, 148, 17, 12, base=(28, 28, 34), dark=(12, 12, 16))
+# wheels (0,170)/(36,170)/(0,196)/(36,196) 5x12x12
+trailer_wheel(0, 170)
+trailer_wheel(36, 170)
+trailer_wheel(0, 196)
+trailer_wheel(36, 196)
 img.save(os.path.join(TEX_DIR, "optimus_trailer.png"))
 
 # ---------------------------------------------------------------------------
@@ -1455,7 +1539,9 @@ en_us = {
     "character.g1transformers.soundwave": "Soundwave",
     "message.g1transformers.command_set": "Assigned %s to %s",
     "message.g1transformers.command_clear": "Transformer form cleared for %s",
-    "message.g1transformers.unknown": "Unknown transformer: %s"
+    "message.g1transformers.unknown": "Unknown transformer: %s",
+    "message.g1transformers.park_on": "Parking mode ON - jet hovers in place",
+    "message.g1transformers.park_off": "Parking mode OFF - flying where you look (Ctrl - boost)"
 }
 ru_ru = {
     "key.categories.g1transformers": "G1 Трансформеры",
@@ -1470,7 +1556,9 @@ ru_ru = {
     "character.g1transformers.soundwave": "Саундвейв",
     "message.g1transformers.command_set": "Игроку %s назначен трансформер: %s",
     "message.g1transformers.command_clear": "Форма трансформера у игрока %s сброшена",
-    "message.g1transformers.unknown": "Неизвестный трансформер: %s"
+    "message.g1transformers.unknown": "Неизвестный трансформер: %s",
+    "message.g1transformers.park_on": "Режим парковки ВКЛ — истребитель зависает на месте",
+    "message.g1transformers.park_off": "Режим парковки ВЫКЛ — полёт по взгляду (Ctrl — ускорение)"
 }
 with open(os.path.join(LANG_DIR, "en_us.json"), "w", encoding="utf-8") as f:
     json.dump(en_us, f, ensure_ascii=False, indent=2)
