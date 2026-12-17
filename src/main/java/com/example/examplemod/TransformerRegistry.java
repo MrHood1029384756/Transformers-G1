@@ -116,6 +116,10 @@ public final class TransformerRegistry {
             ITEMS.register("matrix_of_leadership", () -> new MatrixOfLeadershipItem(
                     new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
 
+    public static final DeferredItem<EnergonSolderingIronItem> ENERGON_SOLDERING_IRON =
+            ITEMS.register("energon_soldering_iron", () -> new EnergonSolderingIronItem(
+                    new Item.Properties().stacksTo(1)));
+
     public static final DeferredHolder<EntityType<?>, EntityType<LaserBoltEntity>> LASER_BOLT =
             ENTITIES.register("laser_bolt", () -> EntityType.Builder
                     .<LaserBoltEntity>of(LaserBoltEntity::new, MobCategory.MISC)

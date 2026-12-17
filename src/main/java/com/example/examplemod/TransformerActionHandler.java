@@ -278,6 +278,7 @@ public final class TransformerActionHandler {
             player.setItemSlot(slot, ItemStack.EMPTY);
         }
         removeBlasters(player);
+        DamageDecalSystem.reset(player);
         ModAttachmentsAndNetwork.TransformerState state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
         player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
                 state.withCombat(CombatStance.DEFAULT, false).withTrailer(false));
@@ -441,6 +442,7 @@ public final class TransformerActionHandler {
     private static void ricochet(Player player,
                                  net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
         event.setCanceled(true);
+        DamageDecalSystem.addRicochetDent(player, event.getSource());
         player.level().playSound(null, player.blockPosition(),
                 net.minecraft.sounds.SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.5F, 1.4F);
         if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {

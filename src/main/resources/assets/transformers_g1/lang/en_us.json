@@ -58,5 +58,17 @@
   "message.transformers_g1.matrix_opened": "The Matrix of Leadership opens...",
   "message.transformers_g1.soundwave_picked": "Soundwave picked up (Shift+RMB — put down, Shift or R — climb off)",
   "message.transformers_g1.soundwave_placed": "Soundwave placed on the ground",
-  "entity.transformers_g1.soundwave": "Soundwave"
+  "entity.transformers_g1.soundwave": "Soundwave",
+  "item.transformers_g1.energon_soldering_iron": "Energon Soldering Iron",
+  "hud.transformers_g1.part_head": "head",
+  "hud.transformers_g1.part_torso": "torso",
+  "hud.transformers_g1.part_right_arm": "right arm",
+  "hud.transformers_g1.part_left_arm": "left arm",
+  "hud.transformers_g1.part_right_leg": "right leg",
+  "hud.transformers_g1.part_left_leg": "left leg",
+  "message.transformers_g1.repair_done": "Repaired %s burn(s): %s",
+  "message.transformers_g1.repair_by": "%s repaired your burns",
+  "message.transformers_g1.repair_need_iron": "Need %s iron ingots to repair burns",
+  "message.transformers_g1.repair_no_damage": "No burn damage to repair",
+  "message.transformers_g1.repair_target_clean": "Target has no burn damage"
 }

@@ -161,7 +161,30 @@ public final class EnergonHudAndCamera {
         guiGraphics.drawString(mc.font,
                 Component.translatable("hud.transformers_g1.energon", Math.round(ClientState.energon())),
                 x, y + 10, 0xFFE4D0FF, true);
+        renderDamageStrip(guiGraphics, mc, x, y + 20);
         RenderSystem.disableBlend();
+    }
+
+    private static void renderDamageStrip(net.minecraft.client.gui.GuiGraphics guiGraphics, Minecraft mc, int x, int y) {
+        int[] lv = DamageDecals.levels(mc.player.getUUID());
+        boolean any = false;
+        for (int i = 0; i < 12 && !any; i++) {
+            any = lv[i] > 0;
+        }
+        if (!any) {
+            return;
+        }
+        guiGraphics.fill(x - 1, y - 1, x + 65, y + 8, 0x90101420);
+        for (int part = 0; part < 6; part++) {
+            int level = Math.max(lv[part], lv[part + 6]);
+            int color = switch (level) {
+                case 1 -> 0xFFD8C830;
+                case 2 -> 0xFFE08020;
+                case 3 -> 0xFFE03030;
+                default -> 0xFF3A5A3A;
+            };
+            guiGraphics.fill(x + part * 11, y, x + part * 11 + 9, y + 6, color);
+        }
     }
 
     @SubscribeEvent

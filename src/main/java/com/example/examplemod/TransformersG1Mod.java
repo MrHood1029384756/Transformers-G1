@@ -49,6 +49,7 @@ public class TransformersG1Mod {
         NeoForge.EVENT_BUS.addListener(CombatSystem::onItemToss);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(TransformerActionHandler::handleIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(DamageDecalSystem::onDamageApplied);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onEntitySize);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onJump);
@@ -92,6 +93,7 @@ public class TransformersG1Mod {
         if (event.getEntity().getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).ratchetEquipped()) {
             event.getEntity().setHealth((float) event.getEntity().getMaxHealth());
         }
+        DamageDecalSystem.reset(event.getEntity());
         TransformerActionHandler.syncEnergon(event.getEntity());
     }
 

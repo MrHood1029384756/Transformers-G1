@@ -30,6 +30,7 @@ public final class ModCreativeTabs {
                         output.accept(TransformerRegistry.RATCHET_BLASTER.get());
                         output.accept(TransformerRegistry.SOUNDWAVE_BLASTER.get());
                         output.accept(TransformerRegistry.MATRIX_OF_LEADERSHIP.get());
+                        output.accept(TransformerRegistry.ENERGON_SOLDERING_IRON.get());
                         output.accept(TransformerRegistry.SOUNDWAVE_PLAYER_ITEM.get());
                         output.accept(TransformerRegistry.RATCHET_SPAWN_EGG.get());
                     })

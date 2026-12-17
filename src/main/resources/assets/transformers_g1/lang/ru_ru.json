@@ -58,5 +58,17 @@
   "message.transformers_g1.matrix_opened": "Матрица Лидерства открылась...",
   "message.transformers_g1.soundwave_picked": "Саундвейв поднят (Shift+ПКМ — поставить, Shift или R — слезть)",
   "message.transformers_g1.soundwave_placed": "Саундвейв поставлен на землю",
-  "entity.transformers_g1.soundwave": "Саундвейв"
+  "entity.transformers_g1.soundwave": "Саундвейв",
+  "item.transformers_g1.energon_soldering_iron": "Энергонный паяльник",
+  "hud.transformers_g1.part_head": "голова",
+  "hud.transformers_g1.part_torso": "корпус",
+  "hud.transformers_g1.part_right_arm": "правая рука",
+  "hud.transformers_g1.part_left_arm": "левая рука",
+  "hud.transformers_g1.part_right_leg": "правая нога",
+  "hud.transformers_g1.part_left_leg": "левая нога",
+  "message.transformers_g1.repair_done": "Запаяно прожогов: %s (%s)",
+  "message.transformers_g1.repair_by": "%s запаял ваши прожоги",
+  "message.transformers_g1.repair_need_iron": "Нужно %s железных слитка для пайки прожогов",
+  "message.transformers_g1.repair_no_damage": "Прожогов нет — ремонт не нужен",
+  "message.transformers_g1.repair_target_clean": "У цели нет прожогов"
 }

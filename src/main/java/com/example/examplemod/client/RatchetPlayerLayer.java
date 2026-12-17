@@ -103,6 +103,11 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
             poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-relativeYaw));
         }
         this.renderer.render(baked, poseStack, bufferSource, animatable, partialTick, packedLight);
+
+        if (form == 0) {
+            DamageDecals.renderDecals(this.renderer, baked, poseStack, bufferSource, animatable,
+                    partialTick, packedLight, player.getUUID(), transformer);
+        }
         poseStack.popPose();
 
         ItemStack mainHand = player.getMainHandItem();

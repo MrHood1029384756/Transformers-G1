@@ -205,6 +205,55 @@ public final class ModAttachmentsAndNetwork {
         }
     }
 
+    public record DamageState(java.util.List<Integer> parts) {
+        public static final DamageState DEFAULT = new DamageState(java.util.Collections.nCopies(12, 0));
+
+        public int level(int index) {
+            return index >= 0 && index < parts.size() ? parts.get(index) : 0;
+        }
+
+        public DamageState withPart(int index, int value) {
+            java.util.List<Integer> copy = new java.util.ArrayList<>(parts);
+            copy.set(index, Math.max(0, Math.min(3, value)));
+            return new DamageState(java.util.List.copyOf(copy));
+        }
+    }
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<DamageState>> DAMAGE_STATE =
+            ATTACHMENTS.register("damage_state", () -> AttachmentType
+                    .builder(() -> DamageState.DEFAULT)
+                    .serialize(RecordCodecBuilder.create(instance -> instance.group(
+                            Codec.INT.listOf().fieldOf("parts").forGetter(DamageState::parts)
+                    ).apply(instance, DamageState::new)))
+                    .build());
+
+    public record SyncDamagePayload(java.util.UUID player, int[] levels) implements CustomPacketPayload {
+        public static final Type<SyncDamagePayload> TYPE =
+                new Type<>(rl("sync_damage"));
+        public static final StreamCodec<FriendlyByteBuf, SyncDamagePayload> STREAM_CODEC =
+                StreamCodec.of(
+                        (buf, payload) -> {
+                            buf.writeLong(payload.player().getMostSignificantBits());
+                            buf.writeLong(payload.player().getLeastSignificantBits());
+                            for (int i = 0; i < 12; i++) {
+                                buf.writeByte(Math.max(0, Math.min(3, payload.levels()[i])));
+                            }
+                        },
+                        buf -> {
+                            java.util.UUID player = new UUID(buf.readLong(), buf.readLong());
+                            int[] levels = new int[12];
+                            for (int i = 0; i < 12; i++) {
+                                levels[i] = buf.readByte();
+                            }
+                            return new SyncDamagePayload(player, levels);
+                        });
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record MusicBroadcastPayload(UUID player, String track, boolean play) implements CustomPacketPayload {
         public static final Type<MusicBroadcastPayload> TYPE =
                 new Type<>(rl("music_broadcast"));
@@ -248,6 +297,8 @@ public final class ModAttachmentsAndNetwork {
                 CombatSystem::handleCombatAnimOnClient);
         registrar.playToClient(MusicBroadcastPayload.TYPE, MusicBroadcastPayload.STREAM_CODEC,
                 TransformerActionHandler::handleMusicBroadcastOnClient);
+        registrar.playToClient(SyncDamagePayload.TYPE, SyncDamagePayload.STREAM_CODEC,
+                com.example.examplemod.client.DamageDecals::handleSync);
     }
 
     private static ResourceLocation rl(String path) {

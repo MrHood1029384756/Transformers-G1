@@ -367,6 +367,7 @@ public final class CombatSystem {
         }
         applyAttributes(player, state);
         vehicleRam(player, state);
+        DamageDecalSystem.tick(player);
     }
 
     public static final float RAM_DAMAGE = 7.0F;
@@ -589,6 +590,14 @@ public final class CombatSystem {
     }
 
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (!event.getLevel().isClientSide
+                && event.getItemStack().getItem() instanceof EnergonSolderingIronItem
+                && event.getTarget() instanceof Player target
+                && target.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).ratchetEquipped()) {
+            DamageDecalSystem.repairBurns(event.getEntity(), target);
+            event.setCanceled(true);
+            return;
+        }
         if (blocksWorld(event.getEntity())) {
             event.setCanceled(true);
             return;
