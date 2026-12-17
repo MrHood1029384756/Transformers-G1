@@ -19,7 +19,7 @@
           "name": "root",
           "pivot": [
             0,
-            0,
+            48,
             0
           ]
         },
@@ -189,19 +189,46 @@
           ]
         },
         {
+          "name": "alt_bumper",
+          "parent": "root",
+          "pivot": [
+            0,
+            -4,
+            8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -14,
+                -8,
+                4
+              ],
+              "size": [
+                28,
+                8,
+                8
+              ],
+              "uv": [
+                224,
+                0
+              ]
+            }
+          ]
+        },
+        {
           "name": "wheel_front_right",
           "parent": "root",
           "pivot": [
             -13,
-            55,
-            -1
+            11,
+            9
           ],
           "cubes": [
             {
               "origin": [
                 -16,
-                48,
-                -8
+                4,
+                2
               ],
               "size": [
                 5,
@@ -220,15 +247,15 @@
           "parent": "root",
           "pivot": [
             13,
-            55,
-            -1
+            11,
+            9
           ],
           "cubes": [
             {
               "origin": [
                 11,
-                48,
-                -8
+                4,
+                2
               ],
               "size": [
                 5,
@@ -562,18 +589,18 @@
         },
         {
           "name": "wheel_rear_right",
-          "parent": "right_shin",
+          "parent": "root",
           "pivot": [
             -18,
-            12,
-            -7
+            85,
+            7
           ],
           "cubes": [
             {
               "origin": [
                 -21,
-                5,
-                -14
+                78,
+                0
               ],
               "size": [
                 5,
@@ -674,18 +701,18 @@
         },
         {
           "name": "wheel_rear_left",
-          "parent": "left_shin",
+          "parent": "root",
           "pivot": [
             18,
-            12,
-            -7
+            85,
+            7
           ],
           "cubes": [
             {
               "origin": [
                 16,
-                5,
-                -14
+                78,
+                0
               ],
               "size": [
                 5,
