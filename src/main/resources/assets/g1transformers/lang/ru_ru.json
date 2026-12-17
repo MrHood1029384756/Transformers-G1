@@ -1,0 +1,13 @@
+{
+  "key.categories.g1transformers": "G1 Трансформеры",
+  "key.g1transformers.transform": "Трансформация (R)",
+  "key.g1transformers.cycle": "Сменить персонажа (G)",
+  "key.g1transformers.boost": "Тяга / форсаж (V)",
+  "character.g1transformers.none": "Человек",
+  "character.g1transformers.optimus": "Оптимус Прайм",
+  "character.g1transformers.ratchet": "Рэтчет",
+  "character.g1transformers.starscream": "Старскрим",
+  "message.g1transformers.set": "Персонаж: %s",
+  "message.g1transformers.cycled": "Персонаж: %s",
+  "message.g1transformers.unknown": "Неизвестный персонаж: %s"
+}

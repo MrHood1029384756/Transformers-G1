@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "transformers_g1:item/ratchet_chestplate"
-  }
-}
