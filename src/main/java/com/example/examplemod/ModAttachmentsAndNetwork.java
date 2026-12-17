@@ -14,40 +14,66 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.UUID;
+
 public final class ModAttachmentsAndNetwork {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, TransformersG1Mod.MODID);
 
     public record TransformerState(int transformerIndex, int form, float energon, String currentTrack,
-                                   boolean ratchetEquipped) {
+                                   boolean ratchetEquipped, CombatStance combatStance, boolean axeActive,
+                                   int abilityCooldown) {
+        private static final Codec<CombatStance> STANCE_CODEC = Codec.INT
+                .xmap(index -> CombatStance.values()[Math.floorMod(index, CombatStance.values().length)],
+                        CombatStance::ordinal);
+
         public static final Codec<TransformerState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.INT.fieldOf("transformer").forGetter(TransformerState::transformerIndex),
                 Codec.INT.fieldOf("form").forGetter(TransformerState::form),
                 Codec.FLOAT.fieldOf("energon").forGetter(TransformerState::energon),
                 Codec.STRING.optionalFieldOf("track", "").forGetter(TransformerState::currentTrack),
-                Codec.BOOL.optionalFieldOf("ratchet_equipped", false).forGetter(TransformerState::ratchetEquipped)
+                Codec.BOOL.optionalFieldOf("ratchet_equipped", false).forGetter(TransformerState::ratchetEquipped),
+                STANCE_CODEC.optionalFieldOf("stance", CombatStance.NONE).forGetter(TransformerState::combatStance),
+                Codec.BOOL.optionalFieldOf("axe_active", false).forGetter(TransformerState::axeActive),
+                Codec.INT.optionalFieldOf("ability_cooldown", 0).forGetter(TransformerState::abilityCooldown)
         ).apply(instance, TransformerState::new));
 
-        public static final TransformerState DEFAULT = new TransformerState(0, 0, 100.0F, "", false);
+        public static final TransformerState DEFAULT =
+                new TransformerState(0, 0, 100.0F, "", false, CombatStance.DEFAULT, false, 0);
 
         public TransformerState withEnergon(float value) {
-            return new TransformerState(transformerIndex, form, value, currentTrack, ratchetEquipped);
+            return new TransformerState(transformerIndex, form, value, currentTrack,
+                    ratchetEquipped, combatStance, axeActive, abilityCooldown);
         }
 
         public TransformerState withForm(int value) {
-            return new TransformerState(transformerIndex, value, energon, currentTrack, ratchetEquipped);
+            return new TransformerState(transformerIndex, value, energon, currentTrack,
+                    ratchetEquipped, combatStance, axeActive, abilityCooldown);
         }
 
         public TransformerState withTransformer(int index) {
-            return new TransformerState(index, form, energon, currentTrack, ratchetEquipped);
+            return new TransformerState(index, form, energon, currentTrack,
+                    ratchetEquipped, combatStance, axeActive, abilityCooldown);
         }
 
         public TransformerState withTrack(String value) {
-            return new TransformerState(transformerIndex, form, energon, value, ratchetEquipped);
+            return new TransformerState(transformerIndex, form, energon, value,
+                    ratchetEquipped, combatStance, axeActive, abilityCooldown);
         }
 
         public TransformerState withRatchetEquipped(boolean value) {
-            return new TransformerState(transformerIndex, form, energon, currentTrack, value);
+            return new TransformerState(transformerIndex, form, energon, currentTrack,
+                    value, combatStance, axeActive, abilityCooldown);
+        }
+
+        public TransformerState withCombat(CombatStance stance, boolean axe) {
+            return new TransformerState(transformerIndex, form, energon, currentTrack,
+                    ratchetEquipped, stance, axe, abilityCooldown);
+        }
+
+        public TransformerState withCooldown(int ticks) {
+            return new TransformerState(transformerIndex, form, energon, currentTrack,
+                    ratchetEquipped, combatStance, axeActive, ticks);
         }
     }
 
@@ -111,14 +137,61 @@ public final class ModAttachmentsAndNetwork {
         }
     }
 
-    public record EnergonSyncPayload(float energon, int form) implements CustomPacketPayload {
-        public static final Type<EnergonSyncPayload> TYPE =
-                new Type<>(rl("energon_sync"));
-        public static final StreamCodec<FriendlyByteBuf, EnergonSyncPayload> STREAM_CODEC =
+    public record SyncTransformerPayload(float energon, int form, int stance, boolean axeActive,
+                                         int abilityCooldown) implements CustomPacketPayload {
+        public static final Type<SyncTransformerPayload> TYPE =
+                new Type<>(rl("sync_transformer"));
+        public static final StreamCodec<FriendlyByteBuf, SyncTransformerPayload> STREAM_CODEC =
                 StreamCodec.composite(
-                        ByteBufCodecs.FLOAT, EnergonSyncPayload::energon,
-                        ByteBufCodecs.VAR_INT, EnergonSyncPayload::form,
-                        EnergonSyncPayload::new);
+                        ByteBufCodecs.FLOAT, SyncTransformerPayload::energon,
+                        ByteBufCodecs.VAR_INT, SyncTransformerPayload::form,
+                        ByteBufCodecs.VAR_INT, SyncTransformerPayload::stance,
+                        ByteBufCodecs.BOOL, SyncTransformerPayload::axeActive,
+                        ByteBufCodecs.VAR_INT, SyncTransformerPayload::abilityCooldown,
+                        SyncTransformerPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record StancePayload(int key) implements CustomPacketPayload {
+        public static final Type<StancePayload> TYPE =
+                new Type<>(rl("stance"));
+        public static final StreamCodec<FriendlyByteBuf, StancePayload> STREAM_CODEC =
+                StreamCodec.composite(ByteBufCodecs.VAR_INT, StancePayload::key, StancePayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record CombatActionPayload(int button) implements CustomPacketPayload {
+        public static final Type<CombatActionPayload> TYPE =
+                new Type<>(rl("combat_action"));
+        public static final StreamCodec<FriendlyByteBuf, CombatActionPayload> STREAM_CODEC =
+                StreamCodec.composite(ByteBufCodecs.VAR_INT, CombatActionPayload::button, CombatActionPayload::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record PlayerCombatAnimPayload(UUID player, String anim) implements CustomPacketPayload {
+        public static final Type<PlayerCombatAnimPayload> TYPE =
+                new Type<>(rl("combat_anim"));
+        public static final StreamCodec<FriendlyByteBuf, PlayerCombatAnimPayload> STREAM_CODEC =
+                StreamCodec.of(
+                        (buf, payload) -> {
+                            buf.writeLong(payload.player().getMostSignificantBits());
+                            buf.writeLong(payload.player().getLeastSignificantBits());
+                            buf.writeUtf(payload.anim());
+                        },
+                        buf -> new PlayerCombatAnimPayload(
+                                new UUID(buf.readLong(), buf.readLong()), buf.readUtf()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -139,8 +212,14 @@ public final class ModAttachmentsAndNetwork {
                 TransformerActionHandler::handleSetTransformerOnServer);
         registrar.playToServer(MusicActionPayload.TYPE, MusicActionPayload.STREAM_CODEC,
                 TransformerActionHandler::handleMusicOnServer);
-        registrar.playToClient(EnergonSyncPayload.TYPE, EnergonSyncPayload.STREAM_CODEC,
-                TransformerActionHandler::handleEnergonSyncOnClient);
+        registrar.playToServer(StancePayload.TYPE, StancePayload.STREAM_CODEC,
+                CombatSystem::handleStanceKeyOnServer);
+        registrar.playToServer(CombatActionPayload.TYPE, CombatActionPayload.STREAM_CODEC,
+                CombatSystem::handleCombatActionOnServer);
+        registrar.playToClient(SyncTransformerPayload.TYPE, SyncTransformerPayload.STREAM_CODEC,
+                TransformerActionHandler::handleStateSyncOnClient);
+        registrar.playToClient(PlayerCombatAnimPayload.TYPE, PlayerCombatAnimPayload.STREAM_CODEC,
+                CombatSystem::handleCombatAnimOnClient);
     }
 
     private static ResourceLocation rl(String path) {

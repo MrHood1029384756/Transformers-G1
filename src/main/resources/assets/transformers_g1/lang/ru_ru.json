@@ -12,7 +12,6 @@
   "message.transformers_g1.energon_restored": "Энергон восполнен: +%s%%",
   "key.categories.transformers_g1": "Трансформеры G1",
   "key.transformers_g1.transform": "Трансформация",
-  "key.transformers_g1.attack": "Удар",
   "key.transformers_g1.music": "Включить музыку",
   "command.transformers_g1.form_set": "Форма установлена: %s",
   "command.transformers_g1.energon_set": "Энергон установлен: %s%%",
@@ -25,5 +24,15 @@
   "item.transformers_g1.ratchet_leggings": "Штаны Рэтчета",
   "item.transformers_g1.ratchet_boots": "Ботинки Рэтчета",
   "command.transformers_g1.ratchet_set": "Броня Рэтчета надета: %s",
-  "command.transformers_g1.ratchet_cleared": "Броня Рэтчета снята: %s"
+  "command.transformers_g1.ratchet_cleared": "Броня Рэтчета снята: %s",
+  "key.transformers_g1.melee": "Ближний бой (G)",
+  "key.transformers_g1.ranged": "Дальний бой (Z)",
+  "key.transformers_g1.axe": "Встроенное оружие (V)",
+  "message.transformers_g1.weapon_knocked": "Оружие выбито! Подберите бластер",
+  "message.transformers_g1.gun_jammed": "Пушка заклинена попаданием!",
+  "message.transformers_g1.gun_reloading": "Пушка перезаряжается...",
+  "item.transformers_g1.ion_blaster": "Ионный бластер Оптимуса Прайма",
+  "item.transformers_g1.ratchet_blaster": "Бластер Рэтчета",
+  "item.transformers_g1.soundwave_blaster": "Бластер Саундвейва",
+  "entity.transformers_g1.laser_bolt": "Лазерный выстрел"
 }

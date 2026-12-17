@@ -22,6 +22,8 @@ public final class PlayerRatchetAnimatable implements GeoAnimatable {
     private final UUID playerId;
     private volatile int currentForm;
     private volatile int lastSyncedForm;
+    private volatile int combatStance;
+    private volatile boolean axeActive;
 
     private PlayerRatchetAnimatable(UUID playerId) {
         this.playerId = playerId;
@@ -39,6 +41,14 @@ public final class PlayerRatchetAnimatable implements GeoAnimatable {
         return this.lastSyncedForm;
     }
 
+    public int combatStance() {
+        return this.combatStance;
+    }
+
+    public boolean axeActive() {
+        return this.axeActive;
+    }
+
     public void updateForm(int form) {
         this.currentForm = form;
         this.lastSyncedForm = form;
@@ -46,9 +56,24 @@ public final class PlayerRatchetAnimatable implements GeoAnimatable {
                 form == 1 ? "transform_to_vehicle" : "transform_to_robot");
     }
 
+    public void updateCombat(int stance, boolean axe) {
+        this.combatStance = stance;
+        this.axeActive = axe;
+    }
+
+    public void triggerAnim(String anim) {
+        this.cache.getManagerForId(0L).tryTriggerAnimation(RatchetEntity.ANIM_CONTROLLER, anim);
+    }
+
     private PlayState predicate(AnimationState<PlayerRatchetAnimatable> state) {
         if (this.currentForm == 1) {
             return PlayState.STOP;
+        }
+        if (this.combatStance == 1) {
+            return state.setAndContinue(RawAnimation.begin().thenLoop("stance_melee"));
+        }
+        if (this.combatStance == 2) {
+            return state.setAndContinue(RawAnimation.begin().thenLoop("stance_ranged"));
         }
         if (state.isMoving()) {
             state.setAndContinue(RawAnimation.begin().thenLoop("walk"));

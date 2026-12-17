@@ -17,7 +17,8 @@ public record TransformerData(
         float robotHeight,
         float vehicleWidth,
         float vehicleHeight,
-        Supplier<SoundEvent> transformSound) {
+        Supplier<SoundEvent> transformSound,
+        CombatStance combatStance) {
 
     public static TransformerData of(String name,
                                      float robotWidth,
@@ -36,7 +37,8 @@ public record TransformerData(
                 robotHeight,
                 vehicleWidth,
                 vehicleHeight,
-                transformSound);
+                transformSound,
+                CombatStance.DEFAULT);
     }
 
     private static ResourceLocation rl(String path) {

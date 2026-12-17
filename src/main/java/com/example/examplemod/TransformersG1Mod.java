@@ -34,6 +34,12 @@ public class TransformersG1Mod {
         NeoForge.EVENT_BUS.addListener(this::onPlayerRespawn);
         NeoForge.EVENT_BUS.addListener(this::onPlayerChangedDimension);
         NeoForge.EVENT_BUS.addListener(this::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(CombatSystem::onBlockBreak);
+        NeoForge.EVENT_BUS.addListener(CombatSystem::onLeftClickBlock);
+        NeoForge.EVENT_BUS.addListener(CombatSystem::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(CombatSystem::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(CombatSystem::onItemToss);
+        NeoForge.EVENT_BUS.addListener(CombatSystem::onIncomingDamage);
 
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             NeoForge.EVENT_BUS.addListener(EnergonHudAndCamera::onClientTick);
@@ -49,6 +55,7 @@ public class TransformersG1Mod {
 
     private void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         TransformerActionHandler.enforceRatchetArmor(event.getEntity());
+        CombatSystem.tickCooldown(event.getEntity());
     }
 
     private void registerAttributes(EntityAttributeCreationEvent event) {

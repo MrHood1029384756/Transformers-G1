@@ -3,14 +3,19 @@ package com.example.examplemod;
 import com.example.examplemod.client.EnergonHudAndCamera;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -36,10 +41,14 @@ public final class TransformerActionHandler {
             return false;
         }
         int newForm = targetForm < 0 ? (state.form() == 0 ? 1 : 0) : Math.floorMod(targetForm, 2);
-        player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
-                state.withForm(newForm).withEnergon(state.energon() - TRANSFORM_COST));
+        ModAttachmentsAndNetwork.TransformerState updated = state
+                .withForm(newForm)
+                .withEnergon(state.energon() - TRANSFORM_COST)
+                .withCombat(CombatStance.DEFAULT, false);
+        player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, updated);
         syncEnergon(player);
         writeFormToArmor(player, newForm);
+        writeCombatToArmor(player, CombatStance.DEFAULT, false);
         playTransformSound(player);
         if (player.getVehicle() instanceof RatchetEntity ratchet) {
             ratchet.setForm(newForm);
@@ -85,6 +94,11 @@ public final class TransformerActionHandler {
         });
     }
 
+    public static void handleStateSyncOnClient(ModAttachmentsAndNetwork.SyncTransformerPayload payload, IPayloadContext context) {
+        context.enqueueWork(() ->
+                EnergonHudAndCamera.ClientState.set(payload.energon(), payload.form(), payload.stance(), payload.axeActive()));
+    }
+
     public static void playMusic(Player player, String track) {
         var sound = TransformerRegistry.MUSIC.get(track);
         if (sound == null) {
@@ -124,12 +138,9 @@ public final class TransformerActionHandler {
         if (player instanceof ServerPlayer serverPlayer && !player.level().isClientSide) {
             ModAttachmentsAndNetwork.TransformerState state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
             PacketDistributor.sendToPlayer(serverPlayer,
-                    new ModAttachmentsAndNetwork.EnergonSyncPayload(state.energon(), state.form()));
+                    new ModAttachmentsAndNetwork.SyncTransformerPayload(state.energon(), state.form(),
+                            state.combatStance().ordinal(), state.axeActive(), state.abilityCooldown()));
         }
-    }
-
-    public static void handleEnergonSyncOnClient(ModAttachmentsAndNetwork.EnergonSyncPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> EnergonHudAndCamera.ClientState.set(payload.energon(), payload.form()));
     }
 
     public static final List<EquipmentSlot> ARMOR_SLOTS = List.of(
@@ -144,6 +155,9 @@ public final class TransformerActionHandler {
             player.setItemSlot(slot, createArmorStack(slot));
         }
         armorSetData(player, true);
+        writeCombatToArmor(player, player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).combatStance(),
+                player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).axeActive());
+        giveBlaster(player);
         if (!silent) {
             player.displayClientMessage(Component.translatable("command.transformers_g1.ratchet_set",
                     player.getName().getString()), true);
@@ -156,6 +170,10 @@ public final class TransformerActionHandler {
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             player.setItemSlot(slot, ItemStack.EMPTY);
         }
+        removeBlasters(player);
+        ModAttachmentsAndNetwork.TransformerState state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+        player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
+                state.withCombat(CombatStance.DEFAULT, false));
         armorSetData(player, false);
         if (had) {
             player.displayClientMessage(Component.translatable("command.transformers_g1.ratchet_cleared",
@@ -177,6 +195,32 @@ public final class TransformerActionHandler {
         }
     }
 
+    private static void giveBlaster(Player player) {
+        ModAttachmentsAndNetwork.TransformerState state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+        Item blaster = TransformerRegistry.blasterFor(TransformerRegistry.byIndex(state.transformerIndex()).name());
+        if (blaster == null) {
+            return;
+        }
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).is(blaster)) {
+                return;
+            }
+        }
+        ItemStack stack = new ItemStack(blaster);
+        stack.set(DataComponents.UNBREAKABLE, new Unbreakable(true));
+        player.getInventory().add(stack);
+    }
+
+    private static void removeBlasters(Player player) {
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).getItem() instanceof BlasterItem) {
+                inventory.setItem(i, ItemStack.EMPTY);
+            }
+        }
+    }
+
     private static ItemStack createArmorStack(EquipmentSlot slot) {
         RatchetArmorItem item = switch (slot) {
             case HEAD -> TransformerRegistry.RATCHET_HELMET.get();
@@ -189,12 +233,10 @@ public final class TransformerActionHandler {
             return ItemStack.EMPTY;
         }
         ItemStack stack = new ItemStack(item);
-        stack.set(net.minecraft.core.component.DataComponents.UNBREAKABLE,
-                new net.minecraft.world.item.component.Unbreakable(true));
-        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        stack.set(DataComponents.UNBREAKABLE, new Unbreakable(true));
+        CompoundTag tag = new CompoundTag();
         tag.putInt("Form", 0);
-        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                net.minecraft.world.item.component.CustomData.of(tag));
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return stack;
     }
 
@@ -215,11 +257,21 @@ public final class TransformerActionHandler {
         if (!(chest.getItem() instanceof RatchetArmorItem)) {
             return;
         }
-        net.minecraft.nbt.CompoundTag tag = chest.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+        CompoundTag tag = chest.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         tag.putInt("Form", form);
-        chest.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                net.minecraft.world.item.component.CustomData.of(tag));
+        chest.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+    }
+
+    public static void writeCombatToArmor(Player player, CombatStance stance, boolean axeActive) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (!(chest.getItem() instanceof RatchetArmorItem)) {
+            return;
+        }
+        CompoundTag tag = chest.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        tag.putInt("Stance", stance.ordinal());
+        tag.putBoolean("Axe", axeActive);
+        chest.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         player.setItemSlot(EquipmentSlot.CHEST, chest);
     }
 

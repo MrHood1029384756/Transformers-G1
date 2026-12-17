@@ -27,14 +27,18 @@ public final class EnergonHudAndCamera {
     public static final class ClientState {
         private static volatile float energon = TransformerActionHandler.ENERGON_MAX;
         private static volatile int form = 0;
+        private static volatile int stance = 0;
+        private static volatile boolean axeActive = false;
         private static volatile long transformEnd;
 
         private ClientState() {
         }
 
-        public static void set(float energonValue, int formValue) {
+        public static void set(float energonValue, int formValue, int stanceValue, boolean axeValue) {
             energon = energonValue;
             form = formValue;
+            stance = stanceValue;
+            axeActive = axeValue;
         }
 
         public static float energon() {
@@ -43,6 +47,14 @@ public final class EnergonHudAndCamera {
 
         public static int form() {
             return form;
+        }
+
+        public static int stance() {
+            return stance;
+        }
+
+        public static boolean axeActive() {
+            return axeActive;
         }
 
         public static void markTransform(long durationMillis) {
@@ -87,9 +99,17 @@ public final class EnergonHudAndCamera {
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                     ModAttachmentsAndNetwork.TransformPayload.TOGGLE);
         }
-        while (ModKeyBindings.KEY_ATTACK.consumeClick()) {
+        while (ModKeyBindings.KEY_MELEE_STANCE.consumeClick()) {
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                    ModAttachmentsAndNetwork.AttackPayload.INSTANCE);
+                    new ModAttachmentsAndNetwork.StancePayload(0));
+        }
+        while (ModKeyBindings.KEY_RANGED_STANCE.consumeClick()) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                    new ModAttachmentsAndNetwork.StancePayload(1));
+        }
+        while (ModKeyBindings.KEY_WEAPON_TOGGLE.consumeClick()) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                    new ModAttachmentsAndNetwork.StancePayload(2));
         }
         while (ModKeyBindings.KEY_MUSIC.consumeClick()) {
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(
@@ -109,6 +129,7 @@ public final class EnergonHudAndCamera {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TransformerRegistry.RATCHET_ENTITY.get(), CraftformersModelRenderer::new);
+        event.registerEntityRenderer(TransformerRegistry.LASER_BOLT.get(), LaserBoltRenderer::new);
     }
 
     @SubscribeEvent

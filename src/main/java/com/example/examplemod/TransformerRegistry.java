@@ -58,6 +58,15 @@ public final class TransformerRegistry {
     public static final TransformerData RATCHET = registerTransformer(
             TransformerData.of("ratchet", 0.875F, 6.1F, 5.5F, 3.0F, () -> RATCHET_TRANSFORM_SOUND.get()));
 
+    public static final TransformerData OPTIMUS = registerTransformer(
+            TransformerData.of("optimus", 0.9F, 6.4F, 5.8F, 3.2F, () -> RATCHET_TRANSFORM_SOUND.get()));
+
+    public static final TransformerData MEGATRON = registerTransformer(
+            TransformerData.of("megatron", 0.9F, 6.4F, 5.8F, 3.2F, () -> RATCHET_TRANSFORM_SOUND.get()));
+
+    public static final TransformerData SOUNDWAVE = registerTransformer(
+            TransformerData.of("soundwave", 0.875F, 6.1F, 5.5F, 3.0F, () -> RATCHET_TRANSFORM_SOUND.get()));
+
     public static final DeferredHolder<EntityType<?>, EntityType<RatchetEntity>> RATCHET_ENTITY =
             ENTITIES.register("ratchet", () -> EntityType.Builder
                     .of(RatchetEntity::new, MobCategory.CREATURE)
@@ -71,6 +80,52 @@ public final class TransformerRegistry {
 
     public static final DeferredItem<EnergonCubeItem> ENERGON_RATION =
             ITEMS.register("energon_ration", () -> new EnergonCubeItem(new Item.Properties().stacksTo(16)));
+
+    public static final DeferredItem<BlasterItem> ION_BLASTER =
+            ITEMS.register("ion_blaster", () -> new BlasterItem(new Item.Properties().stacksTo(1)
+                    .rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<BlasterItem> RATCHET_BLASTER =
+            ITEMS.register("ratchet_blaster", () -> new BlasterItem(new Item.Properties().stacksTo(1)
+                    .rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final DeferredItem<BlasterItem> SOUNDWAVE_BLASTER =
+            ITEMS.register("soundwave_blaster", () -> new BlasterItem(new Item.Properties().stacksTo(1)
+                    .rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<LaserBoltEntity>> LASER_BOLT =
+            ENTITIES.register("laser_bolt", () -> EntityType.Builder
+                    .<LaserBoltEntity>of(LaserBoltEntity::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(4)
+                    .updateInterval(10)
+                    .build("laser_bolt"));
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LASER_SHOOT_SOUND =
+            registerSound("entity.laser.shoot");
+
+    public static Item blasterFor(String transformer) {
+        return switch (transformer) {
+            case "optimus" -> ION_BLASTER.get();
+            case "ratchet" -> RATCHET_BLASTER.get();
+            case "soundwave" -> SOUNDWAVE_BLASTER.get();
+            default -> null;
+        };
+    }
+
+    public static boolean hasBlaster(String transformer) {
+        return blasterFor(transformer) != null;
+    }
+
+    public static boolean hasBuiltInGun(String transformer) {
+        return "megatron".equals(transformer);
+    }
+
+    public static boolean hasTwoHandedWeapon(String transformer) {
+        return "optimus".equals(transformer);
+    }
+
+    public static boolean isAutobot(String transformer) {
+        return "optimus".equals(transformer) || "ratchet".equals(transformer);
+    }
 
     public static final net.minecraft.world.item.ArmorMaterial ENERGON_ARMOR_MATERIAL =
             new net.minecraft.world.item.ArmorMaterial(
@@ -123,6 +178,9 @@ public final class TransformerRegistry {
                     .displayItems((parameters, output) -> {
                         output.accept(RATCHET_SPAWN_EGG.get());
                         output.accept(ENERGON_RATION.get());
+                        output.accept(ION_BLASTER.get());
+                        output.accept(RATCHET_BLASTER.get());
+                        output.accept(SOUNDWAVE_BLASTER.get());
                         output.accept(ENERGON_CUBE_ITEM.get());
                         output.accept(SOUNDWAVE_PLAYER_ITEM.get());
                     })
