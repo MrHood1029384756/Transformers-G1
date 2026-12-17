@@ -148,6 +148,15 @@ public final class TransformerRegistry {
         return blasterFor(transformer) != null;
     }
 
+    public static float fpArmScale(String transformer) {
+        return switch (transformer) {
+            case "optimus_prime" -> 0.4F;
+            case "megatron" -> 0.5F;
+            case "soundwave" -> 0.444F;
+            default -> 0.558F;
+        };
+    }
+
     public static boolean hasBuiltInGun(String transformer) {
         return "megatron".equals(transformer);
     }

@@ -1,0 +1,179 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.fp_arms_optimus_prime",
+        "texture_width": 1024,
+        "texture_height": 1024,
+        "visible_bounds_width": 2.0,
+        "visible_bounds_height": 2.0,
+        "visible_bounds_offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "right_arm",
+          "parent": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6.5,
+                -22,
+                -7
+              ],
+              "size": [
+                13,
+                21,
+                14
+              ],
+              "uv": [
+                168,
+                166
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -19,
+                -4.5
+              ],
+              "size": [
+                2.5,
+                14,
+                9
+              ],
+              "uv": [
+                224,
+                166
+              ]
+            },
+            {
+              "origin": [
+                -4.5,
+                -31,
+                -5
+              ],
+              "size": [
+                9,
+                9,
+                10
+              ],
+              "uv": [
+                250,
+                166
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -24,
+                -7
+              ],
+              "size": [
+                14,
+                2.5,
+                14
+              ],
+              "uv": [
+                556,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "left_arm",
+          "parent": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6.5,
+                -22,
+                -7
+              ],
+              "size": [
+                13,
+                21,
+                14
+              ],
+              "uv": [
+                168,
+                166
+              ]
+            },
+            {
+              "origin": [
+                5.5,
+                -19,
+                -4.5
+              ],
+              "size": [
+                2.5,
+                14,
+                9
+              ],
+              "uv": [
+                224,
+                166
+              ]
+            },
+            {
+              "origin": [
+                -4.5,
+                -31,
+                -5
+              ],
+              "size": [
+                9,
+                9,
+                10
+              ],
+              "uv": [
+                250,
+                166
+              ]
+            },
+            {
+              "origin": [
+                -6,
+                -24,
+                -7
+              ],
+              "size": [
+                14,
+                2.5,
+                14
+              ],
+              "uv": [
+                620,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -32,8 +32,8 @@ public final class CombatSystem {
     public static final float AXE_DAMAGE = 18.0F;
     public static final float MELEE_KNOCKBACK = 0.55F;
     public static final float AXE_KNOCKBACK = 0.9F;
-    public static final float LASER_COST_MIN = 2.5F;
-    public static final float LASER_COST_MAX = 5.0F;
+    public static final float LASER_COST_MIN = 1.25F;
+    public static final float LASER_COST_MAX = 2.5F;
     public static final float LASER_DAMAGE_ION = 14.0F;
     public static final int GUN_STUN_TICKS = 40;
     public static final int VOLLEY_COOLDOWN_TICKS = 80;
@@ -245,7 +245,7 @@ public final class CombatSystem {
     private static void fireLaser(Player player, ModAttachmentsAndNetwork.TransformerState state) {
         boolean ionBlaster = player.getMainHandItem().is(TransformerRegistry.ION_BLASTER.get());
         String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
-        float cost = ionBlaster ? 5.0F : (TransformerRegistry.isMegatron(transformer) ? 3.0F : LASER_COST_MIN);
+        float cost = ionBlaster ? 2.5F : (TransformerRegistry.isMegatron(transformer) ? 1.5F : LASER_COST_MIN);
         float damage = ionBlaster ? LASER_DAMAGE_ION : LaserBoltEntity.LASER_DAMAGE;
         if (state.energon() < cost) {
             player.displayClientMessage(Component.translatable("message.transformers_g1.no_energon"), true);
@@ -282,7 +282,7 @@ public final class CombatSystem {
     }
 
     public static final int SONIC_WAVE_COOLDOWN_TICKS = 70;
-    public static final float SONIC_WAVE_COST = 6.0F;
+    public static final float SONIC_WAVE_COST = 3.0F;
     public static final float SONIC_WAVE_DAMAGE = 8.0F;
     public static final double SONIC_WAVE_RADIUS = 7.0D;
 
@@ -327,7 +327,7 @@ public final class CombatSystem {
             player.displayClientMessage(Component.translatable("message.transformers_g1.gun_reloading"), true);
             return;
         }
-        float cost = 10.0F;
+        float cost = 5.0F;
         if (state.energon() < cost) {
             player.displayClientMessage(Component.translatable("message.transformers_g1.no_energon"), true);
             return;

@@ -36,6 +36,13 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
     public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
                        AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+        if (player == net.minecraft.client.Minecraft.getInstance().player
+                && net.minecraft.client.Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+            return;
+        }
+        if (player.isInvisible()) {
+            return;
+        }
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (!(chest.getItem() instanceof RatchetArmorItem)) {
             return;
