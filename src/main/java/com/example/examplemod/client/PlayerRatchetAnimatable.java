@@ -129,7 +129,15 @@ public final class PlayerRatchetAnimatable implements GeoAnimatable {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, RatchetEntity.ANIM_CONTROLLER, 4, this::predicate));
+        software.bernie.geckolib.animation.AnimationController<PlayerRatchetAnimatable> controller =
+                new AnimationController<>(this, RatchetEntity.ANIM_CONTROLLER, 4, this::predicate);
+        controller.triggerableAnim("attack_left",
+                RawAnimation.begin().then("attack_left", software.bernie.geckolib.animation.Animation.LoopType.PLAY_ONCE));
+        controller.triggerableAnim("attack_right",
+                RawAnimation.begin().then("attack_right", software.bernie.geckolib.animation.Animation.LoopType.PLAY_ONCE));
+        controller.triggerableAnim("shoot",
+                RawAnimation.begin().then("shoot", software.bernie.geckolib.animation.Animation.LoopType.PLAY_ONCE));
+        controllers.add(controller);
     }
 
     @Override

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -58,6 +59,11 @@ public class LaserBoltEntity extends ThrowableProjectile implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        Vec3 motion = this.getDeltaMovement();
+        if (motion.lengthSqr() > 1.0E-6D) {
+            this.setYRot((float) (Math.atan2(motion.x, motion.z) * (180.0D / Math.PI)));
+            this.setXRot((float) (Math.atan2(motion.y, motion.horizontalDistance()) * (180.0D / Math.PI)));
+        }
         if (this.level().isClientSide) {
             this.level().addParticle(this.isBlue() ? ParticleTypes.END_ROD : ParticleTypes.FLAME,
                     this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);

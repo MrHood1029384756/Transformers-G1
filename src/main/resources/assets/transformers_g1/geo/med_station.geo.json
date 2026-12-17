@@ -1,0 +1,245 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.med_station",
+        "texture_width": 256,
+        "texture_height": 256,
+        "visible_bounds_width": 8,
+        "visible_bounds_height": 8,
+        "visible_bounds_offset": [
+          0,
+          3,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "station_base",
+          "parent": "root",
+          "pivot": [
+            0,
+            3,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -11,
+                0,
+                -11
+              ],
+              "size": [
+                22,
+                3,
+                22
+              ],
+              "uv": [
+                2,
+                2
+              ]
+            },
+            {
+              "origin": [
+                -9.5,
+                3,
+                -9.5
+              ],
+              "size": [
+                19,
+                1,
+                19
+              ],
+              "uv": [
+                94,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "name": "station_body",
+          "parent": "root",
+          "pivot": [
+            0,
+            10,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                4,
+                -8
+              ],
+              "size": [
+                16,
+                14,
+                16
+              ],
+              "uv": [
+                174,
+                2
+              ]
+            },
+            {
+              "origin": [
+                -10,
+                5,
+                -4
+              ],
+              "size": [
+                2,
+                9,
+                8
+              ],
+              "uv": [
+                2,
+                36
+              ]
+            },
+            {
+              "origin": [
+                8,
+                5,
+                -4
+              ],
+              "size": [
+                2,
+                9,
+                8
+              ],
+              "uv": [
+                26,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "name": "station_screen",
+          "parent": "root",
+          "pivot": [
+            0,
+            12,
+            -8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5.5,
+                7,
+                -9.8
+              ],
+              "size": [
+                11,
+                7,
+                2
+              ],
+              "uv": [
+                50,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "name": "station_cross",
+          "parent": "root",
+          "pivot": [
+            0,
+            18,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                18,
+                -3
+              ],
+              "size": [
+                3,
+                6,
+                6
+              ],
+              "uv": [
+                80,
+                36
+              ]
+            },
+            {
+              "origin": [
+                -4.5,
+                20,
+                -3
+              ],
+              "size": [
+                9,
+                2,
+                6
+              ],
+              "uv": [
+                102,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "name": "station_antenna",
+          "parent": "root",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                24,
+                -0.5
+              ],
+              "size": [
+                1,
+                6,
+                1
+              ],
+              "uv": [
+                136,
+                36
+              ]
+            },
+            {
+              "origin": [
+                -1.5,
+                30,
+                -1.5
+              ],
+              "size": [
+                3,
+                2,
+                3
+              ],
+              "uv": [
+                144,
+                36
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

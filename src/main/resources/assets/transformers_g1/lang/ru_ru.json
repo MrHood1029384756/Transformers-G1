@@ -36,5 +36,7 @@
   "item.transformers_g1.soundwave_blaster": "Бластер Саундвейва",
   "entity.transformers_g1.laser_bolt": "Лазерный выстрел",
   "message.transformers_g1.trailer_attached": "Боевой прицеп прицеплен",
-  "message.transformers_g1.trailer_detached": "Боевой прицеп отцеплен"
+  "message.transformers_g1.trailer_detached": "Боевой прицеп отцеплен",
+  "message.transformers_g1.station_summoned": "Медстанция развёрнута",
+  "message.transformers_g1.station_recalled": "Медстанция отозвана"
 }

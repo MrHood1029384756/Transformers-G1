@@ -23,10 +23,14 @@ public final class G1Commands {
     }
 
     public static void registerCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("g1")
+        event.getDispatcher().register(Commands.literal("transformers")
                 .then(Commands.literal("set")
                         .then(Commands.argument("player", EntityArgument.player())
-                                .executes(ctx -> setRatchet(ctx))))
+                                .executes(ctx -> setTransformer(ctx, null))
+                                .then(Commands.argument("transformer", StringArgumentType.word())
+                                        .suggests(TRANSFORMER_SUGGESTIONS)
+                                        .executes(ctx -> setTransformer(ctx,
+                                                StringArgumentType.getString(ctx, "transformer"))))))
                 .then(Commands.literal("clear")
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> clearRatchet(ctx))))
@@ -43,10 +47,6 @@ public final class G1Commands {
                         .then(Commands.literal("set")
                                 .then(Commands.argument("amount", FloatArgumentType.floatArg(0.0F, 100.0F))
                                         .executes(ctx -> setEnergon(ctx)))))
-                .then(Commands.literal("transformer")
-                        .then(Commands.argument("name", StringArgumentType.word())
-                                .suggests(TRANSFORMER_SUGGESTIONS)
-                                .executes(ctx -> setTransformer(ctx))))
                 .then(Commands.literal("music")
                         .then(Commands.literal("play")
                                 .executes(ctx -> playMusic(ctx, ""))
@@ -57,9 +57,20 @@ public final class G1Commands {
                                 .executes(ctx -> stopMusic(ctx)))));
     }
 
-    private static int setRatchet(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    private static int setTransformer(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
         var player = EntityArgument.getPlayer(ctx, "player");
+        if (name != null) {
+            if (!TransformerRegistry.isKnownTransformer(name)) {
+                ctx.getSource().sendFailure(Component.translatable(
+                        "command.transformers_g1.unknown_transformer", name));
+                return 0;
+            }
+            var state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+            player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
+                    state.withTransformer(TransformerRegistry.indexOf(name)));
+        }
         TransformerActionHandler.equipRatchet(player);
+        TransformerActionHandler.syncEnergon(player);
         return 1;
     }
 
@@ -97,23 +108,6 @@ public final class G1Commands {
         TransformerActionHandler.setEnergon(player, amount);
         ctx.getSource().sendSuccess(() -> Component.translatable(
                 "command.transformers_g1.energon_set", amount), true);
-        return 1;
-    }
-
-    private static int setTransformer(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        var player = ctx.getSource().getPlayerOrException();
-        String name = StringArgumentType.getString(ctx, "name");
-        if (!TransformerRegistry.isKnownTransformer(name)) {
-            ctx.getSource().sendFailure(Component.translatable(
-                    "command.transformers_g1.unknown_transformer", name));
-            return 0;
-        }
-        var state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
-        player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
-                state.withTransformer(TransformerRegistry.indexOf(name)));
-        TransformerActionHandler.syncEnergon(player);
-        ctx.getSource().sendSuccess(() -> Component.translatable(
-                "command.transformers_g1.transformer_set", name), true);
         return 1;
     }
 

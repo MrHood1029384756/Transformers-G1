@@ -36,5 +36,7 @@
   "item.transformers_g1.soundwave_blaster": "Soundwave's Blaster",
   "entity.transformers_g1.laser_bolt": "Laser Bolt",
   "message.transformers_g1.trailer_attached": "Combat trailer attached",
-  "message.transformers_g1.trailer_detached": "Combat trailer detached"
+  "message.transformers_g1.trailer_detached": "Combat trailer detached",
+  "message.transformers_g1.station_summoned": "Med station deployed",
+  "message.transformers_g1.station_recalled": "Med station recalled"
 }

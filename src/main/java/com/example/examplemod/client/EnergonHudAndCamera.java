@@ -22,6 +22,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 @EventBusSubscriber(modid = TransformersG1Mod.MODID, value = Dist.CLIENT)
 public final class EnergonHudAndCamera {
     private static boolean hadChestArmor = false;
+    private static int lastArmorForm = -1;
+    private static String lastArmorTransformer = null;
 
     private EnergonHudAndCamera() {
     }
@@ -87,6 +89,10 @@ public final class EnergonHudAndCamera {
         if (mc.player == null || mc.options.hideGui) {
             return;
         }
+        if (!(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                .getItem() instanceof com.example.examplemod.RatchetArmorItem)) {
+            return;
+        }
         int x = 6;
         int y = 6;
         RenderSystem.enableBlend();
@@ -126,11 +132,24 @@ public final class EnergonHudAndCamera {
         }
         net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && player.isAddedToLevel()) {
-            boolean hasArmor = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
-                    .getItem() instanceof com.example.examplemod.RatchetArmorItem;
+            net.minecraft.world.item.ItemStack chest =
+                    player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+            boolean hasArmor = chest.getItem() instanceof com.example.examplemod.RatchetArmorItem;
             if (hasArmor != hadChestArmor) {
                 hadChestArmor = hasArmor;
                 player.refreshDimensions();
+            } else if (hasArmor) {
+                net.minecraft.nbt.CompoundTag tag = chest.getOrDefault(
+                        net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                        net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+                int formTag = tag.getInt("Form");
+                String transformerTag = tag.getString("Transformer");
+                if (formTag != lastArmorForm
+                        || !java.util.Objects.equals(transformerTag, lastArmorTransformer)) {
+                    lastArmorForm = formTag;
+                    lastArmorTransformer = transformerTag;
+                    player.refreshDimensions();
+                }
             }
         }
     }
@@ -148,6 +167,7 @@ public final class EnergonHudAndCamera {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TransformerRegistry.RATCHET_ENTITY.get(), CraftformersModelRenderer::new);
         event.registerEntityRenderer(TransformerRegistry.LASER_BOLT.get(), LaserBoltRenderer::new);
+        event.registerEntityRenderer(TransformerRegistry.MED_STATION.get(), MedStationRenderer::new);
     }
 
     @SubscribeEvent
@@ -155,25 +175,31 @@ public final class EnergonHudAndCamera {
         event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
             @Override
             public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return new software.bernie.geckolib.renderer.GeoItemRenderer<>(new IonBlasterGeoModel());
+                return new software.bernie.geckolib.renderer.GeoItemRenderer<>(new BlasterGeoModel());
             }
         }, TransformerRegistry.ION_BLASTER.get());
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return new software.bernie.geckolib.renderer.GeoItemRenderer<>(new BlasterGeoModel());
+            }
+        }, TransformerRegistry.RATCHET_BLASTER.get());
     }
 
-    public static class IonBlasterGeoModel extends software.bernie.geckolib.model.GeoModel<com.example.examplemod.BlasterItem> {
+    public static class BlasterGeoModel extends software.bernie.geckolib.model.GeoModel<com.example.examplemod.BlasterItem> {
         @Override
         public net.minecraft.resources.ResourceLocation getModelResource(com.example.examplemod.BlasterItem animatable) {
-            return com.example.examplemod.TransformersG1Mod.id("geo/ion_blaster.geo.json");
+            return com.example.examplemod.TransformersG1Mod.id("geo/" + animatable.modelName() + ".geo.json");
         }
 
         @Override
         public net.minecraft.resources.ResourceLocation getTextureResource(com.example.examplemod.BlasterItem animatable) {
-            return com.example.examplemod.TransformersG1Mod.id("textures/item/ion_blaster.png");
+            return com.example.examplemod.TransformersG1Mod.id("textures/item/" + animatable.modelName() + ".png");
         }
 
         @Override
         public net.minecraft.resources.ResourceLocation getAnimationResource(com.example.examplemod.BlasterItem animatable) {
-            return com.example.examplemod.TransformersG1Mod.id("animations/ion_blaster.animation.json");
+            return com.example.examplemod.TransformersG1Mod.id("animations/" + animatable.modelName() + ".animation.json");
         }
     }
 

@@ -102,6 +102,10 @@ public final class CombatSystem {
                     }
                     return;
                 }
+                if ("ratchet".equals(transformer)) {
+                    TransformerActionHandler.toggleMedStation(player);
+                    return;
+                }
                 if (stance != CombatStance.MELEE || !TransformerRegistry.hasTwoHandedWeapon(transformer)) {
                     return;
                 }

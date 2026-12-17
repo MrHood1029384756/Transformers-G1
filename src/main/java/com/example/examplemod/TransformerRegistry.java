@@ -82,13 +82,13 @@ public final class TransformerRegistry {
 
     public static final DeferredItem<BlasterItem> ION_BLASTER =
             ITEMS.register("ion_blaster", () -> new BlasterItem(new Item.Properties().stacksTo(1)
-                    .rarity(net.minecraft.world.item.Rarity.EPIC)));
+                    .rarity(net.minecraft.world.item.Rarity.EPIC), "ion_blaster"));
     public static final DeferredItem<BlasterItem> RATCHET_BLASTER =
             ITEMS.register("ratchet_blaster", () -> new BlasterItem(new Item.Properties().stacksTo(1)
-                    .rarity(net.minecraft.world.item.Rarity.EPIC)));
+                    .rarity(net.minecraft.world.item.Rarity.EPIC), "ratchet_blaster"));
     public static final DeferredItem<BlasterItem> SOUNDWAVE_BLASTER =
             ITEMS.register("soundwave_blaster", () -> new BlasterItem(new Item.Properties().stacksTo(1)
-                    .rarity(net.minecraft.world.item.Rarity.EPIC)));
+                    .rarity(net.minecraft.world.item.Rarity.EPIC), "soundwave_blaster"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<LaserBoltEntity>> LASER_BOLT =
             ENTITIES.register("laser_bolt", () -> EntityType.Builder
@@ -97,6 +97,14 @@ public final class TransformerRegistry {
                     .clientTrackingRange(4)
                     .updateInterval(10)
                     .build("laser_bolt"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MedStationEntity>> MED_STATION =
+            ENTITIES.register("med_station", () -> EntityType.Builder
+                    .<MedStationEntity>of(MedStationEntity::new, MobCategory.MISC)
+                    .sized(1.3F, 2.0F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .build("med_station"));
 
     public static final DeferredHolder<SoundEvent, SoundEvent> LASER_SHOOT_SOUND =
             registerSound("entity.laser.shoot");

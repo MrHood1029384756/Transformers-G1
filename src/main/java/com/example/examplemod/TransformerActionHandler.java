@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -103,8 +104,33 @@ public final class TransformerActionHandler {
         });
     }
 
-    public static void playMusic(Player player, String track) {
-        var sound = TransformerRegistry.MUSIC.get(track);
+    public static boolean toggleMedStation(Player player) {
+        List<MedStationEntity> owned = player.level().getEntitiesOfClass(MedStationEntity.class,
+                player.getBoundingBox().inflate(48.0D),
+                s -> player.getUUID().equals(s.getOwnerUUID()));
+        boolean recalled = !owned.isEmpty();
+        for (MedStationEntity station : owned) {
+            station.playDeploySound(false);
+            station.discard();
+        }
+        if (recalled) {
+            player.displayClientMessage(
+                    Component.translatable("message.transformers_g1.station_recalled"), true);
+            return true;
+        }
+        Vec3 look = player.getLookAngle();
+        MedStationEntity station = new MedStationEntity(TransformerRegistry.MED_STATION.get(), player.level());
+        station.setOwner(player);
+        station.setPos(player.getX() + look.x * 3.0D, player.getY(), player.getZ() + look.z * 3.0D);
+        station.setYRot(player.getYRot());
+        player.level().addFreshEntity(station);
+        station.playDeploySound(true);
+        player.displayClientMessage(
+                Component.translatable("message.transformers_g1.station_summoned"), true);
+        return true;
+    }
+
+    public static void playMusic(Player player, String track) {        var sound = TransformerRegistry.MUSIC.get(track);
         if (sound == null) {
             return;
         }
