@@ -92,6 +92,14 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
             }
         }
 
+        if (optimus && form == 1) {
+            animatable.updateTrailer(player.yBodyRot, player.getX(), player.getZ());
+            for (String wheel : new String[]{"wheel_front_right", "wheel_front_left",
+                    "wheel_mid_right", "wheel_mid_left", "wheel_rear_right", "wheel_rear_left"}) {
+                baked.getBone(wheel).ifPresent(bone -> bone.setRotX((float) animatable.wheelAngle()));
+            }
+        }
+
         net.minecraft.client.player.AbstractClientPlayer carrier =
                 form == 1 && player.getVehicle() instanceof net.minecraft.client.player.AbstractClientPlayer c
                         ? c

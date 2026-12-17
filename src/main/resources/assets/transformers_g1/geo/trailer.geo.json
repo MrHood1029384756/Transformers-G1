@@ -4,19 +4,20 @@
     {
       "description": {
         "identifier": "geometry.trailer",
-        "texture_width": 1024,
-        "texture_height": 1024,
+        "texture_width": 512,
+        "texture_height": 512,
         "visible_bounds_width": 12.0,
-        "visible_bounds_height": 5.0,
+        "visible_bounds_height": 4.0,
         "visible_bounds_offset": [
           0,
-          2.2,
+          1.6,
           0
         ]
       },
       "bones": [
         {
           "name": "root",
+          "parent": null,
           "pivot": [
             0,
             0,
@@ -28,7 +29,7 @@
           "parent": "root",
           "pivot": [
             0,
-            18,
+            33,
             0
           ],
           "cubes": [
@@ -60,8 +61,8 @@
                 6
               ],
               "uv": [
-                0,
-                195
+                388,
+                0
               ]
             },
             {
@@ -76,8 +77,210 @@
                 144
               ],
               "uv": [
-                80,
-                195
+                0,
+                190
+              ]
+            },
+            {
+              "origin": [
+                -17,
+                14,
+                -79
+              ],
+              "size": [
+                30,
+                6,
+                3
+              ],
+              "uv": [
+                442,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "name": "rib_rear",
+          "parent": "trailer_body",
+          "pivot": [
+            0,
+            33,
+            70
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -23,
+                16,
+                68
+              ],
+              "size": [
+                2,
+                34,
+                4
+              ],
+              "uv": [
+                388,
+                28
+              ]
+            },
+            {
+              "origin": [
+                21,
+                16,
+                68
+              ],
+              "size": [
+                2,
+                34,
+                4
+              ],
+              "uv": [
+                388,
+                28
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "rib_mid",
+          "parent": "trailer_body",
+          "pivot": [
+            0,
+            33,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -23,
+                16,
+                -2
+              ],
+              "size": [
+                2,
+                34,
+                4
+              ],
+              "uv": [
+                388,
+                28
+              ]
+            },
+            {
+              "origin": [
+                21,
+                16,
+                -2
+              ],
+              "size": [
+                2,
+                34,
+                4
+              ],
+              "uv": [
+                388,
+                28
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "rib_front",
+          "parent": "trailer_body",
+          "pivot": [
+            0,
+            33,
+            -60
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -23,
+                16,
+                -62
+              ],
+              "size": [
+                2,
+                34,
+                4
+              ],
+              "uv": [
+                388,
+                28
+              ]
+            },
+            {
+              "origin": [
+                21,
+                16,
+                -62
+              ],
+              "size": [
+                2,
+                34,
+                4
+              ],
+              "uv": [
+                388,
+                28
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "roof_rib_rear",
+          "parent": "trailer_body",
+          "pivot": [
+            0,
+            54,
+            40
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -19,
+                52,
+                36
+              ],
+              "size": [
+                38,
+                2,
+                8
+              ],
+              "uv": [
+                400,
+                28
+              ]
+            }
+          ]
+        },
+        {
+          "name": "roof_rib_front",
+          "parent": "trailer_body",
+          "pivot": [
+            0,
+            54,
+            -40
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -19,
+                52,
+                -44
+              ],
+              "size": [
+                38,
+                2,
+                8
+              ],
+              "uv": [
+                400,
+                28
               ]
             }
           ]
@@ -87,8 +290,8 @@
           "parent": "trailer_body",
           "pivot": [
             -15,
-            10,
-            -54
+            6,
+            -56
           ],
           "cubes": [
             {
@@ -103,8 +306,8 @@
                 4
               ],
               "uv": [
-                0,
-                230
+                460,
+                0
               ]
             }
           ]
@@ -114,8 +317,8 @@
           "parent": "trailer_body",
           "pivot": [
             15,
-            10,
-            -54
+            6,
+            -56
           ],
           "cubes": [
             {
@@ -130,8 +333,62 @@
                 4
               ],
               "uv": [
+                460,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mudflap_right",
+          "parent": "trailer_body",
+          "pivot": [
+            -13,
+            5,
+            62
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -19,
                 0,
-                230
+                62
+              ],
+              "size": [
+                8,
+                10,
+                2
+              ],
+              "uv": [
+                476,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mudflap_left",
+          "parent": "trailer_body",
+          "pivot": [
+            13,
+            5,
+            62
+          ],
+          "cubes": [
+            {
+              "origin": [
+                11,
+                0,
+                62
+              ],
+              "size": [
+                8,
+                10,
+                2
+              ],
+              "uv": [
+                476,
+                0
               ],
               "mirror": true
             }
@@ -143,7 +400,7 @@
           "pivot": [
             -19,
             7,
-            42
+            35
           ],
           "cubes": [
             {
@@ -158,8 +415,8 @@
                 14
               ],
               "uv": [
-                24,
-                230
+                400,
+                38
               ]
             }
           ]
@@ -170,7 +427,7 @@
           "pivot": [
             19,
             7,
-            42
+            35
           ],
           "cubes": [
             {
@@ -185,8 +442,8 @@
                 14
               ],
               "uv": [
-                24,
-                230
+                400,
+                38
               ],
               "mirror": true
             }
@@ -198,7 +455,7 @@
           "pivot": [
             -19,
             7,
-            60
+            53
           ],
           "cubes": [
             {
@@ -213,8 +470,8 @@
                 14
               ],
               "uv": [
-                24,
-                230
+                400,
+                38
               ]
             }
           ]
@@ -225,7 +482,7 @@
           "pivot": [
             19,
             7,
-            60
+            53
           ],
           "cubes": [
             {
@@ -240,8 +497,8 @@
                 14
               ],
               "uv": [
-                24,
-                230
+                400,
+                38
               ],
               "mirror": true
             }
