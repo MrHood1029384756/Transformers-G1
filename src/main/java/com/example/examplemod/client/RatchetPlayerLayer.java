@@ -65,6 +65,7 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         }
 
         poseStack.pushPose();
+        applyGeoOrientation(poseStack);
         this.renderer.render(baked, poseStack, bufferSource, animatable, partialTick, packedLight);
         poseStack.popPose();
 
@@ -86,6 +87,7 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
                 TransformersG1Mod.id("geo/energon_axe.geo.json"));
         RenderType renderType = RenderType.entityTranslucent(TransformersG1Mod.id("textures/entity/energon_axe.png"));
         poseStack.pushPose();
+        applyGeoOrientation(poseStack);
         prepBoneMatrix(poseStack, hand);
         poseStack.translate(-0.05D, 0.1D, 0.0D);
         this.renderer.reRender(axe, poseStack, bufferSource, animatable, renderType, null,
@@ -107,11 +109,17 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
                 TransformersG1Mod.id("textures/entity/trailer.png"));
         float relativeYaw = Mth.wrapDegrees(animatable.trailerYaw() - player.yBodyRot);
         poseStack.pushPose();
+        applyGeoOrientation(poseStack);
         poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-relativeYaw));
         poseStack.translate(0.0D, 0.0D, 4.6D);
         this.renderer.reRender(trailer, poseStack, bufferSource, animatable, renderType, null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         poseStack.popPose();
+    }
+
+    private static void applyGeoOrientation(PoseStack poseStack) {
+        poseStack.translate(0.0D, 1.501D, 0.0D);
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
     }
 
     private void prepBoneMatrix(PoseStack poseStack, GeoBone bone) {
