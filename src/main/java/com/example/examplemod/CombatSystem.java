@@ -39,6 +39,7 @@ public final class CombatSystem {
     public static final int VOLLEY_COOLDOWN_TICKS = 80;
     public static final float VOLLEY_DAMAGE = 22.0F;
     public static final int DISARM_PICKUP_DELAY = 30;
+    public static final float MELEE_RANGE = 4.0F;
     public static final float HAND_ZONE_MIN_HEIGHT = 0.55F;
     public static final float HAND_ZONE_MAX_HEIGHT = 0.85F;
     public static final float HAND_ZONE_MIN_SIDE = 0.25F;
@@ -193,11 +194,21 @@ public final class CombatSystem {
                                     net.minecraft.core.particles.SimpleParticleType hitParticle) {
         broadcastAnim(player, anim);
         Vec3 look = player.getLookAngle();
-        Vec3 center = player.getEyePosition().add(look.scale(1.6D));
-        AABB box = new AABB(center, center).inflate(1.8D, 1.4D, 1.8D);
+        Vec3 eye = player.getEyePosition();
+        AABB box = player.getBoundingBox().inflate(MELEE_RANGE, 2.0D, MELEE_RANGE);
         List<LivingEntity> targets = player.level().getEntitiesOfClass(LivingEntity.class, box,
                 e -> e.isAlive() && e != player && !(e instanceof RatchetEntity));
         for (LivingEntity target : targets) {
+            Vec3 toTarget = target.getBoundingBox().getCenter().subtract(eye);
+            if (toTarget.length() > MELEE_RANGE) {
+                continue;
+            }
+            Vec3 flatLook = new Vec3(look.x, 0.0D, look.z).normalize();
+            Vec3 flatTarget = new Vec3(toTarget.x, 0.0D, toTarget.z);
+            if (flatTarget.lengthSqr() > 1.0E-4D
+                    && flatTarget.normalize().dot(flatLook) < -0.1D) {
+                continue;
+            }
             if (target.hurt(player.damageSources().playerAttack(player), damage)) {
                 target.knockback(knockback, player.getX() - target.getX(), player.getZ() - target.getZ());
                 if (player.level() instanceof ServerLevel serverLevel) {
@@ -239,16 +250,24 @@ public final class CombatSystem {
         Vec3 look = player.getLookAngle();
         Vec3 muzzle;
         if (state.form() == 1) {
-            Vec3 forward = new Vec3(-Math.sin(player.getYRot() * ((float) Math.PI / 180F)), 0.0D,
-                    Math.cos(player.getYRot() * ((float) Math.PI / 180F)));
-            muzzle = player.position().add(forward.scale(3.2D)).add(0.0D, 1.7D, 0.0D);
-        } else {
-            Vec3 right = new Vec3(-look.z, 0.0D, look.x).normalize();
-            double sideOffset = TransformerRegistry.isMegatron(transformer) ? 0.45D : 0.25D;
-            muzzle = player.getEyePosition().add(look.scale(1.3D)).add(0.0D, -0.1D, 0.0D).add(right.scale(sideOffset));
+            Vec3 turretBase = player.position().add(0.0D, 1.7D, 0.0D);
+            muzzle = turretBase.add(look.scale(3.2D));
+            if (muzzle.y < turretBase.y + 0.2D) {
+                muzzle = new Vec3(turretBase.x + look.x * 1.5D, turretBase.y + 0.2D,
+                        turretBase.z + look.z * 1.5D);
+            }
+            bolt.shoot(look.x, look.y, look.z, 1.8F, 0.05F);
+            bolt.setPos(muzzle.x, muzzle.y, muzzle.z);
+            player.level().addFreshEntity(bolt);
+            bolt.playShootSound();
+            broadcastAnim(player, "shoot");
+            return;
         }
+        Vec3 right = new Vec3(-look.z, 0.0D, look.x).normalize();
+        double sideOffset = TransformerRegistry.isMegatron(transformer) ? 0.45D : 0.25D;
+        muzzle = player.getEyePosition().add(look.scale(1.3D)).add(0.0D, -0.1D, 0.0D).add(right.scale(sideOffset));
         bolt.setPos(muzzle.x, muzzle.y, muzzle.z);
-        bolt.shoot(look.x, look.y + 0.02D, look.z, 1.8F, 0.5F);
+        bolt.shoot(look.x, look.y + 0.02D, look.z, 1.8F, 0.3F);
         player.level().addFreshEntity(bolt);
         bolt.playShootSound();
         broadcastAnim(player, "shoot");
@@ -310,11 +329,6 @@ public final class CombatSystem {
             return;
         }
         String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
-        if (!TransformerRegistry.isOptimus(transformer)) {
-            removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT, STEP_MODIFIER);
-            removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, SPEED_MODIFIER);
-            return;
-        }
         int form = state.form();
         double step = TransformerRegistry.stepHeight(transformer, form) - 0.6D;
         setModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT,
@@ -376,7 +390,7 @@ public final class CombatSystem {
             transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
             form = state.form();
         }
-        if (!TransformerRegistry.isOptimus(transformer)) {
+        if (!TransformerRegistry.isKnownTransformer(transformer)) {
             return;
         }
         event.setNewSize(net.minecraft.world.entity.EntityDimensions.scalable(
@@ -406,7 +420,7 @@ public final class CombatSystem {
             return;
         }
         String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
-        if (!TransformerRegistry.isOptimus(transformer)) {
+        if (state.form() != 0) {
             return;
         }
         Vec3 movement = player.getDeltaMovement();
@@ -423,9 +437,6 @@ public final class CombatSystem {
             return;
         }
         String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
-        if (!TransformerRegistry.isOptimus(transformer)) {
-            return;
-        }
         float tolerance = TransformerRegistry.fallTolerance(transformer);
         if (event.getDistance() <= tolerance) {
             event.setDamageMultiplier(0.0F);

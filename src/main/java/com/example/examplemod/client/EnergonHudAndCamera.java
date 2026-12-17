@@ -265,6 +265,29 @@ public final class EnergonHudAndCamera {
                 return new EnergonCubeRenderers.ItemRenderer();
             }
         }, TransformerRegistry.ENERGON_CUBE_ITEM.get());
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return new software.bernie.geckolib.renderer.GeoItemRenderer<>(new MatrixGeoModel());
+            }
+        }, TransformerRegistry.MATRIX_OF_LEADERSHIP.get());
+    }
+
+    public static class MatrixGeoModel extends software.bernie.geckolib.model.GeoModel<com.example.examplemod.MatrixOfLeadershipItem> {
+        @Override
+        public net.minecraft.resources.ResourceLocation getModelResource(com.example.examplemod.MatrixOfLeadershipItem animatable) {
+            return com.example.examplemod.TransformersG1Mod.id("geo/matrix_of_leadership.geo.json");
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceLocation getTextureResource(com.example.examplemod.MatrixOfLeadershipItem animatable) {
+            return com.example.examplemod.TransformersG1Mod.id("textures/item/matrix_of_leadership.png");
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceLocation getAnimationResource(com.example.examplemod.MatrixOfLeadershipItem animatable) {
+            return com.example.examplemod.TransformersG1Mod.id("animations/matrix_of_leadership.animation.json");
+        }
     }
 
     public static class BlasterGeoModel extends software.bernie.geckolib.model.GeoModel<com.example.examplemod.BlasterItem> {

@@ -32,6 +32,12 @@ public final class TransformerActionHandler {
             TransformersG1Mod.id("morph_armor_toughness");
     private static final net.minecraft.resources.ResourceLocation MORPH_KNOCKBACK_RESISTANCE =
             TransformersG1Mod.id("morph_knockback_resistance");
+    private static final net.minecraft.resources.ResourceLocation MORPH_REACH_BLOCK =
+            TransformersG1Mod.id("morph_reach_block");
+    private static final net.minecraft.resources.ResourceLocation MORPH_REACH_ENTITY =
+            TransformersG1Mod.id("morph_reach_entity");
+
+    public static final double MORPH_INTERACTION_RANGE = 6.0D;
 
     public static final float ENERGON_MAX = 100.0F;
     public static final float TRANSFORM_COST = 5.0F;
@@ -54,7 +60,12 @@ public final class TransformerActionHandler {
         ModAttachmentsAndNetwork.TransformerState updated = state
                 .withForm(newForm)
                 .withEnergon(state.energon() - TRANSFORM_COST)
-                .withCombat(CombatStance.DEFAULT, newForm == 1 ? false : state.axeActive())
+                .withCombat(newForm == 1
+                                && TransformerRegistry.isMegatron(
+                                        TransformerRegistry.byIndex(state.transformerIndex()).name())
+                                ? CombatStance.RANGED
+                                : CombatStance.DEFAULT,
+                        newForm == 1 ? false : state.axeActive())
                 .withTrailer(newForm == 0 ? false : state.hasTrailer());
         player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, updated);
         syncEnergon(player);
@@ -262,6 +273,14 @@ public final class TransformerActionHandler {
                 MORPH_ARMOR_TOUGHNESS, stats.armorToughness());
         addModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,
                 MORPH_KNOCKBACK_RESISTANCE, stats.knockbackResistance());
+        addModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE,
+                MORPH_REACH_BLOCK,
+                MORPH_INTERACTION_RANGE
+                        - net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE.value().getDefaultValue());
+        addModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE,
+                MORPH_REACH_ENTITY,
+                MORPH_INTERACTION_RANGE
+                        - net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE.value().getDefaultValue());
     }
 
     public static void clearStatsModifiers(Player player) {
@@ -271,6 +290,10 @@ public final class TransformerActionHandler {
                 MORPH_ARMOR_TOUGHNESS);
         removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,
                 MORPH_KNOCKBACK_RESISTANCE);
+        removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE,
+                MORPH_REACH_BLOCK);
+        removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE,
+                MORPH_REACH_ENTITY);
         player.setHealth(Math.min(player.getHealth(), 20.0F));
     }
 

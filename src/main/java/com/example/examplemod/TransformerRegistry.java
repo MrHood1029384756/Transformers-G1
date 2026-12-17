@@ -106,6 +106,10 @@ public final class TransformerRegistry {
             ITEMS.register("soundwave_blaster", () -> new BlasterItem(new Item.Properties().stacksTo(1)
                     .rarity(net.minecraft.world.item.Rarity.EPIC), "soundwave_blaster"));
 
+    public static final DeferredItem<MatrixOfLeadershipItem> MATRIX_OF_LEADERSHIP =
+            ITEMS.register("matrix_of_leadership", () -> new MatrixOfLeadershipItem(
+                    new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+
     public static final DeferredHolder<EntityType<?>, EntityType<LaserBoltEntity>> LASER_BOLT =
             ENTITIES.register("laser_bolt", () -> EntityType.Builder
                     .<LaserBoltEntity>of(LaserBoltEntity::new, MobCategory.MISC)
@@ -162,6 +166,9 @@ public final class TransformerRegistry {
         if (isMegatron(transformer)) {
             return form == 1 ? 1.7F : 8.4F;
         }
+        if ("ratchet".equals(transformer) || "soundwave".equals(transformer)) {
+            return form == 1 ? 2.5F : 5.6F;
+        }
         return form == 1 ? 2.1F : 7.9F;
     }
 
@@ -169,12 +176,18 @@ public final class TransformerRegistry {
         if (isMegatron(transformer)) {
             return form == 1 ? 2.8F : 2.5F;
         }
+        if ("ratchet".equals(transformer) || "soundwave".equals(transformer)) {
+            return form == 1 ? 5.5F : 0.875F;
+        }
         return form == 1 ? 2.6F : 2.4F;
     }
 
     public static float playerHeight(String transformer, int form) {
         if (isMegatron(transformer)) {
             return form == 1 ? 2.2F : 9.0F;
+        }
+        if ("ratchet".equals(transformer) || "soundwave".equals(transformer)) {
+            return form == 1 ? 3.0F : 6.1F;
         }
         return form == 1 ? 2.8F : 8.5F;
     }
