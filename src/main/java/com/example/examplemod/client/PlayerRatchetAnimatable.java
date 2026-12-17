@@ -69,7 +69,8 @@ public final class PlayerRatchetAnimatable implements GeoAnimatable {
     }
 
     public void updateTransformer(String name) {
-        if (!name.isEmpty() && !"ratchet".equals(name) && !"optimus_prime".equals(name)) {
+        if (!name.isEmpty() && !"ratchet".equals(name) && !"optimus_prime".equals(name)
+                && !"megatron".equals(name)) {
             name = "ratchet";
         }
         this.transformerName = name;

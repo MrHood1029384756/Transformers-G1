@@ -26,6 +26,8 @@ public class LaserBoltEntity extends ThrowableProjectile implements GeoEntity {
 
     private static final EntityDataAccessor<Boolean> DATA_BLUE =
             SynchedEntityData.defineId(LaserBoltEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HEAVY =
+            SynchedEntityData.defineId(LaserBoltEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private float damage = LASER_DAMAGE;
@@ -35,10 +37,15 @@ public class LaserBoltEntity extends ThrowableProjectile implements GeoEntity {
     }
 
     public LaserBoltEntity(Level level, LivingEntity owner, boolean blue, float damage) {
+        this(level, owner, blue, damage, false);
+    }
+
+    public LaserBoltEntity(Level level, LivingEntity owner, boolean blue, float damage, boolean heavy) {
         super(TransformerRegistry.LASER_BOLT.get(),
                 owner.getX(), owner.getEyeY() - 0.15D, owner.getZ(), level);
         this.setOwner(owner);
         this.entityData.set(DATA_BLUE, blue);
+        this.entityData.set(DATA_HEAVY, heavy);
         this.damage = damage;
     }
 
@@ -46,9 +53,14 @@ public class LaserBoltEntity extends ThrowableProjectile implements GeoEntity {
         return this.entityData.get(DATA_BLUE);
     }
 
+    public boolean isHeavy() {
+        return this.entityData.get(DATA_HEAVY);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_BLUE, false);
+        builder.define(DATA_HEAVY, false);
     }
 
     @Override
@@ -86,9 +98,29 @@ public class LaserBoltEntity extends ThrowableProjectile implements GeoEntity {
             DamageSource source = this.damageSources().mobProjectile(this,
                     this.getOwner() instanceof LivingEntity owner ? owner : null);
             living.hurt(source, this.damage);
-            living.knockback(0.5D, this.getX() - living.getX(), this.getZ() - living.getZ());
+            living.knockback(this.isHeavy() ? 1.2D : 0.5D, this.getX() - living.getX(), this.getZ() - living.getZ());
+        }
+        if (this.isHeavy()) {
+            shockwave();
         }
         this.impact();
+    }
+
+    private void shockwave() {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        serverLevel.sendParticles(ParticleTypes.EXPLOSION,
+                this.getX(), this.getY(), this.getZ(), 3, 0.3D, 0.3D, 0.3D, 0.0D);
+        serverLevel.sendParticles(ParticleTypes.FLAME,
+                this.getX(), this.getY(), this.getZ(), 30, 1.2D, 0.6D, 1.2D, 0.15D);
+        for (Entity nearby : serverLevel.getEntities(this, getBoundingBox().inflate(2.5D),
+                e -> e instanceof LivingEntity && e != this.getOwner())) {
+            Vec3 push = nearby.position().subtract(this.position()).normalize().scale(0.8D).add(0.0D, 0.35D, 0.0D);
+            nearby.push(push.x, push.y, push.z);
+        }
+        this.level().playSound(null, this.blockPosition(),
+                net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8F, 1.1F);
     }
 
     @Override
@@ -99,8 +131,12 @@ public class LaserBoltEntity extends ThrowableProjectile implements GeoEntity {
 
     private void impact() {
         if (!this.level().isClientSide && this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(this.isBlue() ? ParticleTypes.END_ROD : ParticleTypes.FLAME,
-                    this.getX(), this.getY(), this.getZ(), 10, 0.15D, 0.15D, 0.15D, 0.05D);
+            if (this.isHeavy()) {
+                shockwave();
+            } else {
+                serverLevel.sendParticles(this.isBlue() ? ParticleTypes.END_ROD : ParticleTypes.FLAME,
+                        this.getX(), this.getY(), this.getZ(), 10, 0.15D, 0.15D, 0.15D, 0.05D);
+            }
         }
         this.discard();
     }

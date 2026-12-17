@@ -58,10 +58,25 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         this.renderer.getGeoModel().handleAnimations(animatable, 0L, animState, partialTick);
 
         boolean optimus = "optimus_prime".equals(transformer);
+        boolean megatron = "megatron".equals(transformer);
 
         if (stance == CombatStance.RANGED && form == 0) {
             baked.getBone("head").ifPresent(head ->
                     head.setRotX(headPitch * Mth.DEG_TO_RAD));
+            baked.getBone("right_forearm").ifPresent(forearm ->
+                    forearm.setRotX(forearm.getRotX() + headPitch * Mth.DEG_TO_RAD));
+        }
+
+        if (megatron && form == 1) {
+            animatable.updateTrailer(player.yBodyRot, player.getX(), player.getZ());
+            baked.getBone("turret").ifPresent(turret ->
+                    turret.setRotY(netHeadYaw * Mth.DEG_TO_RAD));
+            baked.getBone("turret_barrel").ifPresent(barrel ->
+                    barrel.setRotX(headPitch * Mth.DEG_TO_RAD));
+            for (String wheel : new String[]{"tread_right_front", "tread_right_rear",
+                    "tread_left_front", "tread_left_rear"}) {
+                baked.getBone(wheel).ifPresent(bone -> bone.setRotX((float) animatable.wheelAngle()));
+            }
         }
 
         poseStack.pushPose();

@@ -5,7 +5,11 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class RatchetPlayerModel extends GeoModel<PlayerRatchetAnimatable> {
     public static String safeName(PlayerRatchetAnimatable animatable) {
-        return "optimus_prime".equals(animatable.transformerName()) ? "optimus_prime" : "ratchet";
+        String name = animatable.transformerName();
+        if ("optimus_prime".equals(name) || "megatron".equals(name)) {
+            return name;
+        }
+        return "ratchet";
     }
 
     @Override

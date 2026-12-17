@@ -36,6 +36,8 @@ public final class CombatSystem {
     public static final float LASER_COST_MAX = 5.0F;
     public static final float LASER_DAMAGE_ION = 14.0F;
     public static final int GUN_STUN_TICKS = 40;
+    public static final int VOLLEY_COOLDOWN_TICKS = 80;
+    public static final float VOLLEY_DAMAGE = 22.0F;
     public static final int DISARM_PICKUP_DELAY = 30;
     public static final float HAND_ZONE_MIN_HEIGHT = 0.55F;
     public static final float HAND_ZONE_MAX_HEIGHT = 0.85F;
@@ -75,6 +77,10 @@ public final class CombatSystem {
             }
             case 1 -> {
                 if (state.form() == 1) {
+                    if (TransformerRegistry.isMegatron(transformer)) {
+                        setCombat(player, state, stance == CombatStance.RANGED ? CombatStance.NONE : CombatStance.RANGED,
+                                false);
+                    }
                     return;
                 }
                 if (stance == CombatStance.RANGED) {
@@ -109,6 +115,10 @@ public final class CombatSystem {
                 }
                 if ("ratchet".equals(transformer)) {
                     TransformerActionHandler.toggleMedStation(player);
+                    return;
+                }
+                if (TransformerRegistry.isMegatron(transformer)) {
+                    chargedVolley(player, state);
                     return;
                 }
                 if (stance != CombatStance.MELEE || !TransformerRegistry.hasTwoHandedWeapon(transformer)) {
@@ -154,7 +164,11 @@ public final class CombatSystem {
     private static void applyCombatAction(Player player, int button) {
         ModAttachmentsAndNetwork.TransformerState state =
                 player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
-        if (!state.ratchetEquipped() || state.form() == 1 || state.combatStance() == CombatStance.NONE) {
+        if (!state.ratchetEquipped() || state.combatStance() == CombatStance.NONE) {
+            return;
+        }
+        String transformerName = TransformerRegistry.byIndex(state.transformerIndex()).name();
+        if (state.form() == 1 && !TransformerRegistry.isMegatron(transformerName)) {
             return;
         }
         if (state.combatStance() == CombatStance.RANGED) {
@@ -166,11 +180,11 @@ public final class CombatSystem {
             fireLaser(player, state);
             return;
         }
-        String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
-        if (button == 1 && TransformerRegistry.hasTwoHandedWeapon(transformer) && state.axeActive()) {
+        if (button == 1 && TransformerRegistry.hasTwoHandedWeapon(transformerName) && state.axeActive()) {
             axeStrike(player);
         } else {
-            meleeStrike(player, button == 0 ? "attack_left" : "attack_right", MELEE_DAMAGE, MELEE_KNOCKBACK,
+            meleeStrike(player, button == 0 ? "attack_left" : "attack_right",
+                    TransformerRegistry.meleeDamage(transformerName), MELEE_KNOCKBACK,
                     ParticleTypes.CRIT);
         }
     }
@@ -211,7 +225,8 @@ public final class CombatSystem {
 
     private static void fireLaser(Player player, ModAttachmentsAndNetwork.TransformerState state) {
         boolean ionBlaster = player.getMainHandItem().is(TransformerRegistry.ION_BLASTER.get());
-        float cost = ionBlaster ? 5.0F : LASER_COST_MIN;
+        String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
+        float cost = ionBlaster ? 5.0F : (TransformerRegistry.isMegatron(transformer) ? 3.0F : LASER_COST_MIN);
         float damage = ionBlaster ? LASER_DAMAGE_ION : LaserBoltEntity.LASER_DAMAGE;
         if (state.energon() < cost) {
             player.displayClientMessage(Component.translatable("message.transformers_g1.no_energon"), true);
@@ -219,16 +234,49 @@ public final class CombatSystem {
         }
         player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, state.withEnergon(state.energon() - cost));
         TransformerActionHandler.syncEnergon(player);
-        String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
         boolean blue = TransformerRegistry.isAutobot(transformer);
         LaserBoltEntity bolt = new LaserBoltEntity(player.level(), player, blue, damage);
         Vec3 look = player.getLookAngle();
-        Vec3 right = new Vec3(-look.z, 0.0D, look.x).normalize();
-        Vec3 muzzle = player.getEyePosition().add(look.scale(1.3D)).add(0.0D, -0.1D, 0.0D).add(right.scale(0.25D));
+        Vec3 muzzle;
+        if (state.form() == 1) {
+            Vec3 forward = new Vec3(-Math.sin(player.getYRot() * ((float) Math.PI / 180F)), 0.0D,
+                    Math.cos(player.getYRot() * ((float) Math.PI / 180F)));
+            muzzle = player.position().add(forward.scale(3.2D)).add(0.0D, 1.7D, 0.0D);
+        } else {
+            Vec3 right = new Vec3(-look.z, 0.0D, look.x).normalize();
+            double sideOffset = TransformerRegistry.isMegatron(transformer) ? 0.45D : 0.25D;
+            muzzle = player.getEyePosition().add(look.scale(1.3D)).add(0.0D, -0.1D, 0.0D).add(right.scale(sideOffset));
+        }
         bolt.setPos(muzzle.x, muzzle.y, muzzle.z);
         bolt.shoot(look.x, look.y + 0.02D, look.z, 1.8F, 0.5F);
         player.level().addFreshEntity(bolt);
         bolt.playShootSound();
+        broadcastAnim(player, "shoot");
+    }
+
+    private static void chargedVolley(Player player, ModAttachmentsAndNetwork.TransformerState state) {
+        if (state.abilityCooldown() > 0) {
+            player.displayClientMessage(Component.translatable("message.transformers_g1.gun_reloading"), true);
+            return;
+        }
+        float cost = 10.0F;
+        if (state.energon() < cost) {
+            player.displayClientMessage(Component.translatable("message.transformers_g1.no_energon"), true);
+            return;
+        }
+        player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
+                state.withEnergon(state.energon() - cost).withCooldown(VOLLEY_COOLDOWN_TICKS));
+        TransformerActionHandler.syncEnergon(player);
+        boolean blue = TransformerRegistry.isAutobot(TransformerRegistry.byIndex(state.transformerIndex()).name());
+        LaserBoltEntity bolt = new LaserBoltEntity(player.level(), player, blue, VOLLEY_DAMAGE, true);
+        Vec3 look = player.getLookAngle();
+        Vec3 muzzle = player.getEyePosition().add(look.scale(1.5D)).add(0.0D, -0.2D, 0.0D);
+        bolt.setPos(muzzle.x, muzzle.y, muzzle.z);
+        bolt.shoot(look.x, look.y + 0.02D, look.z, 1.6F, 0.3F);
+        player.level().addFreshEntity(bolt);
+        bolt.playShootSound();
+        player.level().playSound(null, player.blockPosition(),
+                SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.2F, 0.7F);
         broadcastAnim(player, "shoot");
     }
 
@@ -398,9 +446,16 @@ public final class CombatSystem {
     private static boolean blocksWorld(Player player) {
         ModAttachmentsAndNetwork.TransformerState state =
                 player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
-        return state.ratchetEquipped()
-                && state.form() == 0
-                && state.combatStance() != CombatStance.NONE;
+        if (!state.ratchetEquipped()) {
+            return false;
+        }
+        if (state.form() == 0) {
+            return state.combatStance() != CombatStance.NONE;
+        }
+        return state.form() == 1
+                && state.combatStance() == CombatStance.RANGED
+                && TransformerRegistry.isMegatron(
+                        TransformerRegistry.byIndex(state.transformerIndex()).name());
     }
 
     public static void onBlockBreak(BlockEvent.BreakEvent event) {

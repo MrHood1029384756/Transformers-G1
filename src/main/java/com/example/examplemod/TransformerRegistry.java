@@ -76,7 +76,7 @@ public final class TransformerRegistry {
                     CombatStats.HEAVY));
 
     public static final TransformerData MEGATRON = registerTransformer(
-            TransformerData.of("megatron", 0.9F, 6.4F, 5.8F, 3.2F, () -> RATCHET_TRANSFORM_SOUND.get(),
+            TransformerData.of("megatron", 2.5F, 9.0F, 2.8F, 2.2F, () -> RATCHET_TRANSFORM_SOUND.get(),
                     CombatStats.HEAVY));
     public static final TransformerData SOUNDWAVE = registerTransformer(
             TransformerData.of("soundwave", 0.875F, 6.1F, 5.5F, 3.0F, () -> RATCHET_TRANSFORM_SOUND.get(),
@@ -150,19 +150,32 @@ public final class TransformerRegistry {
         return "optimus_prime".equals(transformer) || "ratchet".equals(transformer);
     }
 
+    public static boolean isMegatron(String transformer) {
+        return "megatron".equals(transformer);
+    }
+
     public static boolean isOptimus(String transformer) {
         return "optimus_prime".equals(transformer);
     }
 
     public static float playerEyeHeight(String transformer, int form) {
+        if (isMegatron(transformer)) {
+            return form == 1 ? 1.7F : 8.4F;
+        }
         return form == 1 ? 2.1F : 7.9F;
     }
 
     public static float playerWidth(String transformer, int form) {
+        if (isMegatron(transformer)) {
+            return form == 1 ? 2.8F : 2.5F;
+        }
         return form == 1 ? 2.6F : 2.4F;
     }
 
     public static float playerHeight(String transformer, int form) {
+        if (isMegatron(transformer)) {
+            return form == 1 ? 2.2F : 9.0F;
+        }
         return form == 1 ? 2.8F : 8.5F;
     }
 
@@ -182,7 +195,14 @@ public final class TransformerRegistry {
         if (form != 1) {
             return 1.0F;
         }
+        if (isMegatron(transformer)) {
+            return 1.35F;
+        }
         return hasTrailer ? 2.0F * 0.85F : 2.0F;
+    }
+
+    public static float meleeDamage(String transformer) {
+        return isMegatron(transformer) ? 12.0F : 11.0F;
     }
 
     public static final net.minecraft.world.item.ArmorMaterial ENERGON_ARMOR_MATERIAL =
