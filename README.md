@@ -1,25 +1,41 @@
+# Transformers G1 — мод для Minecraft (NeoForge 1.21.1)
 
-Installation information
-=======
+Морфы трансформеров из поколения G1 в стиле Craftformers: персонаж — невидимая неразрушимая броня, на которую надевается модель трансформера с анимациями (ходьба, трансформация, боевые стойки).
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+## Скачать
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+| Версия | Файл |
+|--------|------|
+| 0.0.2 (актуальная) | [transformers_g1-0.0.2.jar](transformers_g1-0.0.2.jar) |
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+Нажмите на файл jar в таблице выше, затем на странице файла — кнопку **«Download raw file»**.
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+> GeckoLib 4.9.6 уже вшит в jar — отдельный файл GeckoLib скачивать не нужно.
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+## Установка
+
+1. Установите **NeoForge 1.21.1** (тестировалось на 21.1.268).
+2. Положите `transformers_g1-0.0.2.jar` в папку `mods`.
+3. Запустите игру.
+
+## Команды
+
+- `/g1 set <ник> <трансформер>` — выдать морф (невидимая броня + модель, штатный бластер в инвентарь).
+- `/g1 clear <ник>` — снять морф и выданное оружие.
+
+## Управление
+
+| Клавиша | Действие |
+|---------|----------|
+| `R` | Трансформация робот ⇄ транспорт |
+| `G` | Боевая стойка ближнего боя (удары ЛКМ/ПКМ) |
+| `Z` | Стойка дальнего боя (стрельба ЛКМ/ПКМ) |
+| `V` | Спецспособность: секира (робот) / прицеп (грузовик) |
+
+## Сборка из исходников
+
+```bash
+./gradlew build --no-configuration-cache
+```
+
+Готовый jar появится в `build/libs/`.
