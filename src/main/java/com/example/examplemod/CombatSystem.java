@@ -32,8 +32,8 @@ public final class CombatSystem {
     public static final float AXE_DAMAGE = 18.0F;
     public static final float MELEE_KNOCKBACK = 0.55F;
     public static final float AXE_KNOCKBACK = 0.9F;
-    public static final float LASER_COST_MIN = 1.25F;
-    public static final float LASER_COST_MAX = 2.5F;
+    public static final float LASER_COST_MIN = 0.5F;
+    public static final float LASER_COST_MAX = 1.0F;
     public static final float LASER_DAMAGE_ION = 14.0F;
     public static final int GUN_STUN_TICKS = 40;
     public static final int VOLLEY_COOLDOWN_TICKS = 80;
@@ -245,7 +245,7 @@ public final class CombatSystem {
     private static void fireLaser(Player player, ModAttachmentsAndNetwork.TransformerState state) {
         boolean ionBlaster = player.getMainHandItem().is(TransformerRegistry.ION_BLASTER.get());
         String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
-        float cost = ionBlaster ? 2.5F : (TransformerRegistry.isMegatron(transformer) ? 1.5F : LASER_COST_MIN);
+        float cost = ionBlaster ? 1.0F : (TransformerRegistry.isMegatron(transformer) ? 0.6F : LASER_COST_MIN);
         float damage = ionBlaster ? LASER_DAMAGE_ION : LaserBoltEntity.LASER_DAMAGE;
         if (state.energon() < cost) {
             player.displayClientMessage(Component.translatable("message.transformers_g1.no_energon"), true);
@@ -282,7 +282,7 @@ public final class CombatSystem {
     }
 
     public static final int SONIC_WAVE_COOLDOWN_TICKS = 70;
-    public static final float SONIC_WAVE_COST = 3.0F;
+    public static final float SONIC_WAVE_COST = 1.2F;
     public static final float SONIC_WAVE_DAMAGE = 8.0F;
     public static final double SONIC_WAVE_RADIUS = 7.0D;
 
@@ -327,7 +327,7 @@ public final class CombatSystem {
             player.displayClientMessage(Component.translatable("message.transformers_g1.gun_reloading"), true);
             return;
         }
-        float cost = 5.0F;
+        float cost = 2.0F;
         if (state.energon() < cost) {
             player.displayClientMessage(Component.translatable("message.transformers_g1.no_energon"), true);
             return;
@@ -366,6 +366,53 @@ public final class CombatSystem {
                     state.withCooldown(state.abilityCooldown() - 1));
         }
         applyAttributes(player, state);
+        vehicleRam(player, state);
+    }
+
+    public static final float RAM_DAMAGE = 7.0F;
+    private static final java.util.Map<java.util.UUID, Long> RAM_COOLDOWN = new java.util.HashMap<>();
+
+    private static void vehicleRam(Player player, ModAttachmentsAndNetwork.TransformerState state) {
+        if (!state.ratchetEquipped() || state.form() != 1) {
+            return;
+        }
+        double speed = player.getDeltaMovement().horizontalDistance();
+        if (speed < 0.28D) {
+            return;
+        }
+        long now = player.level().getGameTime();
+        Vec3 look = player.getLookAngle();
+        Vec3 push = new Vec3(look.x, 0.0D, look.z);
+        if (push.lengthSqr() < 1.0E-4D) {
+            return;
+        }
+        push = push.normalize();
+        for (Entity entity : player.level().getEntities(player, player.getBoundingBox().inflate(0.9D),
+                e -> e instanceof LivingEntity living && living.isAlive()
+                        && e.getVehicle() != player && !e.isPassengerOfSameVehicle(player))) {
+            LivingEntity target = (LivingEntity) entity;
+            Long until = RAM_COOLDOWN.get(target.getUUID());
+            if (until != null && now < until) {
+                continue;
+            }
+            Vec3 to = target.position().subtract(player.position());
+            if (to.horizontalDistanceSqr() > 1.0E-4D && to.normalize().dot(push) < 0.05D) {
+                continue;
+            }
+            RAM_COOLDOWN.put(target.getUUID(), now + 15L);
+            target.hurt(player.damageSources().playerAttack(player), RAM_DAMAGE);
+            target.push(push.x * 1.7D, 0.5D, push.z * 1.7D);
+            target.hurtMarked = true;
+            if (target instanceof Player tp && tp.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).ratchetEquipped()) {
+                tp.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
+                tp.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.WEAKNESS, 40, 1));
+            }
+            player.level().playSound(null, target.blockPosition(),
+                    net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 0.6F);
+        }
     }
 
     private static final net.minecraft.resources.ResourceLocation STEP_MODIFIER = rl("step_height");

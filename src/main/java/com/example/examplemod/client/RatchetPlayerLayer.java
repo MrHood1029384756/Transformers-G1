@@ -105,6 +105,24 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         this.renderer.render(baked, poseStack, bufferSource, animatable, partialTick, packedLight);
         poseStack.popPose();
 
+        ItemStack mainHand = player.getMainHandItem();
+        if (form == 0 && !mainHand.isEmpty()) {
+            GeoBone hand = baked.getBone("right_forearm").orElse(null);
+            if (hand != null) {
+                poseStack.pushPose();
+                applyGeoOrientation(poseStack);
+                prepBoneMatrix(poseStack, hand);
+                poseStack.translate(0.05D, -0.5D, -0.2D);
+                poseStack.scale(2.0F, 2.0F, 2.0F);
+                net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(
+                        player, mainHand, net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        false, poseStack, bufferSource, player.level(), packedLight,
+                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                        player.getId());
+                poseStack.popPose();
+            }
+        }
+
         if (optimus && form == 0 && axe) {
             renderAxe(poseStack, bufferSource, packedLight, partialTick, baked, animatable);
         }

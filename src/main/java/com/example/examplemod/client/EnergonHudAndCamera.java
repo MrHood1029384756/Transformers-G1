@@ -150,8 +150,8 @@ public final class EnergonHudAndCamera {
                 .getItem() instanceof com.example.examplemod.RatchetArmorItem)) {
             return;
         }
-        int x = 6;
-        int y = 6;
+        int x = guiGraphics.guiWidth() / 2 + 91 - 62;
+        int y = guiGraphics.guiHeight() - 39;
         RenderSystem.enableBlend();
         guiGraphics.fill(x, y, x + 62, y + 8, 0x90101420);
         float ratio = ClientState.energon() / TransformerActionHandler.ENERGON_MAX;
@@ -162,6 +162,19 @@ public final class EnergonHudAndCamera {
                 Component.translatable("hud.transformers_g1.energon", Math.round(ClientState.energon())),
                 x, y + 10, 0xFFE4D0FF, true);
         RenderSystem.disableBlend();
+    }
+
+    @SubscribeEvent
+    public static void onHideFoodBar(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            return;
+        }
+        if (mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem()
+                instanceof com.example.examplemod.RatchetArmorItem
+                && net.neoforged.neoforge.client.gui.VanillaGuiLayers.FOOD_LEVEL.equals(event.getName())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent

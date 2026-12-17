@@ -40,7 +40,7 @@ public final class TransformerActionHandler {
     public static final double MORPH_INTERACTION_RANGE = 6.0D;
 
     public static final float ENERGON_MAX = 100.0F;
-    public static final float TRANSFORM_COST = 2.5F;
+    public static final float TRANSFORM_COST = 1.0F;
     public static final float ENERGON_RATION_VALUE = 25.0F;
 
     private static final java.util.Map<java.util.UUID, Boolean> MUSIC_PLAYING =

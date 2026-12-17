@@ -232,7 +232,7 @@ public final class TransformerRegistry {
     }
 
     public static float fallTolerance(String transformer) {
-        return 10.5F;
+        return 35.0F;
     }
 
     public static float speedMultiplier(String transformer, int form, boolean hasTrailer) {

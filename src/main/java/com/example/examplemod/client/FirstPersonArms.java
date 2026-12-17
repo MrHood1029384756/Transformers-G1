@@ -85,7 +85,7 @@ public final class FirstPersonArms {
         float f2 = -0.3F * Mth.sin(f1 * (float) Math.PI);
         float f3 = 0.4F * Mth.sin(f1 * (float) (Math.PI * 2));
         float f4 = -0.4F * Mth.sin(swing * (float) Math.PI);
-        pose.translate(side * (f2 + 0.56F), f3 - 0.52F + equip * -0.6F, f4 - 0.72F);
+        pose.translate(side * (f2 + 0.56F), f3 - 0.66F + equip * -0.6F, f4 - 0.82F);
         pose.mulPose(Axis.YP.rotationDegrees(side * 45.0F));
         float f5 = Mth.sin(swing * swing * (float) Math.PI);
         float f6 = Mth.sin(f1 * (float) Math.PI);
