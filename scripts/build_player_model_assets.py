@@ -57,13 +57,13 @@ geo = {
             bone("alt_bumper", "root", [0, 28, -1.5],
                  [cube((-6, 26, -3), (12, 4, 3), (0, 32))]),
             bone("front_wheel_left", "root", [-6, 19.5, -3.5],
-                 [cube((-7, 17, -6), (2, 5, 5), (32, 16))]),
+                 [cube((-7, 17, -6), (2, 5, 5), (32, 0))]),
             bone("front_wheel_right", "root", [6, 19.5, -3.5],
-                 [cube((5, 17, -6), (2, 5, 5), (48, 16))]),
+                 [cube((5, 17, -6), (2, 5, 5), (48, 0))]),
             bone("rear_wheel_left", "root", [-6, 6, -3.5],
-                 [cube((-7, 3.5, -6), (2, 5, 5), (32, 24))]),
+                 [cube((-7, 3.5, -6), (2, 5, 5), (0, 56))]),
             bone("rear_wheel_right", "root", [6, 6, -3.5],
-                 [cube((5, 3.5, -6), (2, 5, 5), (48, 24))]),
+                 [cube((5, 3.5, -6), (2, 5, 5), (48, 48))]),
             bone("alt_siren", "root", [0, 17, 3],
                  [cube((-1.5, 14, 2), (3, 6, 2), (0, 48))]),
             bone("seeker_nose", "root", [0, 28, 0],
@@ -166,11 +166,13 @@ anims = {
             "loop": True,
             "animation_length": 0.5,
             "bones": {
-                "root": {"rotation": [90, 0, 0], "position": [0, 6, 0]},
+                "root": {
+                    "rotation": [90, 0, 0],
+                    "position": kfs([(0.0, [0, 6, 0]), (0.25, [0, 6.3, 0]), (0.5, [0, 6, 0])])
+                },
                 "head": {"position": [0, -9, 0], "scale": HIDE},
                 "right_arm": {"rotation": [-90, 0, 0], "position": [1, 0, 0]},
-                "left_arm": {"rotation": [-90, 0, 0], "position": [-1, 0, 0]},
-                "body": {"position": kfs([(0.0, [0, 0, 0]), (0.25, [0, 0.2, 0]), (0.5, [0, 0, 0])])}
+                "left_arm": {"rotation": [-90, 0, 0], "position": [-1, 0, 0]}
             }
         },
         "ratchet_to_vehicle": {
@@ -187,18 +189,20 @@ anims = {
                 },
                 "right_arm": {
                     "rotation": kfs([(0.0, [0, 0, 0]), (0.8, [90, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.8, [1, 0, -2])])
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [1, 0, 0]), (0.8, [1, 0, -2])])
                 },
                 "left_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.8, [90, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.8, [-1, 0, -2])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, -15]), (0.8, [90, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [-1, 0, 0]), (0.8, [-1, 0, -2])])
                 },
-                "alt_bumper": {"scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.95, SHOW), (1.2, SHOW)])},
-                "alt_siren": {"scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.95, SHOW), (1.2, SHOW)])},
-                "front_wheel_left": {"scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.95, SHOW), (1.2, SHOW)])},
-                "front_wheel_right": {"scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.95, SHOW), (1.2, SHOW)])},
-                "rear_wheel_left": {"scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.95, SHOW), (1.2, SHOW)])},
-                "rear_wheel_right": {"scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.95, SHOW), (1.2, SHOW)])}
+                "right_leg": {"position": kfs([(0.0, [0, 0, 0]), (0.6, [-0.1, 0, 0])])},
+                "left_leg": {"position": kfs([(0.0, [0, 0, 0]), (0.6, [0.1, 0, 0])])},
+                "alt_bumper": {"scale": kfs([(0.0, HIDE), (0.7, HIDE), (1.1, SHOW), (1.2, SHOW)])},
+                "alt_siren": {"scale": kfs([(0.0, HIDE), (0.85, HIDE), (1.2, SHOW)])},
+                "front_wheel_left": {"scale": kfs([(0.0, HIDE), (0.8, HIDE), (1.2, SHOW)])},
+                "front_wheel_right": {"scale": kfs([(0.0, HIDE), (0.8, HIDE), (1.2, SHOW)])},
+                "rear_wheel_left": {"scale": kfs([(0.0, HIDE), (0.7, HIDE), (1.2, SHOW)])},
+                "rear_wheel_right": {"scale": kfs([(0.0, HIDE), (0.7, HIDE), (1.2, SHOW)])}
             }
         },
         "ratchet_to_robot": {
@@ -221,6 +225,8 @@ anims = {
                     "rotation": kfs([(0.0, [90, 0, 0]), (0.4, [90, 0, 0]), (1.0, [0, 0, 0])]),
                     "position": kfs([(0.0, [-1, 0, -2]), (0.4, [-1, 0, -2]), (1.0, [0, 0, 0])])
                 },
+                "right_leg": {"position": kfs([(0.0, [-0.1, 0, 0]), (0.6, [0, 0, 0])])},
+                "left_leg": {"position": kfs([(0.0, [0.1, 0, 0]), (0.6, [0, 0, 0])])},
                 "alt_bumper": {"scale": kfs([(0.0, SHOW), (0.3, SHOW), (0.6, HIDE), (1.2, HIDE)])},
                 "alt_siren": {"scale": kfs([(0.0, SHOW), (0.3, SHOW), (0.6, HIDE), (1.2, HIDE)])},
                 "front_wheel_left": {"scale": kfs([(0.0, SHOW), (0.3, SHOW), (0.6, HIDE), (1.2, HIDE)])},
@@ -233,11 +239,15 @@ anims = {
             "loop": True,
             "animation_length": 0.5,
             "bones": {
-                "root": {"rotation": [90, 0, 0], "position": [0, 6, 0]},
+                "root": {
+                    "rotation": [90, 0, 0],
+                    "position": kfs([(0.0, [0, 6, 0]), (0.25, [0, 6.3, 0]), (0.5, [0, 6, 0])])
+                },
                 "head": {"position": [0, -9, 0], "scale": HIDE},
                 "right_arm": {"rotation": [90, 0, 0], "position": [1, 0, -2]},
                 "left_arm": {"rotation": [90, 0, 0], "position": [-1, 0, -2]},
-                "body": {"position": kfs([(0.0, [0, 0, 0]), (0.25, [0, 0.2, 0]), (0.5, [0, 0, 0])])}
+                "right_leg": {"position": [-0.1, 0, 0]},
+                "left_leg": {"position": [0.1, 0, 0]}
             }
         },
         "starscream_to_vehicle": {
@@ -362,7 +372,7 @@ def face_of(u, v, w, h, d, name):
     return faces[name]
 
 
-def make_skin(path, palette, accents):
+def make_skin(path, palette, accents, user_skin=None):
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     for (u, v, w, h, d, colors) in palette:
@@ -370,6 +380,11 @@ def make_skin(path, palette, accents):
     for (u, v, w, h, d, face, rx, ry, rw, rh, color) in accents:
         x, y, _, _ = face_of(u, v, w, h, d, face)
         draw.rectangle([x + rx, y + ry, x + rx + rw - 1, y + ry + rh - 1], fill=color)
+    if user_skin:
+        user = Image.open(user_skin).convert("RGBA")
+        for region in [(0, 0, 32, 16), (16, 16, 40, 32), (40, 16, 56, 32),
+                       (0, 16, 16, 32), (32, 48, 48, 64), (16, 48, 32, 64)]:
+            img.paste(user.crop(region), (region[0], region[1]))
     img.save(path)
 
 
@@ -392,7 +407,7 @@ WING = (0, 40, 12, 10, 1, {"top": (168, 172, 180), "bottom": (120, 124, 134), "f
                            "back": (168, 172, 180), "right": (140, 144, 152), "left": (140, 144, 152)})
 
 WHEELS = [
-    (32, 16), (48, 16), (32, 24), (48, 24),
+    (32, 0), (48, 0), (0, 56), (48, 48),
 ]
 
 WHEEL_COLORS = {
@@ -445,7 +460,11 @@ optimus_accents = [
     (0, 32, 12, 4, 3, "front", 0, 1, 12, 2, SILVER),
 ] + wheel_accents()
 
-make_skin(os.path.join(TEX_DIR, "optimus.png"), optimus_parts, optimus_accents)
+OPTIMUS_SKIN = "/tmp/agent-files/session-uploads-87176bb1/01a285a4-bff0-7385-b0df-065cf4746060/Optimus-Prime-on-planetminecraft-com.png"
+RATCHET_SKIN = "/tmp/agent-files/session-uploads-87176bb1/01a285ec-2d1d-7543-a76d-ea120a651390/Transformers-g1-Ratchet-on-planetminecraft-com.png"
+import os as _os  # noqa: E402
+make_skin(os.path.join(TEX_DIR, "optimus.png"), optimus_parts, optimus_accents,
+          user_skin=OPTIMUS_SKIN if _os.path.exists(OPTIMUS_SKIN) else None)
 
 # --- Ratchet ----------------------------------------------------------------
 WHITE = (234, 238, 242)
@@ -479,7 +498,8 @@ ratchet_accents = [
     (0, 32, 12, 4, 3, "front", 0, 1, 12, 2, RRED),
 ] + wheel_accents()
 
-make_skin(os.path.join(TEX_DIR, "ratchet.png"), ratchet_parts, ratchet_accents)
+make_skin(os.path.join(TEX_DIR, "ratchet.png"), ratchet_parts, ratchet_accents,
+          user_skin=RATCHET_SKIN if _os.path.exists(RATCHET_SKIN) else None)
 
 # --- Starscream -------------------------------------------------------------
 SGREY = (168, 172, 180)
