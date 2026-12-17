@@ -78,8 +78,8 @@ public final class ClientEvents {
             return;
         }
         float distance = data.character() == TransformerCharacter.STARSCREAM ? 9.0F
-                : data.character() == TransformerCharacter.OPTIMUS ? 12.0F
-                : data.character() == TransformerCharacter.SOUNDWAVE ? 3.0F : 8.0F;
+                : data.character() == TransformerCharacter.OPTIMUS ? 9.0F
+                : data.character() == TransformerCharacter.SOUNDWAVE ? 3.0F : 7.0F;
         if (data.hasTrailer()) {
             distance += 3.0F;
         }
@@ -132,7 +132,9 @@ public final class ClientEvents {
             RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
-            poseStack.scale(scale, scale, scale);
+            float vehicleScaleX = optimus ? 1.35F : 1.9F;
+            float vehicleScaleY = optimus ? 1.85F : 2.3F;
+            poseStack.scale(vehicleScaleX, vehicleScaleY, vehicleScaleX);
             RENDERER.reRender(vehicleModel, poseStack, bufferSource, animatable,
                     RenderType.entityTranslucent(optimus ? PlayerTransformerModel.TRUCK_TEXTURE
                             : PlayerTransformerModel.VAN_TEXTURE), null,
@@ -217,7 +219,7 @@ public final class ClientEvents {
                     bone.setRotX((float) animatable.wheelAngle()));
         }
         poseStack.pushPose();
-        poseStack.translate(0.0D, 0.0D, 1.375D);
+        poseStack.translate(0.0D, 0.0D, 1.019D);
         RENDERER.reRender(trailer, poseStack, bufferSource, animatable,
                 RenderType.entityTranslucent(PlayerTransformerModel.TRAILER_TEXTURE), null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
