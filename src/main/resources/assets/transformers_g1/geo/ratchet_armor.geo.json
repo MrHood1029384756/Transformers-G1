@@ -17,7 +17,6 @@
       "bones": [
         {
           "name": "head",
-          "parent": null,
           "pivot": [
             0,
             24,
@@ -93,7 +92,6 @@
         },
         {
           "name": "body",
-          "parent": null,
           "pivot": [
             0,
             0,
@@ -152,7 +150,6 @@
         },
         {
           "name": "rightArm",
-          "parent": null,
           "pivot": [
             -5,
             22,
@@ -195,7 +192,6 @@
         },
         {
           "name": "leftArm",
-          "parent": null,
           "pivot": [
             5,
             22,
@@ -240,7 +236,6 @@
         },
         {
           "name": "rightLeg",
-          "parent": null,
           "pivot": [
             -1.9,
             12,
@@ -283,7 +278,6 @@
         },
         {
           "name": "leftLeg",
-          "parent": null,
           "pivot": [
             1.9,
             12,

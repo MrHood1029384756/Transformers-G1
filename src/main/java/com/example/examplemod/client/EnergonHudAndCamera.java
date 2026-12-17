@@ -21,6 +21,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 @EventBusSubscriber(modid = TransformersG1Mod.MODID, value = Dist.CLIENT)
 public final class EnergonHudAndCamera {
+    private static boolean hadChestArmor = false;
+
     private EnergonHudAndCamera() {
     }
 
@@ -39,6 +41,13 @@ public final class EnergonHudAndCamera {
             form = formValue;
             stance = stanceValue;
             axeActive = axeValue;
+        }
+
+        public static void refreshPlayerDimensions() {
+            net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
+            if (player != null && player.isAddedToLevel()) {
+                player.refreshDimensions();
+            }
         }
 
         public static float energon() {
@@ -114,6 +123,15 @@ public final class EnergonHudAndCamera {
         while (ModKeyBindings.KEY_MUSIC.consumeClick()) {
             net.neoforged.neoforge.network.PacketDistributor.sendToServer(
                     new ModAttachmentsAndNetwork.MusicActionPayload(0, ""));
+        }
+        net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && player.isAddedToLevel()) {
+            boolean hasArmor = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)
+                    .getItem() instanceof com.example.examplemod.RatchetArmorItem;
+            if (hasArmor != hadChestArmor) {
+                hadChestArmor = hasArmor;
+                player.refreshDimensions();
+            }
         }
     }
 

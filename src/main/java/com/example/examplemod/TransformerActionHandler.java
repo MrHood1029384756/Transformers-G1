@@ -54,6 +54,7 @@ public final class TransformerActionHandler {
         if (player.getVehicle() instanceof RatchetEntity ratchet) {
             ratchet.setForm(newForm);
         }
+        player.refreshDimensions();
         return true;
     }
 
@@ -96,8 +97,10 @@ public final class TransformerActionHandler {
     }
 
     public static void handleStateSyncOnClient(ModAttachmentsAndNetwork.SyncTransformerPayload payload, IPayloadContext context) {
-        context.enqueueWork(() ->
-                EnergonHudAndCamera.ClientState.set(payload.energon(), payload.form(), payload.stance(), payload.axeActive()));
+        context.enqueueWork(() -> {
+            EnergonHudAndCamera.ClientState.set(payload.energon(), payload.form(), payload.stance(), payload.axeActive());
+            EnergonHudAndCamera.ClientState.refreshPlayerDimensions();
+        });
     }
 
     public static void playMusic(Player player, String track) {
@@ -158,6 +161,7 @@ public final class TransformerActionHandler {
         armorSetData(player, true);
         writeCombatToArmor(player);
         giveBlaster(player);
+        player.refreshDimensions();
         if (!silent) {
             player.displayClientMessage(Component.translatable("command.transformers_g1.ratchet_set",
                     player.getName().getString()), true);
@@ -176,6 +180,7 @@ public final class TransformerActionHandler {
                 state.withCombat(CombatStance.DEFAULT, false).withTrailer(false));
         armorSetData(player, false);
         if (had) {
+            player.refreshDimensions();
             player.displayClientMessage(Component.translatable("command.transformers_g1.ratchet_cleared",
                     player.getName().getString()), true);
         }

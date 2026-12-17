@@ -295,7 +295,7 @@ public final class CombatSystem {
     }
 
     public static void onEntitySize(net.neoforged.neoforge.event.entity.EntityEvent.Size event) {
-        if (!(event.getEntity() instanceof Player player)) {
+        if (!(event.getEntity() instanceof Player player) || !player.isAddedToLevel()) {
             return;
         }
         String transformer;
@@ -326,6 +326,17 @@ public final class CombatSystem {
                         TransformerRegistry.playerWidth(transformer, form),
                         TransformerRegistry.playerHeight(transformer, form))
                 .withEyeHeight(TransformerRegistry.playerEyeHeight(transformer, form)));
+    }
+
+    public static void onEntityJoinLevel(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        ModAttachmentsAndNetwork.TransformerState state =
+                player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+        if (state.ratchetEquipped()) {
+            player.refreshDimensions();
+        }
     }
 
     public static void onJump(net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent event) {

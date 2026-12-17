@@ -42,6 +42,7 @@ public class TransformersG1Mod {
         NeoForge.EVENT_BUS.addListener(CombatSystem::onItemToss);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onIncomingDamage);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onEntitySize);
+        NeoForge.EVENT_BUS.addListener(CombatSystem::onEntityJoinLevel);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onJump);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onFall);
     }
