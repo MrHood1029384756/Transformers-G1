@@ -138,6 +138,10 @@ public final class PlayerRatchetAnimatable implements GeoAnimatable {
                 RawAnimation.begin().then("attack_right", software.bernie.geckolib.animation.Animation.LoopType.PLAY_ONCE));
         controller.triggerableAnim("shoot",
                 RawAnimation.begin().then("shoot", software.bernie.geckolib.animation.Animation.LoopType.PLAY_ONCE));
+        controller.triggerableAnim("transform_to_vehicle",
+                RawAnimation.begin().then("transform_to_vehicle", software.bernie.geckolib.animation.Animation.LoopType.HOLD_ON_LAST_FRAME));
+        controller.triggerableAnim("transform_to_robot",
+                RawAnimation.begin().then("transform_to_robot", software.bernie.geckolib.animation.Animation.LoopType.HOLD_ON_LAST_FRAME));
         controllers.add(controller);
     }
 

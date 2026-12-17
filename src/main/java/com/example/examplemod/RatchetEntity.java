@@ -170,7 +170,15 @@ public class RatchetEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, ANIM_CONTROLLER, 4, this::mainAnimation));
+        software.bernie.geckolib.animation.AnimationController<RatchetEntity> controller =
+                new software.bernie.geckolib.animation.AnimationController<>(this, ANIM_CONTROLLER, 4, this::mainAnimation);
+        controller.triggerableAnim("transform_to_vehicle",
+                software.bernie.geckolib.animation.RawAnimation.begin().then("transform_to_vehicle",
+                        software.bernie.geckolib.animation.Animation.LoopType.HOLD_ON_LAST_FRAME));
+        controller.triggerableAnim("transform_to_robot",
+                software.bernie.geckolib.animation.RawAnimation.begin().then("transform_to_robot",
+                        software.bernie.geckolib.animation.Animation.LoopType.HOLD_ON_LAST_FRAME));
+        controllers.add(controller);
     }
 
     @Override
