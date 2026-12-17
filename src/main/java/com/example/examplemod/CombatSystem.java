@@ -34,6 +34,7 @@ public final class CombatSystem {
     public static final float AXE_KNOCKBACK = 0.9F;
     public static final float LASER_COST_MIN = 2.5F;
     public static final float LASER_COST_MAX = 5.0F;
+    public static final float LASER_DAMAGE_ION = 14.0F;
     public static final int GUN_STUN_TICKS = 40;
     public static final int DISARM_PICKUP_DELAY = 30;
     public static final float HAND_ZONE_MIN_HEIGHT = 0.55F;
@@ -89,8 +90,19 @@ public final class CombatSystem {
                 setCombat(player, state, CombatStance.RANGED, false);
             }
             case 2 -> {
-                if (state.form() == 1 || stance != CombatStance.MELEE
-                        || !TransformerRegistry.hasTwoHandedWeapon(transformer)) {
+                if (state.form() == 1) {
+                    if (TransformerRegistry.isOptimus(transformer)) {
+                        boolean attached = !state.hasTrailer();
+                        player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, state.withTrailer(attached));
+                        TransformerActionHandler.writeCombatToArmor(player);
+                        TransformerActionHandler.syncEnergon(player);
+                        player.displayClientMessage(Component.translatable(attached
+                                ? "message.transformers_g1.trailer_attached"
+                                : "message.transformers_g1.trailer_detached"), true);
+                    }
+                    return;
+                }
+                if (stance != CombatStance.MELEE || !TransformerRegistry.hasTwoHandedWeapon(transformer)) {
                     return;
                 }
                 setCombat(player, state, CombatStance.MELEE, !state.axeActive());
@@ -105,7 +117,7 @@ public final class CombatSystem {
         ModAttachmentsAndNetwork.TransformerState updated =
                 state.withCombat(stance, axeActive);
         player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, updated);
-        TransformerActionHandler.writeCombatToArmor(player, stance, axeActive);
+        TransformerActionHandler.writeCombatToArmor(player);
         TransformerActionHandler.syncEnergon(player);
     }
 
@@ -189,7 +201,9 @@ public final class CombatSystem {
     }
 
     private static void fireLaser(Player player, ModAttachmentsAndNetwork.TransformerState state) {
-        float cost = LASER_COST_MIN + player.getRandom().nextFloat() * (LASER_COST_MAX - LASER_COST_MIN);
+        boolean ionBlaster = player.getMainHandItem().is(TransformerRegistry.ION_BLASTER.get());
+        float cost = ionBlaster ? 5.0F : LASER_COST_MIN;
+        float damage = ionBlaster ? LASER_DAMAGE_ION : LaserBoltEntity.LASER_DAMAGE;
         if (state.energon() < cost) {
             player.displayClientMessage(Component.translatable("message.transformers_g1.no_energon"), true);
             return;
@@ -198,7 +212,7 @@ public final class CombatSystem {
         TransformerActionHandler.syncEnergon(player);
         String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
         boolean blue = TransformerRegistry.isAutobot(transformer);
-        LaserBoltEntity bolt = new LaserBoltEntity(player.level(), player, blue);
+        LaserBoltEntity bolt = new LaserBoltEntity(player.level(), player, blue, damage);
         Vec3 look = player.getLookAngle();
         Vec3 right = new Vec3(-look.z, 0.0D, look.x).normalize();
         Vec3 muzzle = player.getEyePosition().add(look.scale(1.3D)).add(0.0D, -0.1D, 0.0D).add(right.scale(0.25D));
@@ -216,7 +230,7 @@ public final class CombatSystem {
         }
     }
 
-    public static void tickCooldown(Player player) {
+    public static void tickPlayer(Player player) {
         if (player.level().isClientSide) {
             return;
         }
@@ -226,6 +240,139 @@ public final class CombatSystem {
             player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
                     state.withCooldown(state.abilityCooldown() - 1));
         }
+        applyAttributes(player, state);
+    }
+
+    private static final net.minecraft.resources.ResourceLocation STEP_MODIFIER = rl("step_height");
+    private static final net.minecraft.resources.ResourceLocation SPEED_MODIFIER = rl("vehicle_speed");
+
+    private static void applyAttributes(Player player, ModAttachmentsAndNetwork.TransformerState state) {
+        if (!state.ratchetEquipped()) {
+            removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT, STEP_MODIFIER);
+            removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, SPEED_MODIFIER);
+            return;
+        }
+        String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
+        if (!TransformerRegistry.isOptimus(transformer)) {
+            removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT, STEP_MODIFIER);
+            removeModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, SPEED_MODIFIER);
+            return;
+        }
+        int form = state.form();
+        double step = TransformerRegistry.stepHeight(transformer, form) - 0.6D;
+        setModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT,
+                STEP_MODIFIER, step, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
+        double speed = TransformerRegistry.speedMultiplier(transformer, form, state.hasTrailer()) - 1.0D;
+        setModifier(player, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
+                SPEED_MODIFIER, speed,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+    }
+
+    private static void setModifier(Player player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                    net.minecraft.resources.ResourceLocation id, double amount,
+                                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation operation) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance instance = player.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        if (instance.getModifier(id) instanceof net.minecraft.world.entity.ai.attributes.AttributeModifier existing
+                && existing.amount() == amount) {
+            return;
+        }
+        instance.removeModifier(id);
+        if (amount != 0.0D) {
+            instance.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, amount, operation));
+        }
+    }
+
+    private static void removeModifier(Player player,
+                                       net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                       net.minecraft.resources.ResourceLocation id) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance instance = player.getAttribute(attribute);
+        if (instance != null) {
+            instance.removeModifier(id);
+        }
+    }
+
+    public static void onEntitySize(net.neoforged.neoforge.event.entity.EntityEvent.Size event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        String transformer;
+        int form;
+        if (player.level().isClientSide) {
+            ItemStack chest = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+            if (!(chest.getItem() instanceof RatchetArmorItem)) {
+                return;
+            }
+            net.minecraft.nbt.CompoundTag tag = chest.getOrDefault(
+                    net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+            transformer = tag.getString("Transformer");
+            form = tag.getInt("Form");
+        } else {
+            ModAttachmentsAndNetwork.TransformerState state =
+                    player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+            if (!state.ratchetEquipped()) {
+                return;
+            }
+            transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
+            form = state.form();
+        }
+        if (!TransformerRegistry.isOptimus(transformer)) {
+            return;
+        }
+        event.setNewSize(net.minecraft.world.entity.EntityDimensions.scalable(
+                        TransformerRegistry.playerWidth(transformer, form),
+                        TransformerRegistry.playerHeight(transformer, form))
+                .withEyeHeight(TransformerRegistry.playerEyeHeight(transformer, form)));
+    }
+
+    public static void onJump(net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) {
+            return;
+        }
+        ModAttachmentsAndNetwork.TransformerState state =
+                player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+        if (!state.ratchetEquipped() || state.form() != 0) {
+            return;
+        }
+        String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
+        if (!TransformerRegistry.isOptimus(transformer)) {
+            return;
+        }
+        Vec3 movement = player.getDeltaMovement();
+        player.setDeltaMovement(movement.x, TransformerRegistry.jumpVelocity(transformer), movement.z);
+    }
+
+    public static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide) {
+            return;
+        }
+        ModAttachmentsAndNetwork.TransformerState state =
+                player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
+        if (!state.ratchetEquipped() || state.form() != 0) {
+            return;
+        }
+        String transformer = TransformerRegistry.byIndex(state.transformerIndex()).name();
+        if (!TransformerRegistry.isOptimus(transformer)) {
+            return;
+        }
+        float tolerance = TransformerRegistry.fallTolerance(transformer);
+        if (event.getDistance() <= tolerance) {
+            event.setDamageMultiplier(0.0F);
+        } else {
+            event.setDamageMultiplier(1.0F - tolerance / event.getDistance());
+        }
+    }
+
+    private static boolean holdingBlaster(Player player) {
+        return player.getMainHandItem().getItem() instanceof BlasterItem
+                || player.getOffhandItem().getItem() instanceof BlasterItem;
+    }
+
+    private static net.minecraft.resources.ResourceLocation rl(String path) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TransformersG1Mod.MODID, path);
     }
 
     private static boolean blocksWorld(Player player) {
@@ -250,6 +397,11 @@ public final class CombatSystem {
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (blocksWorld(event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
+        if (holdingBlaster(event.getEntity())
+                && event.getLevel().getBlockEntity(event.getPos()) instanceof net.minecraft.world.Container) {
             event.setCanceled(true);
         }
     }

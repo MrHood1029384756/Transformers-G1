@@ -1,0 +1,471 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.optimus_prime_vehicle",
+        "texture_width": 1024,
+        "texture_height": 1024,
+        "visible_bounds_width": 8.0,
+        "visible_bounds_height": 4.0,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "truck_cab",
+          "parent": "root",
+          "pivot": [
+            0,
+            16,
+            -24
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -20,
+                8,
+                -48
+              ],
+              "size": [
+                40,
+                34,
+                38
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -19,
+                41,
+                -50
+              ],
+              "size": [
+                38,
+                3,
+                5
+              ],
+              "uv": [
+                160,
+                0
+              ],
+              "rotation": [
+                -12,
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -18,
+                24,
+                -49.5
+              ],
+              "size": [
+                16.5,
+                14,
+                2.5
+              ],
+              "uv": [
+                250,
+                0
+              ]
+            },
+            {
+              "origin": [
+                1.5,
+                24,
+                -49.5
+              ],
+              "size": [
+                16.5,
+                14,
+                2.5
+              ],
+              "uv": [
+                250,
+                0
+              ],
+              "mirror": true
+            },
+            {
+              "origin": [
+                -9,
+                10,
+                -49.5
+              ],
+              "size": [
+                18,
+                12,
+                2.5
+              ],
+              "uv": [
+                295,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -21,
+                6,
+                -51
+              ],
+              "size": [
+                42,
+                6,
+                6
+              ],
+              "uv": [
+                340,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "truck_smokestack_right",
+          "parent": "truck_cab",
+          "pivot": [
+            -21,
+            20,
+            -12
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -23.5,
+                10,
+                -14
+              ],
+              "size": [
+                3.5,
+                38,
+                3.5
+              ],
+              "uv": [
+                0,
+                80
+              ]
+            },
+            {
+              "origin": [
+                -24.2,
+                14,
+                -14.5
+              ],
+              "size": [
+                4.5,
+                18,
+                4.5
+              ],
+              "uv": [
+                20,
+                80
+              ]
+            }
+          ]
+        },
+        {
+          "name": "truck_smokestack_left",
+          "parent": "truck_cab",
+          "pivot": [
+            21,
+            20,
+            -12
+          ],
+          "cubes": [
+            {
+              "origin": [
+                20,
+                10,
+                -14
+              ],
+              "size": [
+                3.5,
+                38,
+                3.5
+              ],
+              "uv": [
+                0,
+                80
+              ],
+              "mirror": true
+            },
+            {
+              "origin": [
+                19.7,
+                14,
+                -14.5
+              ],
+              "size": [
+                4.5,
+                18,
+                4.5
+              ],
+              "uv": [
+                20,
+                80
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "truck_chassis",
+          "parent": "root",
+          "pivot": [
+            0,
+            10,
+            14
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -17,
+                8,
+                -10
+              ],
+              "size": [
+                34,
+                8,
+                56
+              ],
+              "uv": [
+                45,
+                80
+              ]
+            },
+            {
+              "origin": [
+                -20.5,
+                6,
+                -8
+              ],
+              "size": [
+                6,
+                9,
+                22
+              ],
+              "uv": [
+                230,
+                80
+              ]
+            },
+            {
+              "origin": [
+                14.5,
+                6,
+                -8
+              ],
+              "size": [
+                6,
+                9,
+                22
+              ],
+              "uv": [
+                230,
+                80
+              ],
+              "mirror": true
+            },
+            {
+              "origin": [
+                -12,
+                16,
+                18
+              ],
+              "size": [
+                24,
+                3,
+                18
+              ],
+              "uv": [
+                295,
+                80
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_front_right",
+          "parent": "root",
+          "pivot": [
+            -19,
+            7,
+            -34
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -22,
+                0,
+                -41
+              ],
+              "size": [
+                6,
+                14,
+                14
+              ],
+              "uv": [
+                0,
+                150
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_front_left",
+          "parent": "root",
+          "pivot": [
+            19,
+            7,
+            -34
+          ],
+          "cubes": [
+            {
+              "origin": [
+                16,
+                0,
+                -41
+              ],
+              "size": [
+                6,
+                14,
+                14
+              ],
+              "uv": [
+                0,
+                150
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "wheel_mid_right",
+          "parent": "root",
+          "pivot": [
+            -19,
+            7,
+            18
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -22,
+                0,
+                11
+              ],
+              "size": [
+                6,
+                14,
+                14
+              ],
+              "uv": [
+                0,
+                150
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_mid_left",
+          "parent": "root",
+          "pivot": [
+            19,
+            7,
+            18
+          ],
+          "cubes": [
+            {
+              "origin": [
+                16,
+                0,
+                11
+              ],
+              "size": [
+                6,
+                14,
+                14
+              ],
+              "uv": [
+                0,
+                150
+              ],
+              "mirror": true
+            }
+          ]
+        },
+        {
+          "name": "wheel_rear_right",
+          "parent": "root",
+          "pivot": [
+            -19,
+            7,
+            36
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -22,
+                0,
+                29
+              ],
+              "size": [
+                6,
+                14,
+                14
+              ],
+              "uv": [
+                0,
+                150
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_rear_left",
+          "parent": "root",
+          "pivot": [
+            19,
+            7,
+            36
+          ],
+          "cubes": [
+            {
+              "origin": [
+                16,
+                0,
+                29
+              ],
+              "size": [
+                6,
+                14,
+                14
+              ],
+              "uv": [
+                0,
+                150
+              ],
+              "mirror": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

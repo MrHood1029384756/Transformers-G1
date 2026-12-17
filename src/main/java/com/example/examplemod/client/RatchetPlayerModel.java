@@ -4,23 +4,29 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class RatchetPlayerModel extends GeoModel<PlayerRatchetAnimatable> {
+    public static String safeName(PlayerRatchetAnimatable animatable) {
+        return "optimus_prime".equals(animatable.transformerName()) ? "optimus_prime" : "ratchet";
+    }
+
     @Override
     public ResourceLocation getModelResource(PlayerRatchetAnimatable animatable) {
+        String name = safeName(animatable);
         return animatable.currentForm() == 1
-                ? rl("geo/ratchet_vehicle.geo.json")
-                : rl("geo/ratchet.geo.json");
+                ? rl("geo/" + name + "_vehicle.geo.json")
+                : rl("geo/" + name + ".geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(PlayerRatchetAnimatable animatable) {
+        String name = safeName(animatable);
         return animatable.currentForm() == 1
-                ? rl("textures/entity/ratchet_vehicle.png")
-                : rl("textures/entity/ratchet.png");
+                ? rl("textures/entity/" + name + "_vehicle.png")
+                : rl("textures/entity/" + name + ".png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(PlayerRatchetAnimatable animatable) {
-        return rl("animations/ratchet.animation.json");
+        return rl("animations/" + safeName(animatable) + ".animation.json");
     }
 
     private static ResourceLocation rl(String path) {

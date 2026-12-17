@@ -22,7 +22,7 @@ public final class ModAttachmentsAndNetwork {
 
     public record TransformerState(int transformerIndex, int form, float energon, String currentTrack,
                                    boolean ratchetEquipped, CombatStance combatStance, boolean axeActive,
-                                   int abilityCooldown) {
+                                   int abilityCooldown, boolean hasTrailer) {
         private static final Codec<CombatStance> STANCE_CODEC = Codec.INT
                 .xmap(index -> CombatStance.values()[Math.floorMod(index, CombatStance.values().length)],
                         CombatStance::ordinal);
@@ -35,45 +35,51 @@ public final class ModAttachmentsAndNetwork {
                 Codec.BOOL.optionalFieldOf("ratchet_equipped", false).forGetter(TransformerState::ratchetEquipped),
                 STANCE_CODEC.optionalFieldOf("stance", CombatStance.NONE).forGetter(TransformerState::combatStance),
                 Codec.BOOL.optionalFieldOf("axe_active", false).forGetter(TransformerState::axeActive),
-                Codec.INT.optionalFieldOf("ability_cooldown", 0).forGetter(TransformerState::abilityCooldown)
+                Codec.INT.optionalFieldOf("ability_cooldown", 0).forGetter(TransformerState::abilityCooldown),
+                Codec.BOOL.optionalFieldOf("has_trailer", false).forGetter(TransformerState::hasTrailer)
         ).apply(instance, TransformerState::new));
 
         public static final TransformerState DEFAULT =
-                new TransformerState(0, 0, 100.0F, "", false, CombatStance.DEFAULT, false, 0);
+                new TransformerState(0, 0, 100.0F, "", false, CombatStance.DEFAULT, false, 0, false);
 
         public TransformerState withEnergon(float value) {
             return new TransformerState(transformerIndex, form, value, currentTrack,
-                    ratchetEquipped, combatStance, axeActive, abilityCooldown);
+                    ratchetEquipped, combatStance, axeActive, abilityCooldown, hasTrailer);
         }
 
         public TransformerState withForm(int value) {
             return new TransformerState(transformerIndex, value, energon, currentTrack,
-                    ratchetEquipped, combatStance, axeActive, abilityCooldown);
+                    ratchetEquipped, combatStance, axeActive, abilityCooldown, hasTrailer);
         }
 
         public TransformerState withTransformer(int index) {
             return new TransformerState(index, form, energon, currentTrack,
-                    ratchetEquipped, combatStance, axeActive, abilityCooldown);
+                    ratchetEquipped, combatStance, axeActive, abilityCooldown, hasTrailer);
         }
 
         public TransformerState withTrack(String value) {
             return new TransformerState(transformerIndex, form, energon, value,
-                    ratchetEquipped, combatStance, axeActive, abilityCooldown);
+                    ratchetEquipped, combatStance, axeActive, abilityCooldown, hasTrailer);
         }
 
         public TransformerState withRatchetEquipped(boolean value) {
             return new TransformerState(transformerIndex, form, energon, currentTrack,
-                    value, combatStance, axeActive, abilityCooldown);
+                    value, combatStance, axeActive, abilityCooldown, hasTrailer);
         }
 
         public TransformerState withCombat(CombatStance stance, boolean axe) {
             return new TransformerState(transformerIndex, form, energon, currentTrack,
-                    ratchetEquipped, stance, axe, abilityCooldown);
+                    ratchetEquipped, stance, axe, abilityCooldown, hasTrailer);
         }
 
         public TransformerState withCooldown(int ticks) {
             return new TransformerState(transformerIndex, form, energon, currentTrack,
-                    ratchetEquipped, combatStance, axeActive, ticks);
+                    ratchetEquipped, combatStance, axeActive, ticks, hasTrailer);
+        }
+
+        public TransformerState withTrailer(boolean value) {
+            return new TransformerState(transformerIndex, form, energon, currentTrack,
+                    ratchetEquipped, combatStance, axeActive, abilityCooldown, value);
         }
     }
 

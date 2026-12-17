@@ -8,7 +8,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import org.lwjgl.glfw.GLFW;
 
-@EventBusSubscriber(modid = TransformersG1Mod.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = TransformersG1Mod.MODID, value = Dist.CLIENT)
 public final class ModKeyBindings {
     public static final String CATEGORY = "key.categories.transformers_g1";
 

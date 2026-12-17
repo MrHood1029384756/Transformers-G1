@@ -24,6 +24,13 @@ public final class PlayerRatchetAnimatable implements GeoAnimatable {
     private volatile int lastSyncedForm;
     private volatile int combatStance;
     private volatile boolean axeActive;
+    private volatile String transformerName = "ratchet";
+    private volatile boolean trailerState;
+    private float trailerYaw;
+    private double wheelAngle;
+    private double lastX;
+    private double lastZ;
+    private boolean hasLastPos;
 
     private PlayerRatchetAnimatable(UUID playerId) {
         this.playerId = playerId;
@@ -59,6 +66,43 @@ public final class PlayerRatchetAnimatable implements GeoAnimatable {
     public void updateCombat(int stance, boolean axe) {
         this.combatStance = stance;
         this.axeActive = axe;
+    }
+
+    public void updateTransformer(String name) {
+        if (!name.isEmpty() && !"ratchet".equals(name) && !"optimus_prime".equals(name)) {
+            name = "ratchet";
+        }
+        this.transformerName = name;
+    }
+
+    public String transformerName() {
+        return this.transformerName;
+    }
+
+    public float trailerYaw() {
+        return this.trailerYaw;
+    }
+
+    public double wheelAngle() {
+        return this.wheelAngle;
+    }
+
+    public void updateTrailer(float bodyYaw, double x, double z) {
+        if (this.hasLastPos) {
+            double dx = x - this.lastX;
+            double dz = z - this.lastZ;
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            this.wheelAngle += dist * (16.0D / 7.0D);
+        }
+        this.lastX = x;
+        this.lastZ = z;
+        this.hasLastPos = true;
+        float target = net.minecraft.util.Mth.wrapDegrees(bodyYaw - this.trailerYaw);
+        this.trailerYaw = net.minecraft.util.Mth.wrapDegrees(this.trailerYaw + target * 0.08F);
+    }
+
+    public void resetTrailerTracking() {
+        this.hasLastPos = false;
     }
 
     public void triggerAnim(String anim) {

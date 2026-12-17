@@ -14,23 +14,31 @@ import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class LaserBoltEntity extends ThrowableProjectile {
+public class LaserBoltEntity extends ThrowableProjectile implements GeoEntity {
     public static final float LASER_DAMAGE = 8.0F;
     private static final int MAX_LIFETIME_TICKS = 100;
 
     private static final EntityDataAccessor<Boolean> DATA_BLUE =
             SynchedEntityData.defineId(LaserBoltEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private float damage = LASER_DAMAGE;
+
     public LaserBoltEntity(EntityType<? extends LaserBoltEntity> type, Level level) {
         super(type, level);
     }
 
-    public LaserBoltEntity(Level level, LivingEntity owner, boolean blue) {
+    public LaserBoltEntity(Level level, LivingEntity owner, boolean blue, float damage) {
         super(TransformerRegistry.LASER_BOLT.get(),
                 owner.getX(), owner.getEyeY() - 0.15D, owner.getZ(), level);
         this.setOwner(owner);
         this.entityData.set(DATA_BLUE, blue);
+        this.damage = damage;
     }
 
     public boolean isBlue() {
@@ -71,7 +79,7 @@ public class LaserBoltEntity extends ThrowableProjectile {
         if (hit != this.getOwner() && hit instanceof LivingEntity living) {
             DamageSource source = this.damageSources().mobProjectile(this,
                     this.getOwner() instanceof LivingEntity owner ? owner : null);
-            living.hurt(source, LASER_DAMAGE);
+            living.hurt(source, this.damage);
             living.knockback(0.5D, this.getX() - living.getX(), this.getZ() - living.getZ());
         }
         this.impact();
@@ -94,5 +102,14 @@ public class LaserBoltEntity extends ThrowableProjectile {
     public void playShootSound() {
         this.level().playSound(null, this.blockPosition(),
                 TransformerRegistry.LASER_SHOOT_SOUND.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
     }
 }

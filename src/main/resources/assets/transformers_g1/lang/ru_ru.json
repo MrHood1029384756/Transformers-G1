@@ -34,5 +34,7 @@
   "item.transformers_g1.ion_blaster": "Ионный бластер Оптимуса Прайма",
   "item.transformers_g1.ratchet_blaster": "Бластер Рэтчета",
   "item.transformers_g1.soundwave_blaster": "Бластер Саундвейва",
-  "entity.transformers_g1.laser_bolt": "Лазерный выстрел"
+  "entity.transformers_g1.laser_bolt": "Лазерный выстрел",
+  "message.transformers_g1.trailer_attached": "Боевой прицеп прицеплен",
+  "message.transformers_g1.trailer_detached": "Боевой прицеп отцеплен"
 }

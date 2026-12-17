@@ -133,6 +133,33 @@ public final class EnergonHudAndCamera {
     }
 
     @SubscribeEvent
+    public static void onRegisterClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        event.registerItem(new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return new software.bernie.geckolib.renderer.GeoItemRenderer<>(new IonBlasterGeoModel());
+            }
+        }, TransformerRegistry.ION_BLASTER.get());
+    }
+
+    public static class IonBlasterGeoModel extends software.bernie.geckolib.model.GeoModel<com.example.examplemod.BlasterItem> {
+        @Override
+        public net.minecraft.resources.ResourceLocation getModelResource(com.example.examplemod.BlasterItem animatable) {
+            return com.example.examplemod.TransformersG1Mod.id("geo/ion_blaster.geo.json");
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceLocation getTextureResource(com.example.examplemod.BlasterItem animatable) {
+            return com.example.examplemod.TransformersG1Mod.id("textures/item/ion_blaster.png");
+        }
+
+        @Override
+        public net.minecraft.resources.ResourceLocation getAnimationResource(com.example.examplemod.BlasterItem animatable) {
+            return com.example.examplemod.TransformersG1Mod.id("animations/ion_blaster.animation.json");
+        }
+    }
+
+    @SubscribeEvent
     public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
         for (net.minecraft.client.resources.PlayerSkin.Model skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer playerRenderer) {

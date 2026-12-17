@@ -59,11 +59,10 @@ public final class TransformerRegistry {
             TransformerData.of("ratchet", 0.875F, 6.1F, 5.5F, 3.0F, () -> RATCHET_TRANSFORM_SOUND.get()));
 
     public static final TransformerData OPTIMUS = registerTransformer(
-            TransformerData.of("optimus", 0.9F, 6.4F, 5.8F, 3.2F, () -> RATCHET_TRANSFORM_SOUND.get()));
+            TransformerData.of("optimus_prime", 2.4F, 8.5F, 2.6F, 2.8F, () -> RATCHET_TRANSFORM_SOUND.get()));
 
     public static final TransformerData MEGATRON = registerTransformer(
             TransformerData.of("megatron", 0.9F, 6.4F, 5.8F, 3.2F, () -> RATCHET_TRANSFORM_SOUND.get()));
-
     public static final TransformerData SOUNDWAVE = registerTransformer(
             TransformerData.of("soundwave", 0.875F, 6.1F, 5.5F, 3.0F, () -> RATCHET_TRANSFORM_SOUND.get()));
 
@@ -104,7 +103,7 @@ public final class TransformerRegistry {
 
     public static Item blasterFor(String transformer) {
         return switch (transformer) {
-            case "optimus" -> ION_BLASTER.get();
+            case "optimus_prime" -> ION_BLASTER.get();
             case "ratchet" -> RATCHET_BLASTER.get();
             case "soundwave" -> SOUNDWAVE_BLASTER.get();
             default -> null;
@@ -120,11 +119,46 @@ public final class TransformerRegistry {
     }
 
     public static boolean hasTwoHandedWeapon(String transformer) {
-        return "optimus".equals(transformer);
+        return "optimus_prime".equals(transformer);
     }
 
     public static boolean isAutobot(String transformer) {
-        return "optimus".equals(transformer) || "ratchet".equals(transformer);
+        return "optimus_prime".equals(transformer) || "ratchet".equals(transformer);
+    }
+
+    public static boolean isOptimus(String transformer) {
+        return "optimus_prime".equals(transformer);
+    }
+
+    public static float playerEyeHeight(String transformer, int form) {
+        return form == 1 ? 2.1F : 7.9F;
+    }
+
+    public static float playerWidth(String transformer, int form) {
+        return form == 1 ? 2.6F : 2.4F;
+    }
+
+    public static float playerHeight(String transformer, int form) {
+        return form == 1 ? 2.8F : 8.5F;
+    }
+
+    public static double stepHeight(String transformer, int form) {
+        return form == 1 ? 1.0D : 2.0D;
+    }
+
+    public static float jumpVelocity(String transformer) {
+        return 0.98F;
+    }
+
+    public static float fallTolerance(String transformer) {
+        return 10.5F;
+    }
+
+    public static float speedMultiplier(String transformer, int form, boolean hasTrailer) {
+        if (form != 1) {
+            return 1.0F;
+        }
+        return hasTrailer ? 2.0F * 0.85F : 2.0F;
     }
 
     public static final net.minecraft.world.item.ArmorMaterial ENERGON_ARMOR_MATERIAL =

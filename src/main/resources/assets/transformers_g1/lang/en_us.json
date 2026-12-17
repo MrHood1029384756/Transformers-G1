@@ -34,5 +34,7 @@
   "item.transformers_g1.ion_blaster": "Optimus Prime's Ion Blaster",
   "item.transformers_g1.ratchet_blaster": "Ratchet's Blaster",
   "item.transformers_g1.soundwave_blaster": "Soundwave's Blaster",
-  "entity.transformers_g1.laser_bolt": "Laser Bolt"
+  "entity.transformers_g1.laser_bolt": "Laser Bolt",
+  "message.transformers_g1.trailer_attached": "Combat trailer attached",
+  "message.transformers_g1.trailer_detached": "Combat trailer detached"
 }

@@ -44,11 +44,12 @@ public final class TransformerActionHandler {
         ModAttachmentsAndNetwork.TransformerState updated = state
                 .withForm(newForm)
                 .withEnergon(state.energon() - TRANSFORM_COST)
-                .withCombat(CombatStance.DEFAULT, false);
+                .withCombat(CombatStance.DEFAULT, newForm == 1 ? false : state.axeActive())
+                .withTrailer(newForm == 0 ? false : state.hasTrailer());
         player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE, updated);
         syncEnergon(player);
         writeFormToArmor(player, newForm);
-        writeCombatToArmor(player, CombatStance.DEFAULT, false);
+        writeCombatToArmor(player);
         playTransformSound(player);
         if (player.getVehicle() instanceof RatchetEntity ratchet) {
             ratchet.setForm(newForm);
@@ -155,8 +156,7 @@ public final class TransformerActionHandler {
             player.setItemSlot(slot, createArmorStack(slot));
         }
         armorSetData(player, true);
-        writeCombatToArmor(player, player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).combatStance(),
-                player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE).axeActive());
+        writeCombatToArmor(player);
         giveBlaster(player);
         if (!silent) {
             player.displayClientMessage(Component.translatable("command.transformers_g1.ratchet_set",
@@ -173,7 +173,7 @@ public final class TransformerActionHandler {
         removeBlasters(player);
         ModAttachmentsAndNetwork.TransformerState state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
         player.setData(ModAttachmentsAndNetwork.TRANSFORMER_STATE,
-                state.withCombat(CombatStance.DEFAULT, false));
+                state.withCombat(CombatStance.DEFAULT, false).withTrailer(false));
         armorSetData(player, false);
         if (had) {
             player.displayClientMessage(Component.translatable("command.transformers_g1.ratchet_cleared",
@@ -263,14 +263,17 @@ public final class TransformerActionHandler {
         player.setItemSlot(EquipmentSlot.CHEST, chest);
     }
 
-    public static void writeCombatToArmor(Player player, CombatStance stance, boolean axeActive) {
+    public static void writeCombatToArmor(Player player) {
+        ModAttachmentsAndNetwork.TransformerState state = player.getData(ModAttachmentsAndNetwork.TRANSFORMER_STATE);
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         if (!(chest.getItem() instanceof RatchetArmorItem)) {
             return;
         }
         CompoundTag tag = chest.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        tag.putInt("Stance", stance.ordinal());
-        tag.putBoolean("Axe", axeActive);
+        tag.putInt("Stance", state.combatStance().ordinal());
+        tag.putBoolean("Axe", state.axeActive());
+        tag.putBoolean("Trailer", state.hasTrailer());
+        tag.putString("Transformer", TransformerRegistry.byIndex(state.transformerIndex()).name());
         chest.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         player.setItemSlot(EquipmentSlot.CHEST, chest);
     }

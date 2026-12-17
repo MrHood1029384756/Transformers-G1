@@ -2,20 +2,26 @@ package com.example.examplemod.client;
 
 import com.example.examplemod.CombatStance;
 import com.example.examplemod.RatchetArmorItem;
+import com.example.examplemod.TransformersG1Mod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.util.RenderUtil;
 
 public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private final RatchetPlayerGeoRenderer renderer = new RatchetPlayerGeoRenderer();
@@ -36,10 +42,13 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         int form = tag.getInt("Form");
         CombatStance stance = readStance(tag);
         boolean axe = tag.getBoolean("Axe");
+        boolean trailer = tag.getBoolean("Trailer");
+        String transformer = tag.getString("Transformer");
         PlayerRatchetAnimatable animatable = PlayerRatchetAnimatable.get(player.getUUID());
         if (animatable.lastSyncedForm() != form) {
             animatable.updateForm(form);
         }
+        animatable.updateTransformer(transformer);
         animatable.updateCombat(stance.ordinal(), axe);
 
         BakedGeoModel baked = this.renderer.getGeoModel().getBakedModel(
@@ -47,6 +56,8 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         AnimationState<PlayerRatchetAnimatable> animState =
                 new AnimationState<>(animatable, limbSwing, limbSwingAmount, partialTick, limbSwingAmount > 0.1F);
         this.renderer.getGeoModel().handleAnimations(animatable, 0L, animState, partialTick);
+
+        boolean optimus = "optimus_prime".equals(transformer);
 
         if (stance == CombatStance.RANGED && form == 0) {
             baked.getBone("head").ifPresent(head ->
@@ -56,6 +67,59 @@ public class RatchetPlayerLayer extends RenderLayer<AbstractClientPlayer, Player
         poseStack.pushPose();
         this.renderer.render(baked, poseStack, bufferSource, animatable, partialTick, packedLight);
         poseStack.popPose();
+
+        if (optimus && form == 0 && axe) {
+            renderAxe(poseStack, bufferSource, packedLight, partialTick, baked, animatable);
+        }
+        if (optimus && form == 1 && trailer) {
+            renderTrailer(poseStack, bufferSource, packedLight, partialTick, player, animatable);
+        }
+    }
+
+    private void renderAxe(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
+                           float partialTick, BakedGeoModel baked, PlayerRatchetAnimatable animatable) {
+        GeoBone hand = baked.getBone("right_forearm").orElse(null);
+        if (hand == null) {
+            return;
+        }
+        BakedGeoModel axe = this.renderer.getGeoModel().getBakedModel(
+                TransformersG1Mod.id("geo/energon_axe.geo.json"));
+        RenderType renderType = RenderType.entityTranslucent(TransformersG1Mod.id("textures/entity/energon_axe.png"));
+        poseStack.pushPose();
+        prepBoneMatrix(poseStack, hand);
+        poseStack.translate(-0.05D, 0.1D, 0.0D);
+        this.renderer.reRender(axe, poseStack, bufferSource, animatable, renderType, null,
+                partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        poseStack.popPose();
+    }
+
+    private void renderTrailer(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
+                               float partialTick, AbstractClientPlayer player,
+                               PlayerRatchetAnimatable animatable) {
+        animatable.updateTrailer(player.yBodyRot, player.getX(), player.getZ());
+        BakedGeoModel trailer = this.renderer.getGeoModel().getBakedModel(
+                TransformersG1Mod.id("geo/trailer.geo.json"));
+        for (String wheel : new String[]{"trailer_wheel_front_right", "trailer_wheel_front_left",
+                "trailer_wheel_rear_right", "trailer_wheel_rear_left"}) {
+            trailer.getBone(wheel).ifPresent(bone -> bone.setRotX((float) animatable.wheelAngle()));
+        }
+        RenderType renderType = this.renderer.getGeoModel().getRenderType(animatable,
+                TransformersG1Mod.id("textures/entity/trailer.png"));
+        float relativeYaw = Mth.wrapDegrees(animatable.trailerYaw() - player.yBodyRot);
+        poseStack.pushPose();
+        poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-relativeYaw));
+        poseStack.translate(0.0D, 0.0D, 4.6D);
+        this.renderer.reRender(trailer, poseStack, bufferSource, animatable, renderType, null,
+                partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        poseStack.popPose();
+    }
+
+    private void prepBoneMatrix(PoseStack poseStack, GeoBone bone) {
+        GeoBone parent = bone.getParent();
+        if (parent != null) {
+            prepBoneMatrix(poseStack, parent);
+        }
+        RenderUtil.prepMatrixForBone(poseStack, bone);
     }
 
     private static CombatStance readStance(CompoundTag tag) {

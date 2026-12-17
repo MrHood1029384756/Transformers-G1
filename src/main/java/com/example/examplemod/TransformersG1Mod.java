@@ -1,8 +1,5 @@
 package com.example.examplemod;
 
-import com.example.examplemod.client.EnergonHudAndCamera;
-import com.example.examplemod.client.ModKeyBindings;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -16,6 +13,10 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 @Mod(TransformersG1Mod.MODID)
 public class TransformersG1Mod {
     public static final String MODID = "transformers_g1";
+
+    public static net.minecraft.resources.ResourceLocation id(String path) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
 
     public TransformersG1Mod(IEventBus modEventBus) {
         TransformerRegistry.BLOCKS.register(modEventBus);
@@ -40,22 +41,14 @@ public class TransformersG1Mod {
         NeoForge.EVENT_BUS.addListener(CombatSystem::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onItemToss);
         NeoForge.EVENT_BUS.addListener(CombatSystem::onIncomingDamage);
-
-        if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
-            NeoForge.EVENT_BUS.addListener(EnergonHudAndCamera::onClientTick);
-            NeoForge.EVENT_BUS.addListener(EnergonHudAndCamera::onCameraAngles);
-            NeoForge.EVENT_BUS.addListener(EnergonHudAndCamera::onRenderPlayerPre);
-            NeoForge.EVENT_BUS.addListener(EnergonHudAndCamera::onRenderPlayerPost);
-            modEventBus.addListener(EnergonHudAndCamera::onRegisterGuiLayers);
-            modEventBus.addListener(EnergonHudAndCamera::onRegisterRenderers);
-            modEventBus.addListener(EnergonHudAndCamera::onAddLayers);
-            modEventBus.addListener(ModKeyBindings::onRegisterKeys);
-        }
+        NeoForge.EVENT_BUS.addListener(CombatSystem::onEntitySize);
+        NeoForge.EVENT_BUS.addListener(CombatSystem::onJump);
+        NeoForge.EVENT_BUS.addListener(CombatSystem::onFall);
     }
 
     private void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         TransformerActionHandler.enforceRatchetArmor(event.getEntity());
-        CombatSystem.tickCooldown(event.getEntity());
+        CombatSystem.tickPlayer(event.getEntity());
     }
 
     private void registerAttributes(EntityAttributeCreationEvent event) {
