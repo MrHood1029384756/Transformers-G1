@@ -1084,7 +1084,7 @@ def paint_part(draw, u, v, w, h, d, colors):
 
 OPTIMUS_SKIN = "/tmp/agent-files/session-uploads-87176bb1/01a285a4-bff0-7385-b0df-065cf4746060/Optimus-Prime-on-planetminecraft-com.png"
 RATCHET_SKIN = "/tmp/agent-files/session-uploads-87176bb1/01a285ec-2d1d-7543-a76d-ea120a651390/Transformers-g1-Ratchet-on-planetminecraft-com.png"
-SOUNDWAVE_SKIN = "/tmp/agent-files/session-uploads-87176bb1/01a2860d-e3c1-76ab-9b13-3367a225393a/Soundwave-1986-Transformers-G1-Skin-Request-on-planetminecraft-com.png"
+SOUNDWAVE_SKIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "soundwave_skin.png")
 
 BASE_REGIONS = [(0, 0, 32, 16), (16, 16, 40, 32), (40, 16, 56, 32),
                 (0, 16, 16, 32), (32, 48, 48, 64), (16, 48, 32, 64)]
@@ -1125,7 +1125,7 @@ make_skin(os.path.join(TEX_DIR, "ratchet.png"), RATCHET_SKIN)
 make_skin(os.path.join(TEX_DIR, "soundwave.png"), SOUNDWAVE_SKIN)
 
 # Starscream - user skin from planetminecraft (64x64 base + overlay)
-STARSCREAM_SKIN = "/tmp/agent-files/session-uploads-87176bb1/01a28617-3c35-73a5-b4c1-e6c9f4793ab0/Starscream-from-Transformers-G1-on-planetminecraft-com (1).png"
+STARSCREAM_SKIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "starscream_skin.png")
 make_skin(os.path.join(TEX_DIR, "starscream.png"), STARSCREAM_SKIN)
 
 # --- alt_parts.png (64x64) --------------------------------------------------
