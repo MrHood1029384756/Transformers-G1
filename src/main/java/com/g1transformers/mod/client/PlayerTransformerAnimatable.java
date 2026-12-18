@@ -28,7 +28,7 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
             return false;
         }
         TransformerCharacter character = TransformerCharacter.byIndex(this.characterIndex);
-        if (character != TransformerCharacter.RATCHET && character != TransformerCharacter.STARSCREAM) {
+        if (character != TransformerCharacter.RATCHET) {
             return false;
         }
         return getTick(null) >= this.forwardUntil - VEHICLE_SWITCH_TICKS;
