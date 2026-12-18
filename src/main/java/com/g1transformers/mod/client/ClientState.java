@@ -14,7 +14,8 @@ public final class ClientState {
     public static void handleSync(ModNetwork.SyncDataPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> STATE.put(payload.targetId(),
                 new TransformerData(TransformerCharacter.byIndex(payload.character()), payload.vehicle(),
-                        0, payload.hasTrailer(), payload.weaponMode(), payload.weaponTimer())));
+                        0, payload.hasTrailer(), payload.weaponMode(), payload.weaponTimer(),
+                        payload.combatMode())));
     }
 
     public static TransformerData get(int entityId) {

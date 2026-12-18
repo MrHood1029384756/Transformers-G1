@@ -15,6 +15,8 @@ public class G1TransformersMod {
 
     public G1TransformersMod(IEventBus modEventBus) {
         ModAttachments.ATTACHMENTS.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModItems.TABS.register(modEventBus);
         modEventBus.addListener(ModNetwork::registerPayloads);
 
         NeoForge.EVENT_BUS.addListener(ServerEvents::onPlayerTick);

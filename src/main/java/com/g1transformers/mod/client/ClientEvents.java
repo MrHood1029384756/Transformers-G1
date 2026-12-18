@@ -36,6 +36,8 @@ public final class ClientEvents {
     private static final PlayerTransformerRenderer RENDERER = new PlayerTransformerRenderer();
     private static final float BASE_SCALE = 0.9F;
     private static boolean jetParked;
+    private static int punchHand;
+    private static int stepAssistCooldown;
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -57,10 +59,22 @@ public final class ClientEvents {
             PacketDistributor.sendToServer(ModNetwork.TransformTogglePayload.INSTANCE);
         }
         while (ModKeys.MELEE.consumeClick()) {
-            PacketDistributor.sendToServer(ModNetwork.MeleeAttackPayload.INSTANCE);
+            if (!data.isVehicle()) {
+                int mode = data.combatMode() == TransformerData.COMBAT_MELEE
+                        ? TransformerData.COMBAT_NONE : TransformerData.COMBAT_MELEE;
+                PacketDistributor.sendToServer(new ModNetwork.CombatModePayload(mode));
+                player.displayClientMessage(Component.translatable(mode == TransformerData.COMBAT_MELEE
+                        ? "message.g1transformers.melee_on" : "message.g1transformers.combat_off"), true);
+            }
         }
         while (ModKeys.RANGED.consumeClick()) {
-            PacketDistributor.sendToServer(ModNetwork.RangedAttackPayload.INSTANCE);
+            if (!data.isVehicle()) {
+                int mode = data.combatMode() == TransformerData.COMBAT_RANGED
+                        ? TransformerData.COMBAT_NONE : TransformerData.COMBAT_RANGED;
+                PacketDistributor.sendToServer(new ModNetwork.CombatModePayload(mode));
+                player.displayClientMessage(Component.translatable(mode == TransformerData.COMBAT_RANGED
+                        ? "message.g1transformers.ranged_on" : "message.g1transformers.combat_off"), true);
+            }
         }
         while (ModKeys.SPECIAL.consumeClick()) {
             PacketDistributor.sendToServer(ModNetwork.SpecialAbilityPayload.INSTANCE);
@@ -73,6 +87,27 @@ public final class ClientEvents {
                         ? "message.g1transformers.park_on" : "message.g1transformers.park_off"), true);
             }
         }
+        if (!data.isVehicle()) {
+            PlayerTransformerAnimatable animatable = PlayerTransformerAnimatable.get(player.getUUID());
+            if (data.combatMode() == TransformerData.COMBAT_MELEE) {
+                while (mc.options.keyAttack.consumeClick()) {
+                    PacketDistributor.sendToServer(new ModNetwork.MeleeAttackPayload(punchHand));
+                    animatable.trigger(punchHand == 1 ? "robot_punch_left" : "robot_punch_right");
+                    punchHand = 1 - punchHand;
+                }
+                while (mc.options.keyUse.consumeClick()) {
+                    PacketDistributor.sendToServer(new ModNetwork.MeleeAttackPayload(punchHand));
+                    animatable.trigger(punchHand == 1 ? "robot_punch_left" : "robot_punch_right");
+                    punchHand = 1 - punchHand;
+                }
+            } else if (data.combatMode() == TransformerData.COMBAT_RANGED) {
+                while (mc.options.keyAttack.consumeClick()) {
+                    PacketDistributor.sendToServer(ModNetwork.RangedAttackPayload.INSTANCE);
+                    animatable.trigger(data.character() == TransformerCharacter.SOUNDWAVE
+                            ? "soundwave_shoot" : "robot_ranged_shoot");
+                }
+            }
+        }
         if (jet) {
             if (jetParked) {
                 player.setDeltaMovement(player.getDeltaMovement().multiply(0.5D, 0.0D, 0.5D));
@@ -81,6 +116,14 @@ public final class ClientEvents {
                 player.setDeltaMovement(player.getDeltaMovement().add(
                         target.subtract(player.getDeltaMovement()).scale(0.2D)));
             }
+        } else if (data.isVehicle() && stepAssistCooldown > 0) {
+            stepAssistCooldown--;
+        }
+        if (data.isVehicle() && !(jet && jetParked) && stepAssistCooldown <= 0
+                && player.onGround() && player.horizontalCollision
+                && (player.zza != 0.0F || player.xxa != 0.0F)) {
+            player.setDeltaMovement(player.getDeltaMovement().x, 0.55D, player.getDeltaMovement().z);
+            stepAssistCooldown = 8;
         }
     }
 
@@ -120,7 +163,7 @@ public final class ClientEvents {
     private static void renderTransformer(AbstractClientPlayer player, TransformerData data, float partialTick,
                                           PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         PlayerTransformerAnimatable animatable = PlayerTransformerAnimatable.get(player.getUUID());
-        animatable.syncState(data.character().ordinal(), data.isVehicle(), data.weaponMode());
+        animatable.syncState(data.character().ordinal(), data.isVehicle(), data.weaponMode(), data.combatMode());
         float limbSwing = player.walkAnimation.position(partialTick);
         float limbSwingAmount = player.walkAnimation.speed(partialTick);
         boolean moving = limbSwingAmount > 0.01F;
@@ -160,17 +203,18 @@ public final class ClientEvents {
                 case RATCHET -> 1.524F;
                 default -> 1.0F;
             };
+            float vehicleScaleZ = character == TransformerCharacter.RATCHET ? 1.231F : vehicleScaleX;
             if (!optimus && !ratchet) {
                 vehicleModel.getBone("landing_gear").ifPresent(bone ->
                         bone.setHidden(!player.onGround()));
                 float pitch = player.onGround() ? 0.0F
                         : Mth.lerp(partialTick, player.xRotO, player.getXRot());
                 vehicleModel.getBone("fuselage").ifPresent(bone ->
-                        bone.setRotX(pitch * Mth.DEG_TO_RAD));
+                        bone.setRotX(-pitch * Mth.DEG_TO_RAD));
             }
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
-            poseStack.scale(vehicleScaleX, vehicleScaleY, vehicleScaleX);
+            poseStack.scale(vehicleScaleX, vehicleScaleY, vehicleScaleZ);
             RENDERER.reRender(vehicleModel, poseStack, bufferSource, animatable,
                     RenderType.entityTranslucent(optimus ? PlayerTransformerModel.TRUCK_TEXTURE
                             : ratchet ? PlayerTransformerModel.VAN_TEXTURE
@@ -202,7 +246,7 @@ public final class ClientEvents {
         float headYaw = Mth.wrapDegrees(Mth.rotLerp(partialTick, player.yHeadRotO, player.yHeadRot)
                 - Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot));
         baked.getBone("head").ifPresent(head -> {
-            head.setRotX(headPitch * Mth.DEG_TO_RAD);
+            head.setRotX(-headPitch * Mth.DEG_TO_RAD);
             head.setRotY(headYaw * Mth.DEG_TO_RAD);
         });
     }
@@ -260,7 +304,6 @@ public final class ClientEvents {
         }
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
-        poseStack.translate(0.0D, 0.0D, 0.625D);
         RENDERER.reRender(trailer, poseStack, bufferSource, animatable,
                 RenderType.entityTranslucent(PlayerTransformerModel.TRAILER_TEXTURE), null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
@@ -310,7 +353,7 @@ public final class ClientEvents {
         float partialTick = event.getPartialTick();
 
         PlayerTransformerAnimatable animatable = PlayerTransformerAnimatable.get(player.getUUID());
-        animatable.syncState(data.character().ordinal(), data.isVehicle(), data.weaponMode());
+        animatable.syncState(data.character().ordinal(), data.isVehicle(), data.weaponMode(), data.combatMode());
 
         BakedGeoModel baked = RENDERER.getGeoModel().getBakedModel(PlayerTransformerModel.GEO);
         AnimationState<PlayerTransformerAnimatable> state =
@@ -327,11 +370,14 @@ public final class ClientEvents {
             altBaked.getBone(boneName).ifPresent(ClientEvents::neutralizeBone);
         }
         String weaponBone = null;
-        if (data.weaponTimer() > 0 && data.weaponMode() == 1) {
+        boolean starscream = character == TransformerCharacter.STARSCREAM;
+        if (starscream) {
+            weaponBone = right ? "null_ray_right" : "null_ray_left";
+        } else if (data.weaponTimer() > 0 && data.weaponMode() == 1) {
             weaponBone = character == TransformerCharacter.OPTIMUS ? "energon_axe"
                     : character == TransformerCharacter.RATCHET ? "ratchet_scalpel" : "null_blade";
         } else if (data.weaponTimer() > 0 && data.weaponMode() == 2) {
-            weaponBone = rangedBoneFor(character);
+            weaponBone = right ? rangedBoneFor(character) : null;
         }
 
         PoseStack pose = event.getPoseStack();

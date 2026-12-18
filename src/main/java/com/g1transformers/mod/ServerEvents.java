@@ -83,7 +83,8 @@ public final class ServerEvents {
             MELEE_COOLDOWN.put(player.getUUID(), player.level().getGameTime() + 10);
             setWeapon(player, data, 1);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2F, 0.6F);
+                    SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2F,
+                    payload.hand() == 1 ? 0.75F : 0.6F);
             float damage = data.character() == TransformerCharacter.OPTIMUS ? 12.0F
                     : data.character() == TransformerCharacter.STARSCREAM ? 10.0F : 8.0F;
             float range = 3.5F * data.character().scaleMultiplier();
@@ -111,6 +112,30 @@ public final class ServerEvents {
             RANGED_COOLDOWN.put(player.getUUID(), player.level().getGameTime() + RANGED_COOLDOWN_TICKS);
             setWeapon(player, data, 2);
             fireRay(player, data.character());
+        });
+    }
+
+    public static void handleCombatMode(ModNetwork.CombatModePayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            Player player = context.player();
+            TransformerData data = player.getData(ModAttachments.DATA);
+            if (!data.character().isTransformer() || data.isVehicle()) {
+                return;
+            }
+            int mode = Math.max(TransformerData.COMBAT_NONE,
+                    Math.min(TransformerData.COMBAT_RANGED, payload.mode()));
+            TransformerData next = data.withCombatMode(mode);
+            if (mode != TransformerData.COMBAT_RANGED && data.weaponMode() == 2) {
+                next = next.withWeapon(0, 0);
+            }
+            if (mode == TransformerData.COMBAT_RANGED) {
+                next = next.withWeapon(2, 100);
+            }
+            if (mode == TransformerData.COMBAT_MELEE) {
+                next = next.withWeapon(1, 100);
+            }
+            player.setData(ModAttachments.DATA, next);
+            sync(player);
         });
     }
 
@@ -384,6 +409,12 @@ public final class ServerEvents {
                 sync(player);
             }
         }
+        if (data.combatMode() != TransformerData.COMBAT_NONE && !data.isVehicle()
+                && player.getData(ModAttachments.DATA).weaponTimer() < 20) {
+            player.setData(ModAttachments.DATA, player.getData(ModAttachments.DATA)
+                    .withWeapon(data.combatMode() == TransformerData.COMBAT_MELEE ? 1 : 2, 100));
+            sync(player);
+        }
         applyFormAttributes(player, data.character(), data.isVehicle(), data.hasTrailer());
         if (!data.character().isTransformer()) {
             return;
@@ -529,7 +560,7 @@ public final class ServerEvents {
             TransformerData data = target.getData(ModAttachments.DATA);
             PacketDistributor.sendToPlayer(tracker, new ModNetwork.SyncDataPayload(target.getId(),
                     data.character().ordinal(), data.isVehicle(), data.hasTrailer(),
-                    data.weaponMode(), data.weaponTimer()));
+                    data.weaponMode(), data.weaponTimer(), data.combatMode()));
         }
     }
 
@@ -537,7 +568,7 @@ public final class ServerEvents {
         TransformerData data = player.getData(ModAttachments.DATA);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
                 new ModNetwork.SyncDataPayload(player.getId(), data.character().ordinal(), data.isVehicle(),
-                        data.hasTrailer(), data.weaponMode(), data.weaponTimer()));
+                        data.hasTrailer(), data.weaponMode(), data.weaponTimer(), data.combatMode()));
     }
 
     private static void setData(Player player, TransformerData data) {
@@ -591,7 +622,7 @@ public final class ServerEvents {
             context.getSource().sendFailure(Component.translatable("message.g1transformers.unknown", name));
             return 0;
         }
-        setData(target, new TransformerData(character, false, 0, false, 0, 0));
+        setData(target, new TransformerData(character, false, 0, false, 0, 0, TransformerData.COMBAT_NONE));
         context.getSource().sendSuccess(() -> Component.translatable("message.g1transformers.command_set",
                 target.getName(), Component.translatable(character.translationKey())), true);
         return 1;

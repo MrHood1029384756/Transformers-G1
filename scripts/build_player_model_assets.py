@@ -156,8 +156,10 @@ alt_geo = {
                  [cube((-7.6, 13, -3), (2, 2, 6), (48, 0))]),
             bone("null_ray_left", "left_arm", [6, 14, 0],
                  [cube((5.6, 13, -3), (2, 2, 6), (48, 0))]),
-            bone("shoulder_cannon", "body", [-6, 24, 0],
-                 [cube((-7, 23, -3), (2, 3, 6), (49, 28))]),
+            bone("shoulder_cannon", "body", [-5, 24, 0], [
+                cube((-7.5, 25, -3), (3, 5, 8), (44, 60)),
+                cube((-6.8, 28.5, -6.5), (1.6, 1.8, 4), (44, 74))
+            ]),
             bone("soundwave_blaster", "right_arm", [-6, 13, 0],
                  [cube((-7.2, 11.5, -4.5), (1.5, 2, 6), (49, 38))]),
         ]
@@ -183,27 +185,27 @@ trailer_geo = {
         },
         "bones": [
             bone("trailer_root", None, [0, 0, 0]),
-            bone("trailer_body", "trailer_root", [0, 12, 46], [
-                cube((-20, 12, 10), (40, 36, 72), (0, 0)),
+            bone("trailer_body", "trailer_root", [0, 12, 50], [
+                cube((-20, 12, 10), (40, 36, 80), (0, 0)),
                 cube((-14, 24, 8.8), (28, 18, 1.2), (0, 110)),
-                cube((-19, 13, 81.5), (38, 34, 1), (64, 110))
+                cube((-19, 13, 89.5), (38, 34, 1), (64, 110))
             ]),
-            bone("trailer_chassis", "trailer_root", [0, 6, 46], [
-                cube((-15, 6, 46), (30, 6, 32), (132, 150)),
+            bone("trailer_chassis", "trailer_root", [0, 6, 50], [
+                cube((-15, 6, 50), (30, 6, 32), (132, 150)),
                 cube((-3, 8, 16), (6, 4, 8), (0, 148)),
                 cube((-14, 2, 24), (3, 10, 4), (32, 148)),
                 cube((11, 2, 24), (3, 10, 4), (48, 148)),
-                cube((-19.5, 2, 77), (7, 10, 1.5), (64, 148)),
-                cube((12.5, 2, 77), (7, 10, 1.5), (84, 148))
+                cube((-19.5, 2, 85), (7, 10, 1.5), (64, 148)),
+                cube((12.5, 2, 85), (7, 10, 1.5), (84, 148))
             ]),
-            bone("trailer_wheel_fl", "trailer_root", [-18, 6, 56],
-                 [cube((-20.5, 0, 50), (5, 12, 12), (0, 170))]),
-            bone("trailer_wheel_fr", "trailer_root", [18, 6, 56],
-                 [cube((15.5, 0, 50), (5, 12, 12), (36, 170))]),
-            bone("trailer_wheel_rl", "trailer_root", [-18, 6, 70],
-                 [cube((-20.5, 0, 64), (5, 12, 12), (0, 196))]),
-            bone("trailer_wheel_rr", "trailer_root", [18, 6, 70],
-                 [cube((15.5, 0, 64), (5, 12, 12), (36, 196))])
+            bone("trailer_wheel_fl", "trailer_root", [-18, 6, 60],
+                 [cube((-20.5, 0, 54), (5, 12, 12), (0, 170))]),
+            bone("trailer_wheel_fr", "trailer_root", [18, 6, 60],
+                 [cube((15.5, 0, 54), (5, 12, 12), (36, 170))]),
+            bone("trailer_wheel_rl", "trailer_root", [-18, 6, 74],
+                 [cube((-20.5, 0, 68), (5, 12, 12), (0, 196))]),
+            bone("trailer_wheel_rr", "trailer_root", [18, 6, 74],
+                 [cube((15.5, 0, 68), (5, 12, 12), (36, 196))])
         ]
     }]
 }
@@ -311,14 +313,14 @@ van_geo = {
                 cube((-1.2, 19, -9.2), (2.4, 2, 2.4), (76, 104)),
                 cube((1.2, 19, -9.2), (4, 2, 2.4), (87, 104))
             ]),
-            bone("wheel_fl", "van_root", [-8.1, 2.75, -10.25],
-                 [cube((-9.2, 0, -13), (2.2, 5.5, 5.5), (102, 12))]),
-            bone("wheel_fr", "van_root", [8.1, 2.75, -10.25],
-                 [cube((7.0, 0, -13), (2.2, 5.5, 5.5), (102, 12))]),
-            bone("wheel_rl", "van_root", [-8.1, 2.75, 11.75],
-                 [cube((-9.2, 0, 9), (2.2, 5.5, 5.5), (102, 12))]),
-            bone("wheel_rr", "van_root", [8.1, 2.75, 11.75],
-                 [cube((7.0, 0, 9), (2.2, 5.5, 5.5), (102, 12))])
+            bone("wheel_fl", "van_root", [-8.1, 2.75, -10.2],
+                 [cube((-9.2, 0, -13.6), (2.2, 5.5, 6.8), (102, 12))]),
+            bone("wheel_fr", "van_root", [8.1, 2.75, -10.2],
+                 [cube((7.0, 0, -13.6), (2.2, 5.5, 6.8), (102, 12))]),
+            bone("wheel_rl", "van_root", [-8.1, 2.75, 12.0],
+                 [cube((-9.2, 0, 8.6), (2.2, 5.5, 6.8), (102, 12))]),
+            bone("wheel_rr", "van_root", [8.1, 2.75, 12.0],
+                 [cube((7.0, 0, 8.6), (2.2, 5.5, 6.8), (102, 12))])
         ]
     }]
 }
@@ -440,6 +442,74 @@ anims = {
                     "rotation": kfs([(0.0, [0, 0, 0]), (0.25, [-90, 0, 0]), (0.35, [-80, 0, 0]), (0.6, [0, 0, 0])]),
                     "position": kfs([(0.0, [0, 0, 0]), (0.25, [0, 0, -1]), (0.35, [0, 0, 0]), (0.6, [0, 0, 0])])
                 }
+            }
+        },
+        "robot_punch_right": {
+            "loop": False,
+            "animation_length": 0.45,
+            "bones": {
+                "body": {"rotation": kfs([(0.0, [0, 0, 0]), (0.12, [0, -12, 0]), (0.28, [0, 14, 0]), (0.45, [0, 0, 0])])},
+                "right_arm": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.12, [30, 0, 18]), (0.28, [-95, 8, 0]), (0.45, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.12, [0, 0, 1]), (0.28, [0, 0, -2.5]), (0.45, [0, 0, 0])])
+                }
+            }
+        },
+        "robot_punch_left": {
+            "loop": False,
+            "animation_length": 0.45,
+            "bones": {
+                "body": {"rotation": kfs([(0.0, [0, 0, 0]), (0.12, [0, 12, 0]), (0.28, [0, -14, 0]), (0.45, [0, 0, 0])])},
+                "left_arm": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.12, [30, 0, -18]), (0.28, [-95, -8, 0]), (0.45, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.12, [0, 0, 1]), (0.28, [0, 0, -2.5]), (0.45, [0, 0, 0])])
+                }
+            }
+        },
+        "robot_melee_idle": {
+            "loop": True,
+            "animation_length": 2.0,
+            "bones": {
+                "body": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (1.0, [2, 0, 1.5]), (2.0, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (1.0, [0, 0.2, 0]), (2.0, [0, 0, 0])])
+                },
+                "right_arm": {"rotation": kfs([(0.0, [-70, 0, 12]), (1.0, [-64, 0, 15]), (2.0, [-70, 0, 12])])},
+                "left_arm": {"rotation": kfs([(0.0, [-70, 0, -12]), (1.0, [-64, 0, -15]), (2.0, [-70, 0, -12])])}
+            }
+        },
+        "robot_melee_walk": {
+            "loop": True,
+            "animation_length": 1.0,
+            "bones": {
+                "body": {"position": kfs([(0.0, [0, 0, 0]), (0.25, [0, -0.4, 0]), (0.5, [0, 0, 0]),
+                                          (0.75, [0, -0.4, 0]), (1.0, [0, 0, 0])])},
+                "right_leg": {"rotation": kfs([(0.0, [32, 0, 0]), (0.5, [-32, 0, 0]), (1.0, [32, 0, 0])])},
+                "left_leg": {"rotation": kfs([(0.0, [-32, 0, 0]), (0.5, [32, 0, 0]), (1.0, [-32, 0, 0])])},
+                "right_arm": {"rotation": kfs([(0.0, [-78, 0, 12]), (0.5, [-56, 0, 12]), (1.0, [-78, 0, 12])])},
+                "left_arm": {"rotation": kfs([(0.0, [-56, 0, -12]), (0.5, [-78, 0, -12]), (1.0, [-56, 0, -12])])}
+            }
+        },
+        "robot_ranged_idle": {
+            "loop": True,
+            "animation_length": 2.0,
+            "bones": {
+                "body": {"rotation": kfs([(0.0, [0, -6, 0]), (1.0, [1, -6, 0]), (2.0, [0, -6, 0])])},
+                "right_arm": {"rotation": kfs([(0.0, [-90, 0, 0]), (1.0, [-86, 0, 0]), (2.0, [-90, 0, 0])])},
+                "left_arm": {"rotation": kfs([(0.0, [-72, 0, -22]), (1.0, [-66, 0, -25]), (2.0, [-72, 0, -22])])}
+            }
+        },
+        "robot_ranged_walk": {
+            "loop": True,
+            "animation_length": 1.0,
+            "bones": {
+                "body": {"position": kfs([(0.0, [0, 0, 0]), (0.25, [0, -0.4, 0]), (0.5, [0, 0, 0]),
+                                          (0.75, [0, -0.4, 0]), (1.0, [0, 0, 0])]),
+                         "rotation": [0, -6, 0]},
+                "right_leg": {"rotation": kfs([(0.0, [32, 0, 0]), (0.5, [-32, 0, 0]), (1.0, [32, 0, 0])])},
+                "left_leg": {"rotation": kfs([(0.0, [-32, 0, 0]), (0.5, [32, 0, 0]), (1.0, [-32, 0, 0])])},
+                "right_arm": {"rotation": [-90, 0, 0]},
+                "left_arm": {"rotation": kfs([(0.0, [-72, 0, -22]), (0.5, [-64, 0, -25]), (1.0, [-72, 0, -22])])}
             }
         },
         "optimus_to_vehicle": {
@@ -626,33 +696,37 @@ anims = {
             "animation_length": 1.0,
             "bones": {
                 "root": {
-                    "position": kfs([(0.0, [0, 0, 0]), (0.4, [0, -4, 0]), (1.0, [0, -10, 0])]),
-                    "scale": kfs([(0.0, SHOW), (0.5, [0.7, 0.7, 0.7]), (1.0, [0.35, 0.35, 0.35])])
+                    "position": kfs([(0.0, [0, 0, 0]), (0.25, [0, -2.5, 0]), (0.55, [0, -5, 0]),
+                                     (0.8, [0, -8, 0]), (1.0, [0, -10, 0])]),
+                    "scale": kfs([(0.0, SHOW), (0.55, SHOW), (0.8, [0.55, 0.55, 0.55]), (1.0, [0.35, 0.35, 0.35])])
+                },
+                "body": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [12, 0, 0]), (0.55, [6, 0, 0]), (1.0, [0, 0, 0])])
                 },
                 "head": {
-                    "position": kfs([(0.0, [0, 0, 0]), (0.35, [0, -8, 0])]),
-                    "scale": kfs([(0.0, SHOW), (0.25, SHOW), (0.4, HIDE), (1.0, HIDE)])
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [0, -3, 0]), (0.5, [0, -8, 0])]),
+                    "scale": kfs([(0.0, SHOW), (0.4, SHOW), (0.55, HIDE), (1.0, HIDE)])
                 },
                 "right_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, 15]), (0.8, [0, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [-1, 0, 0]), (0.8, [1, 0, 0])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.25, [0, 0, 25]), (0.55, [-100, 0, 0]), (0.8, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.25, [-0.5, 0, 0]), (0.8, [1, 0, 0])])
                 },
                 "left_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, -15]), (0.8, [0, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, 0]), (0.8, [-1, 0, 0])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.25, [0, 0, -25]), (0.55, [-100, 0, 0]), (0.8, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.25, [0.5, 0, 0]), (0.8, [-1, 0, 0])])
                 },
                 "right_leg": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.75, [-180, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.75, [0.1, 12, 3.8])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [-45, 0, 0]), (0.55, [-100, 0, 0]), (0.8, [-180, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [0.1, 0, 0]), (0.8, [0.1, 12, 3.8])])
                 },
                 "left_leg": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.75, [-180, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.75, [-0.1, 12, 3.8])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [-45, 0, 0]), (0.55, [-100, 0, 0]), (0.8, [-180, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [-0.1, 0, 0]), (0.8, [-0.1, 12, 3.8])])
                 },
                 "shoulder_cannon": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.5, [90, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.5, [0, -4, 3])]),
-                    "scale": kfs([(0.0, SHOW), (0.4, SHOW), (0.6, HIDE), (1.0, HIDE)])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.4, [90, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.4, [0, -2, 2])]),
+                    "scale": kfs([(0.0, SHOW), (0.45, SHOW), (0.6, HIDE), (1.0, HIDE)])
                 }
             }
         },
@@ -661,33 +735,39 @@ anims = {
             "animation_length": 1.0,
             "bones": {
                 "root": {
-                    "position": kfs([(0.0, [0, -10, 0]), (0.6, [0, -4, 0]), (1.0, [0, 0, 0])]),
-                    "scale": kfs([(0.0, [0.35, 0.35, 0.35]), (0.5, [0.7, 0.7, 0.7]), (0.7, SHOW), (1.0, SHOW)])
+                    "position": kfs([(0.0, [0, -10, 0]), (0.2, [0, -8, 0]), (0.45, [0, -5, 0]),
+                                     (0.75, [0, -2.5, 0]), (1.0, [0, 0, 0])]),
+                    "scale": kfs([(0.0, [0.35, 0.35, 0.35]), (0.2, [0.55, 0.55, 0.55]), (0.45, SHOW), (1.0, SHOW)])
+                },
+                "body": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.45, [6, 0, 0]), (0.7, [12, 0, 0]), (1.0, [0, 0, 0])])
                 },
                 "head": {
-                    "position": kfs([(0.0, [0, -8, 0]), (0.65, [0, 0, 0])]),
-                    "scale": kfs([(0.0, HIDE), (0.6, HIDE), (0.75, SHOW), (1.0, SHOW)])
+                    "position": kfs([(0.0, [0, -8, 0]), (0.5, [0, -3, 0]), (0.65, [0, 0, 0])]),
+                    "scale": kfs([(0.0, HIDE), (0.45, HIDE), (0.6, SHOW), (1.0, SHOW)])
                 },
                 "right_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.5, [0, 0, 0]), (0.7, [0, 0, 15]), (1.0, [0, 0, 0])]),
-                    "position": kfs([(0.0, [1, 0, 0]), (0.5, [1, 0, 0]), (0.7, [-1, 0, 0]), (1.0, [0, 0, 0])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.2, [-100, 0, 0]), (0.75, [0, 0, 25]), (1.0, [0, 0, 0])]),
+                    "position": kfs([(0.0, [1, 0, 0]), (0.2, [1, 0, 0]), (0.75, [-0.5, 0, 0]), (1.0, [0, 0, 0])])
                 },
                 "left_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.5, [0, 0, 0]), (0.7, [0, 0, -15]), (1.0, [0, 0, 0])]),
-                    "position": kfs([(0.0, [-1, 0, 0]), (0.5, [-1, 0, 0]), (0.7, [0, 0, 0]), (1.0, [0, 0, 0])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.2, [-100, 0, 0]), (0.75, [0, 0, -25]), (1.0, [0, 0, 0])]),
+                    "position": kfs([(0.0, [-1, 0, 0]), (0.2, [-1, 0, 0]), (0.75, [0.5, 0, 0]), (1.0, [0, 0, 0])])
                 },
                 "right_leg": {
-                    "rotation": kfs([(0.0, [-180, 0, 0]), (0.25, [-180, 0, 0]), (0.75, [0, 0, 0])]),
-                    "position": kfs([(0.0, [0.1, 12, 3.8]), (0.25, [0.1, 12, 3.8]), (0.75, [0, 0, 0])])
+                    "rotation": kfs([(0.0, [-180, 0, 0]), (0.2, [-180, 0, 0]), (0.45, [-100, 0, 0]),
+                                     (0.75, [-45, 0, 0]), (1.0, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0.1, 12, 3.8]), (0.2, [0.1, 12, 3.8]), (0.75, [0.1, 0, 0]), (1.0, [0, 0, 0])])
                 },
                 "left_leg": {
-                    "rotation": kfs([(0.0, [-180, 0, 0]), (0.25, [-180, 0, 0]), (0.75, [0, 0, 0])]),
-                    "position": kfs([(0.0, [-0.1, 12, 3.8]), (0.25, [-0.1, 12, 3.8]), (0.75, [0, 0, 0])])
+                    "rotation": kfs([(0.0, [-180, 0, 0]), (0.2, [-180, 0, 0]), (0.45, [-100, 0, 0]),
+                                     (0.75, [-45, 0, 0]), (1.0, [0, 0, 0])]),
+                    "position": kfs([(0.0, [-0.1, 12, 3.8]), (0.2, [-0.1, 12, 3.8]), (0.75, [-0.1, 0, 0]), (1.0, [0, 0, 0])])
                 },
                 "shoulder_cannon": {
-                    "rotation": kfs([(0.0, [90, 0, 0]), (0.8, [0, 0, 0])]),
-                    "position": kfs([(0.0, [0, -4, 3]), (0.8, [0, 0, 0])]),
-                    "scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.9, SHOW), (1.0, SHOW)])
+                    "rotation": kfs([(0.0, [90, 0, 0]), (0.6, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0, -2, 2]), (0.6, [0, 0, 0])]),
+                    "scale": kfs([(0.0, HIDE), (0.4, HIDE), (0.55, SHOW), (1.0, SHOW)])
                 }
             }
         },
@@ -1117,10 +1197,14 @@ draw.rectangle([bfx3 + 6, bfy3 + 2, bfx3 + 10, bfy3 + 4], fill=(250, 250, 252))
 # wing stabilizers (92,0) 5x9x1
 paint_part(draw, 92, 0, 5, 9, 1, {"all": SGREY_W})
 draw.rectangle([95, 3, 97, 7], fill=SRED)
-# soundwave shoulder cannon (49,28) 1.5x3x6 - silver with blue stripe
-paint_part(draw, 49, 28, 1.5, 3, 6, {"all": SILVER})
-scx, scy, _, _ = face_of(49, 28, 1.5, 3, 6, "front")
-draw.rectangle([scx, scy + 1, scx + 1, scy + 1], fill=(72, 88, 150))
+# soundwave shoulder cannon (44,60) 3x5x8 - silver box with blue stripe, barrel (44,74)
+paint_part(draw, 44, 60, 3, 5, 8, {"all": SILVER})
+scx, scy, _, _ = face_of(44, 60, 3, 5, 8, "front")
+draw.rectangle([scx, scy + 1, scx + 2, scy + 2], fill=(72, 88, 150))
+draw.rectangle([scx, scy + 4, scx + 2, scy + 4], fill=(52, 60, 76))
+paint_part(draw, 44, 74, 1.6, 1.8, 4, {"all": (72, 88, 150)})
+sbx2, sby2, _, _ = face_of(44, 74, 1.6, 1.8, 4, "front")
+draw.rectangle([sbx2, sby2, sbx2 + 1, sby2], fill=SILVER)
 # soundwave blaster (49,38) 1.5x2x6 - blue-silver battery blaster
 paint_part(draw, 49, 38, 1.5, 2, 6, {"all": (72, 88, 150)})
 sbx, sby, _, _ = face_of(49, 38, 1.5, 2, 6, "front")
@@ -1462,7 +1546,7 @@ vdraw.rectangle([108, 7, 111, 9], fill=MED_RED)
 van_metal(102, 0, 3, 5, (140, 146, 158), (70, 74, 84))
 van_chrome(105, 0, 5, 4)
 # wheels shared (102,12) 2.2x5.5x5.5
-van_wheel(102, 12, 2.2, 5.5, 5.5)
+van_wheel(102, 12, 2.2, 5.5, 6.8)
 vimg.save(os.path.join(TEX_DIR, "ratchet_van.png"))
 
 # --- optimus_trailer.png (256x256) --------------------------------------------
@@ -1508,21 +1592,21 @@ def trailer_wheel(u, v):
         draw.rectangle([rx, ry, rx + rw - 1, ry + rh - 1], fill=(24, 24, 27), outline=(12, 12, 16), width=1)
 
 
-# body (0,0) 40x36x72: top (72,0,40,72), bottom (112,0,40,72), sides (0,72) and (112,72)
-trailer_metal(0, 0, 224, 108)
-for sx, sw in [(0, 72), (112, 72)]:
-    trailer_metal(sx, 72, sw, 36, ribs=True)
-    draw.rectangle([sx, 82, sx + sw - 1, 85], fill=TRAILER_BLUE)
-    draw.rectangle([sx, 86, sx + sw - 1, 88], fill=(255, 255, 255))
-    draw.rectangle([sx, 89, sx + sw - 1, 92], fill=TRAILER_BLUE_MID)
-    bx = sx + 50
+# body (0,0) 40x36x80: up (80,0,40,80), down (120,0,40,80),
+# east (0,80,80,36), north (80,80,40,36), south (120,80,40,36), west (160,80,80,36)
+trailer_metal(0, 0, 240, 116)
+trailer_metal(120, 0, 40, 80, base=(70, 76, 90), dark=(40, 46, 58))
+for sx in (0, 160):
+    trailer_metal(sx, 80, 80, 36, ribs=True)
+    draw.rectangle([sx, 92, sx + 79, 95], fill=TRAILER_BLUE)
+    draw.rectangle([sx, 96, sx + 79, 98], fill=(255, 255, 255))
+    draw.rectangle([sx, 99, sx + 79, 102], fill=TRAILER_BLUE_MID)
+    bx = sx + 58
     draw.rectangle([bx, 92, bx + 9, 101], fill=(220, 38, 38), outline=(120, 20, 26), width=1)
     draw.rectangle([bx + 2, 94, bx + 3, 99], fill=(250, 250, 252))
     draw.rectangle([bx + 4, 95, bx + 7, 98], fill=(250, 250, 252))
-trailer_metal(72, 0, 40, 72)
-trailer_metal(112, 0, 40, 72, base=(70, 76, 90), dark=(40, 46, 58))
-trailer_metal(72, 72, 40, 36, base=(160, 168, 182), dark=(110, 118, 132))
-trailer_metal(152, 72, 40, 36, base=(160, 168, 182), dark=(110, 118, 132))
+trailer_metal(80, 80, 40, 36)
+trailer_metal(120, 80, 40, 36, base=(160, 168, 182), dark=(110, 118, 132))
 # fridge unit (0,110) 28x18x1.2 - dark grey with vents
 trailer_metal(0, 110, 58, 20, base=(110, 118, 132), dark=(70, 76, 90))
 for vx in range(4, 30, 5):
@@ -1554,41 +1638,130 @@ trailer_wheel(36, 196)
 img.save(os.path.join(TEX_DIR, "optimus_trailer.png"))
 
 # ---------------------------------------------------------------------------
+# 5b. 2D weapon item icons (16x16) + item models
+# ---------------------------------------------------------------------------
+ITEM_TEX_DIR = os.path.join(BASE, "textures", "item")
+ITEM_MODEL_DIR = os.path.join(BASE, "models", "item")
+os.makedirs(ITEM_TEX_DIR, exist_ok=True)
+os.makedirs(ITEM_MODEL_DIR, exist_ok=True)
+
+
+def item_canvas():
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    return im, ImageDraw.Draw(im)
+
+
+def save_item(name, im):
+    im.save(os.path.join(ITEM_TEX_DIR, name + ".png"))
+    with open(os.path.join(ITEM_MODEL_DIR, name + ".json"), "w") as f:
+        json.dump({"parent": "minecraft:item/generated",
+                   "textures": {"layer0": "g1transformers:item/" + name}}, f, indent=2)
+
+
+# energon axe: dark handle diagonal + cyan energy blade
+im, d = item_canvas()
+for i in range(9):
+    d.rectangle([3 + i, 12 - i, 4 + i, 13 - i], fill=(96, 70, 38), outline=(60, 42, 22))
+d.polygon([(8, 1), (14, 7), (11, 10), (5, 4)], fill=(90, 220, 255), outline=(30, 120, 190))
+d.line([(8, 1), (14, 7)], fill=(190, 245, 255))
+save_item("energon_axe", im)
+
+# ratchet scalpel: silver handle + light blue energy blade
+im, d = item_canvas()
+d.rectangle([6, 9, 9, 12], fill=(210, 214, 222), outline=(110, 116, 130))
+d.line([(7, 12), (7, 14)], fill=(110, 116, 130))
+d.polygon([(9, 9), (13, 5), (15, 3), (12, 8)], fill=(140, 230, 255), outline=(70, 150, 200))
+save_item("ratchet_scalpel", im)
+
+# null blade: purple double-edged blade with dark hilt
+im, d = item_canvas()
+for i in range(9):
+    d.rectangle([6 + i // 3, 10 - i, 9 + i // 3, 11 - i], fill=(120, 70, 190),
+                outline=(70, 40, 110))
+d.rectangle([5, 11, 7, 13], fill=(50, 40, 70), outline=(30, 24, 44))
+d.point((10, 2), fill=(220, 180, 255))
+save_item("null_blade", im)
+
+# optimus blaster: blue-grey rifle with silver barrel and yellow cell
+im, d = item_canvas()
+d.rectangle([1, 7, 11, 10], fill=(72, 88, 150), outline=(40, 52, 100))
+d.rectangle([11, 8, 15, 9], fill=(216, 222, 233), outline=(110, 116, 130))
+d.rectangle([3, 10, 5, 13], fill=(60, 46, 30), outline=(36, 28, 18))
+d.rectangle([6, 5, 9, 7], fill=(255, 214, 90), outline=(160, 120, 30))
+save_item("optimus_blaster", im)
+
+# ratchet tool: white medical tool with red cross and silver tip
+im, d = item_canvas()
+d.rectangle([1, 8, 10, 11], fill=(226, 230, 236), outline=(120, 126, 140))
+d.rectangle([10, 9, 15, 10], fill=(180, 186, 198), outline=(110, 116, 130))
+d.rectangle([4, 8, 7, 11], fill=(220, 38, 38))
+d.rectangle([5, 7, 6, 12], fill=(220, 38, 38))
+save_item("ratchet_tool", im)
+
+# soundwave blaster: blue battery blaster with silver stripe and purple muzzle
+im, d = item_canvas()
+d.rectangle([1, 7, 11, 10], fill=(72, 88, 150), outline=(36, 44, 90))
+d.rectangle([2, 8, 8, 9], fill=(216, 222, 233))
+d.rectangle([11, 7, 15, 10], fill=(170, 60, 220), outline=(100, 30, 140))
+d.rectangle([3, 10, 5, 13], fill=(50, 40, 70), outline=(30, 24, 44))
+save_item("soundwave_blaster", im)
+
+# ---------------------------------------------------------------------------
 # 6. Lang
 # ---------------------------------------------------------------------------
 en_us = {
     "key.categories.g1transformers": "G1 Transformers",
     "key.g1transformers.transform": "Transform (R)",
-    "key.g1transformers.melee": "Melee Attack (G)",
-    "key.g1transformers.ranged": "Ranged Attack (Z)",
+    "key.g1transformers.melee": "Melee Combat Mode (G)",
+    "key.g1transformers.ranged": "Ranged Combat Mode (Z)",
     "key.g1transformers.special": "Special Ability (V)",
     "character.g1transformers.none": "Human",
     "character.g1transformers.optimus": "Optimus Prime",
     "character.g1transformers.ratchet": "Ratchet",
     "character.g1transformers.starscream": "Starscream",
     "character.g1transformers.soundwave": "Soundwave",
+    "itemGroup.g1transformers": "G1 Transformers",
+    "item.g1transformers.energon_axe": "Energon Axe",
+    "item.g1transformers.ratchet_scalpel": "Energ-Scalpel",
+    "item.g1transformers.null_blade": "Null Blade",
+    "item.g1transformers.optimus_blaster": "Optimus Ion Blaster",
+    "item.g1transformers.ratchet_tool": "Ratchet Medical Tool",
+    "item.g1transformers.soundwave_blaster": "Soundwave Blaster",
     "message.g1transformers.command_set": "Assigned %s to %s",
     "message.g1transformers.command_clear": "Transformer form cleared for %s",
     "message.g1transformers.unknown": "Unknown transformer: %s",
     "message.g1transformers.park_on": "Parking mode ON - jet hovers in place",
-    "message.g1transformers.park_off": "Parking mode OFF - flying where you look (Ctrl - boost)"
+    "message.g1transformers.park_off": "Parking mode OFF - flying where you look (Ctrl - boost)",
+    "message.g1transformers.melee_on": "Melee combat ON - LMB/RMB to strike",
+    "message.g1transformers.ranged_on": "Ranged combat ON - LMB to fire",
+    "message.g1transformers.combat_off": "Combat mode OFF"
 }
 ru_ru = {
     "key.categories.g1transformers": "G1 Трансформеры",
     "key.g1transformers.transform": "Трансформация (R)",
-    "key.g1transformers.melee": "Ближний бой (G)",
-    "key.g1transformers.ranged": "Дальний бой (Z)",
+    "key.g1transformers.melee": "Режим ближнего боя (G)",
+    "key.g1transformers.ranged": "Режим дальнего боя (Z)",
     "key.g1transformers.special": "Спецспособность (V)",
     "character.g1transformers.none": "Человек",
     "character.g1transformers.optimus": "Оптимус Прайм",
     "character.g1transformers.ratchet": "Рэтчет",
     "character.g1transformers.starscream": "Старскрим",
     "character.g1transformers.soundwave": "Саундвейв",
+    "itemGroup.g1transformers": "G1 Трансформеры",
+    "item.g1transformers.energon_axe": "Энерготопор",
+    "item.g1transformers.ratchet_scalpel": "Энергоскальпель",
+    "item.g1transformers.null_blade": "Клинок Пустоты",
+    "item.g1transformers.optimus_blaster": "Ионный бластер Оптимуса",
+    "item.g1transformers.ratchet_tool": "Медицинский инструмент Рэтчета",
+    "item.g1transformers.soundwave_blaster": "Бластер Саундвейва",
     "message.g1transformers.command_set": "Игроку %s назначен трансформер: %s",
     "message.g1transformers.command_clear": "Форма трансформера у игрока %s сброшена",
     "message.g1transformers.unknown": "Неизвестный трансформер: %s",
     "message.g1transformers.park_on": "Режим парковки ВКЛ — истребитель зависает на месте",
-    "message.g1transformers.park_off": "Режим парковки ВЫКЛ — полёт по взгляду (Ctrl — ускорение)"
+    "message.g1transformers.park_off": "Режим парковки ВЫКЛ — полёт по взгляду (Ctrl — ускорение)",
+    "message.g1transformers.melee_on": "Ближний бой ВКЛ — ЛКМ/ПКМ для ударов",
+    "message.g1transformers.ranged_on": "Дальний бой ВКЛ — ЛКМ для стрельбы",
+    "message.g1transformers.combat_off": "Режим боя ВЫКЛ"
 }
 with open(os.path.join(LANG_DIR, "en_us.json"), "w", encoding="utf-8") as f:
     json.dump(en_us, f, ensure_ascii=False, indent=2)

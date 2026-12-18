@@ -1,6 +1,7 @@
 package com.g1transformers.mod.client;
 
 import com.g1transformers.mod.TransformerCharacter;
+import com.g1transformers.mod.TransformerData;
 import net.minecraft.client.Minecraft;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -39,6 +40,7 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
     private volatile int characterIndex;
     private volatile boolean vehicle;
     private volatile int weaponMode;
+    private volatile int combatMode;
     private volatile long forwardUntil;
     private volatile long reverseUntil;
     private double lastX;
@@ -66,8 +68,13 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
         return this.weaponMode;
     }
 
-    public void syncState(int characterIndex, boolean vehicle, int weaponMode) {
-        if (this.characterIndex == characterIndex && this.vehicle == vehicle && this.weaponMode == weaponMode) {
+    public int combatMode() {
+        return this.combatMode;
+    }
+
+    public void syncState(int characterIndex, boolean vehicle, int weaponMode, int combatMode) {
+        if (this.characterIndex == characterIndex && this.vehicle == vehicle
+                && this.weaponMode == weaponMode && this.combatMode == combatMode) {
             return;
         }
         TransformerCharacter old = TransformerCharacter.byIndex(this.characterIndex);
@@ -77,6 +84,7 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
         this.characterIndex = characterIndex;
         this.vehicle = vehicle;
         this.weaponMode = weaponMode;
+        this.combatMode = combatMode;
         this.hasLastPos = false;
         if (old == next && next.isTransformer() && vehicle != oldVehicle) {
             double now = getTick(null);
@@ -156,6 +164,14 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
         if (now < this.reverseUntil) {
             return state.setAndContinue(RawAnimation.begin().then(prefix + "_to_robot", LoopType.PLAY_ONCE));
         }
+        if (this.combatMode == TransformerData.COMBAT_RANGED) {
+            return state.setAndContinue(RawAnimation.begin()
+                    .thenLoop(state.isMoving() ? "robot_ranged_walk" : "robot_ranged_idle"));
+        }
+        if (this.combatMode == TransformerData.COMBAT_MELEE) {
+            return state.setAndContinue(RawAnimation.begin()
+                    .thenLoop(state.isMoving() ? "robot_melee_walk" : "robot_melee_idle"));
+        }
         if (state.isMoving()) {
             return state.setAndContinue(RawAnimation.begin().thenLoop("robot_walk"));
         }
@@ -170,6 +186,10 @@ public final class PlayerTransformerAnimatable implements GeoAnimatable {
                 RawAnimation.begin().then("robot_melee_slash", LoopType.PLAY_ONCE));
         controller.triggerableAnim("robot_ranged_shoot",
                 RawAnimation.begin().then("robot_ranged_shoot", LoopType.PLAY_ONCE));
+        controller.triggerableAnim("robot_punch_left",
+                RawAnimation.begin().then("robot_punch_left", LoopType.PLAY_ONCE));
+        controller.triggerableAnim("robot_punch_right",
+                RawAnimation.begin().then("robot_punch_right", LoopType.PLAY_ONCE));
         controllers.add(controller);
     }
 
