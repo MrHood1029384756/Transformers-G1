@@ -12,10 +12,17 @@ public final class ClientState {
     private static final Map<Integer, TransformerData> STATE = new ConcurrentHashMap<>();
 
     public static void handleSync(ModNetwork.SyncDataPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> STATE.put(payload.targetId(),
-                new TransformerData(TransformerCharacter.byIndex(payload.character()), payload.vehicle(),
-                        0, payload.hasTrailer(), payload.weaponMode(), payload.weaponTimer(),
-                        payload.combatMode())));
+        context.enqueueWork(() -> {
+            TransformerData previous = STATE.get(payload.targetId());
+            STATE.put(payload.targetId(),
+                    new TransformerData(TransformerCharacter.byIndex(payload.character()), payload.vehicle(),
+                            0, payload.hasTrailer(), payload.weaponMode(), payload.weaponTimer(),
+                            payload.combatMode()));
+            if (context.player() != null && context.player().getId() == payload.targetId()
+                    && (previous == null || previous.isVehicle() != payload.vehicle())) {
+                context.player().refreshDimensions();
+            }
+        });
     }
 
     public static TransformerData get(int entityId) {

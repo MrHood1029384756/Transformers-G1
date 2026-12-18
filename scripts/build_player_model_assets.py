@@ -148,12 +148,26 @@ alt_geo = {
             bone("ratchet_tool", "right_arm", [-6, 13, 0],
                  [cube((-7.2, 11.5, -4.5), (2.5, 3, 6), (0, 52))]),
             bone("seeker_robot_wings", "body", [0, 22, 2], [
-                cube((-16, 10, 2.5), (12, 18, 1.2), (64, 0),
-                     rotation=(10, 22, -12), pivot=(-4, 20, 2.5)),
-                cube((4, 10, 2.5), (12, 18, 1.2), (64, 0),
-                     rotation=(10, -22, 12), pivot=(4, 20, 2.5)),
-                cube((-8, 4, 2.5), (5, 9, 1), (92, 0)),
-                cube((3, 4, 2.5), (5, 9, 1), (92, 0))
+                cube((-6, 8, 2.2), (3, 15, 1.0), (68, 0),
+                     rotation=(8, 25, -10), pivot=(-3, 21, 2.5)),
+                cube((-9, 8, 2.2), (3, 12, 1.0), (76, 0),
+                     rotation=(8, 25, -10), pivot=(-3, 21, 2.5)),
+                cube((-12, 8, 2.2), (3, 8, 1.0), (84, 0),
+                     rotation=(8, 25, -10), pivot=(-3, 21, 2.5)),
+                cube((-14.5, 8, 2.2), (2.5, 4.5, 1.0), (92, 0),
+                     rotation=(8, 25, -10), pivot=(-3, 21, 2.5)),
+                cube((3, 8, 2.2), (3, 15, 1.0), (68, 0),
+                     rotation=(8, -25, 10), pivot=(3, 21, 2.5)),
+                cube((6, 8, 2.2), (3, 12, 1.0), (76, 0),
+                     rotation=(8, -25, 10), pivot=(3, 21, 2.5)),
+                cube((9, 8, 2.2), (3, 8, 1.0), (84, 0),
+                     rotation=(8, -25, 10), pivot=(3, 21, 2.5)),
+                cube((12, 8, 2.2), (2.5, 4.5, 1.0), (92, 0),
+                     rotation=(8, -25, 10), pivot=(3, 21, 2.5)),
+                cube((-6.5, 2, 2.2), (3.5, 6, 0.8), (100, 0)),
+                cube((-8.5, 2, 2.2), (2, 3.5, 0.8), (110, 0)),
+                cube((3.0, 2, 2.2), (3.5, 6, 0.8), (100, 0)),
+                cube((6.5, 2, 2.2), (2, 3.5, 0.8), (110, 0))
             ]),
             bone("null_ray_right", "right_arm", [-6, 14, 0],
                  [cube((-7.6, 13, -3), (2, 2, 6), (48, 0))]),
@@ -373,35 +387,51 @@ jet_geo = {
                 cube((-6, 8, -12), (12, 6, 26), (0, 0)),
                 cube((-9.5, 8, -14), (3.5, 6, 22), (0, 34)),
                 cube((6, 8, -14), (3.5, 6, 22), (52, 34)),
-                cube((-4.5, 9, -20), (9, 4.5, 8), (0, 64)),
-                cube((-3, 9.5, -27), (6, 3.5, 7), (36, 64)),
-                cube((-1.5, 10, -33), (3, 2.5, 6), (64, 64)),
+                cube((-5, 9, -20), (10, 5, 8), (0, 64)),
+                cube((-3.5, 9.5, -27), (7, 4, 7), (36, 64)),
+                cube((-2, 10, -32), (4, 3, 5), (64, 64)),
+                cube((-1, 10.5, -36), (2, 2, 4), (76, 26)),
+                cube((-0.5, 11, -40), (1, 1, 4), (90, 118)),
                 cube((-3, 13.5, -18), (6, 3.5, 13), (84, 0)),
                 cube((-5, 9, 14), (4, 4, 4), (84, 18)),
-                cube((1, 9, 14), (4, 4, 4), (102, 18))
+                cube((1, 9, 14), (4, 4, 4), (102, 18)),
+                cube((-4.2, 10, 18.2), (2.4, 2, 1.6), (118, 18)),
+                cube((1.8, 10, 18.2), (2.4, 2, 1.6), (118, 24))
             ]),
             bone("wings", "fuselage", [0, 12, 0], [
-                cube((-16, 12, -5), (10, 1.2, 17), (0, 78)),
-                cube((6, 12, -5), (10, 1.2, 17), (56, 78)),
-                cube((-21, 12, -1), (5, 1.2, 13), (0, 98)),
-                cube((16, 12, -1), (5, 1.2, 13), (38, 98)),
-                cube((-24, 12, 3), (3, 1.2, 9), (0, 114)),
-                cube((21, 12, 3), (3, 1.2, 9), (26, 114)),
-                cube((-14, 10, -4), (1.8, 1.8, 12), (84, 28)),
-                cube((12.2, 10, -4), (1.8, 1.8, 12), (84, 44)),
-                cube((-14, 11.5, 11), (8, 1, 7), (56, 98)),
-                cube((6, 11.5, 11), (8, 1, 7), (88, 98))
+                cube((-16, 12, -6), (10, 1.2, 20), (0, 78)),
+                cube((6, 12, -6), (10, 1.2, 20), (0, 78)),
+                cube((-20, 12, -2), (4, 1.2, 15), (60, 78)),
+                cube((16, 12, -2), (4, 1.2, 15), (60, 78)),
+                cube((-22.5, 12, 3), (2.5, 1.2, 10), (0, 100)),
+                cube((20, 12, 3), (2.5, 1.2, 10), (0, 100)),
+                cube((-24, 12, 8), (1.5, 1.2, 7), (26, 100)),
+                cube((22.5, 12, 8), (1.5, 1.2, 7), (26, 100)),
+                cube((-14, 10, -4), (1.8, 1.8, 12), (44, 100)),
+                cube((12.2, 10, -4), (1.8, 1.8, 12), (44, 100)),
+                cube((-18, 10.6, 0), (1.2, 1.2, 10), (74, 100)),
+                cube((16.8, 10.6, 0), (1.2, 1.2, 10), (74, 100)),
+                cube((-14, 11, 12), (8, 1, 7), (30, 112)),
+                cube((6, 11, 12), (8, 1, 7), (30, 112))
             ]),
             bone("tail_fins", "fuselage", [0, 14, 9.5], [
                 cube((-6.5, 14, 5), (1.2, 13, 9), (104, 64),
                      rotation=(0, 0, -8), pivot=(-6, 14, 9.5)),
+                cube((-7.4, 16, 6), (1.2, 9, 7), (104, 87),
+                     rotation=(0, 0, -8), pivot=(-6, 14, 9.5)),
+                cube((-8.2, 18, 7), (1.2, 5, 5), (98, 106),
+                     rotation=(0, 0, -8), pivot=(-6, 14, 9.5)),
                 cube((5.3, 14, 5), (1.2, 13, 9), (104, 64),
+                     rotation=(0, 0, 8), pivot=(6, 14, 9.5)),
+                cube((6.2, 16, 6), (1.2, 9, 7), (104, 87),
+                     rotation=(0, 0, 8), pivot=(6, 14, 9.5)),
+                cube((7.0, 18, 7), (1.2, 5, 5), (98, 106),
                      rotation=(0, 0, 8), pivot=(6, 14, 9.5))
             ]),
             bone("landing_gear", "fuselage", [0, 8, 0], [
-                cube((-1, 0, -16), (2, 8, 2), (56, 112)),
-                cube((-6.5, 0, 6), (2, 8, 2), (68, 112)),
-                cube((4.5, 0, 6), (2, 8, 2), (80, 112))
+                cube((-1, 0, -16), (2, 8, 2), (0, 118)),
+                cube((-6.5, 0, 6), (2, 8, 2), (9, 118)),
+                cube((4.5, 0, 6), (2, 8, 2), (18, 118))
             ])
         ]
     }]
@@ -563,13 +593,11 @@ anims = {
                 },
                 "right_arm": {
                     "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, 18]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [-1.5, 0, 0]), (1.0, [3.2, -2.5, 3.0]), (1.2, [3.2, -2.5, 3.0])]),
-                    "scale": kfs([(0.0, SHOW), (0.55, SHOW), (1.0, [0.6, 1.0, 0.7]), (1.2, [0.6, 1.0, 0.7])])
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [-1.5, 0, 0]), (1.0, [2.0, -2.0, 2.5]), (1.2, [2.0, -2.0, 2.5])])
                 },
                 "left_arm": {
                     "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, -18]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [1.5, 0, 0]), (1.0, [-3.2, -2.5, 3.0]), (1.2, [-3.2, -2.5, 3.0])]),
-                    "scale": kfs([(0.0, SHOW), (0.55, SHOW), (1.0, [0.6, 1.0, 0.7]), (1.2, [0.6, 1.0, 0.7])])
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [1.5, 0, 0]), (1.0, [-2.0, -2.0, 2.5]), (1.2, [-2.0, -2.0, 2.5])])
                 },
                 "wheel_fl": {
                     "scale": kfs([(0.0, HIDE), (0.7, HIDE), (1.1, SHOW), (1.2, SHOW)])
@@ -618,13 +646,11 @@ anims = {
                 },
                 "right_arm": {
                     "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.9, [0, 0, 18]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [3.2, -2.5, 3.0]), (0.2, [3.2, -2.5, 3.0]), (0.9, [-1.5, 0, 0]), (1.2, [0, 0, 0])]),
-                    "scale": kfs([(0.0, [0.6, 1.0, 0.7]), (0.2, [0.6, 1.0, 0.7]), (0.7, SHOW), (1.2, SHOW)])
+                    "position": kfs([(0.0, [2.0, -2.0, 2.5]), (0.2, [2.0, -2.0, 2.5]), (0.9, [-1.5, 0, 0]), (1.2, [0, 0, 0])])
                 },
                 "left_arm": {
                     "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.9, [0, 0, -18]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [-3.2, -2.5, 3.0]), (0.2, [-3.2, -2.5, 3.0]), (0.9, [1.5, 0, 0]), (1.2, [0, 0, 0])]),
-                    "scale": kfs([(0.0, [0.6, 1.0, 0.7]), (0.2, [0.6, 1.0, 0.7]), (0.7, SHOW), (1.2, SHOW)])
+                    "position": kfs([(0.0, [-2.0, -2.0, 2.5]), (0.2, [-2.0, -2.0, 2.5]), (0.9, [1.5, 0, 0]), (1.2, [0, 0, 0])])
                 },
                 "wheel_fl": {
                     "scale": kfs([(0.0, SHOW), (0.2, SHOW), (0.6, HIDE), (1.2, HIDE)])
@@ -666,8 +692,8 @@ anims = {
                 },
                 "head": {"position": [0, -9, 0], "scale": HIDE},
                 "optimus_helmet_ears": {"scale": HIDE},
-                "right_arm": {"rotation": [90, 0, 0], "position": [3.2, -2.5, 3.0], "scale": [0.6, 1.0, 0.7]},
-                "left_arm": {"rotation": [90, 0, 0], "position": [-3.2, -2.5, 3.0], "scale": [0.6, 1.0, 0.7]},
+                "right_arm": {"rotation": [90, 0, 0], "position": [2.0, -2.0, 2.5]},
+                "left_arm": {"rotation": [90, 0, 0], "position": [-2.0, -2.0, 2.5]},
                 "wheel_fl": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
                 "wheel_fr": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
                 "wheel_rl1": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])]), "scale": WHEEL_COMP},
@@ -1258,19 +1284,21 @@ draw.rectangle([52, 4, 55, 7], fill=PURPLE)
 
 # scalpel (48,8) 0.8x0.8x7
 paint_part(draw, 48, 8, 0.8, 0.8, 7, {"all": (225, 228, 235)})
-# seeker robot wings (64,0) 12x18x1.2 (shared UV) - G1 Starscream armour
-paint_part(draw, 64, 0, 12, 18, 1.2, {"all": SGREY_W})
-ffx, ffy = 65, 2
-for i in range(0, 12, 4):
-    draw.line([(ffx + i, ffy), (ffx + i, ffy + 17)], fill=(140, 144, 154), width=1)
-draw.rectangle([ffx + 1, ffy + 2, ffx + 4, ffy + 6], fill=SRED)
-draw.rectangle([ffx + 6, ffy + 2, ffx + 10, ffy + 4], fill=(250, 250, 252))
-bfx3, bfy3 = 78, 2
-draw.rectangle([bfx3 + 1, bfy3 + 2, bfx3 + 4, bfy3 + 6], fill=SRED)
-draw.rectangle([bfx3 + 6, bfy3 + 2, bfx3 + 10, bfy3 + 4], fill=(250, 250, 252))
-# wing stabilizers (92,0) 5x9x1
-paint_part(draw, 92, 0, 5, 9, 1, {"all": SGREY_W})
-draw.rectangle([95, 3, 97, 7], fill=SRED)
+# seeker robot wings (68,0)/(76,0)/(84,0)/(92,0) stepped delta plates, tail (100,0)/(110,0)
+paint_part(draw, 68, 0, 3, 15, 1.0, {"all": SGREY_W})
+paint_part(draw, 76, 0, 3, 12, 1.0, {"all": SGREY_W})
+paint_part(draw, 84, 0, 3, 8, 1.0, {"all": SGREY_W})
+paint_part(draw, 92, 0, 2.5, 4.5, 1.0, {"all": SGREY_W})
+draw.rectangle([71, 2, 74, 5], fill=SRED)
+draw.rectangle([71, 6, 74, 8], fill=(250, 250, 252))
+draw.rectangle([79, 2, 82, 5], fill=SRED)
+draw.rectangle([79, 6, 82, 8], fill=(250, 250, 252))
+draw.rectangle([87, 2, 90, 5], fill=SRED)
+draw.rectangle([94, 2, 96, 4], fill=(250, 250, 252))
+paint_part(draw, 100, 0, 3.5, 6, 0.8, {"all": SGREY_W})
+paint_part(draw, 110, 0, 2, 3.5, 0.8, {"all": SGREY_W})
+draw.rectangle([103, 2, 106, 5], fill=SRED)
+draw.rectangle([112, 1, 114, 3], fill=SRED)
 # soundwave shoulder cannon (44,60) 3x5x8 - silver box with blue stripe, barrel (44,74)
 paint_part(draw, 44, 60, 3, 5, 8, {"all": SILVER})
 scx, scy, _, _ = face_of(44, 60, 3, 5, 8, "front")
@@ -1461,6 +1489,9 @@ def jet_glass(x, y, w, h):
 def jet_wing(u, v, w, ln):
     jet_metal(u, v, 2 * (w + ln), 2 * ln + 14, seams=False)
     tx, ty = int(u + ln), int(v)
+    if w < 4:
+        jdraw.line([(tx, ty + 2), (tx + max(1, int(w)) - 1, ty + 4)], fill=JET_RED, width=1)
+        return
     jdraw.rectangle([tx + 1, ty + 1, tx + w - 1, ty + ln - 1], outline=JET_SEAM, width=1)
     if w >= 5:
         jdraw.rectangle([tx + 2, ty + 2, tx + w - 2, ty + 5], fill=JET_RED)
@@ -1479,48 +1510,59 @@ for iu in (0, 52):
     jet_metal(iu, 34, 51, 28)
     jdraw.rectangle([iu + 22, 56, iu + 26, 61], fill=(30, 34, 44))
     jdraw.rectangle([iu + 2, 42, iu + 18, 44], fill=JET_RED)
-# nose section 1 (0,64) 9x4.5x8
-jet_metal(0, 64, 34, 13)
-# nose section 2 (36,64) 6x3.5x7
-jet_metal(36, 64, 26, 11)
-# nose tip (64,64) 3x2.5x6 - dark radome
-jet_metal(64, 64, 18, 9, base=JET_NOSE, dark=(20, 30, 46), seams=False)
-# cockpit canopy (84,0) 6x3.5x13 - amber glass
+# nose section 1 (0,64) 10x5x8
+jet_metal(0, 64, 36, 13)
+# nose section 2 (36,64) 7x4x7
+jet_metal(36, 64, 28, 11)
+# nose section 3 (64,64) 4x3x5
+jet_metal(64, 64, 18, 8)
+# needle nose (76,26) 2x2x4 - dark radome
+jet_metal(76, 26, 12, 6, base=JET_NOSE, dark=(20, 30, 46), seams=False)
+# pitot tube (90,118) 1x1x4
+jet_metal(90, 118, 10, 5, base=(70, 76, 92), dark=(20, 30, 46), seams=False)
+# cockpit canopy (84,0) 6x3.5x13 - amber glass with frame
 jet_metal(84, 0, 38, 17)
 jet_glass(97, 0, 6, 13)
 jet_glass(84, 13, 13, 4)
 jet_glass(97, 13, 6, 4)
 jet_glass(110, 13, 13, 4)
-# nozzles (84,18)/(102,18) 4x4x4 - dark metal with glowing exhaust
+jdraw.rectangle([101, 0, 103, 12], fill=(120, 80, 10))
+# nozzles (84,18)/(102,18) 4x4x4 - dark metal
 for nu in (84, 102):
     jet_metal(nu, 18, 16, 8, base=(100, 108, 122), dark=(40, 46, 58), seams=False)
     jdraw.rectangle([nu + 12, 22, nu + 15, 25], fill=(20, 24, 34))
-    jdraw.rectangle([nu + 13, 23, nu + 14, 24], fill=(255, 150, 50))
-# wings: inner (0,78)/(56,78) 10x1.2x17, mid (0,98)/(38,98) 5x1.2x13, tip (0,114)/(26,114) 3x1.2x9
-jet_wing(0, 78, 10, 17)
-jet_wing(56, 78, 10, 17)
-jet_wing(0, 98, 5, 13)
-jet_wing(38, 98, 5, 13)
-jet_wing(0, 114, 3, 9)
-jet_wing(26, 114, 3, 9)
-# null rays (84,28)/(84,44) 1.8x1.8x12 - purple-pink
-for ru in (28, 44):
-    jet_metal(84, ru, 28, 14, base=JET_RAY, dark=(90, 30, 150), seams=False)
-    jdraw.rectangle([92, ru + 5, 96, ru + 9], fill=JET_RAY_HI)
-# tail stabilizers (56,98)/(88,98) 8x1x7 - grey with red stripe
-jet_metal(56, 98, 30, 8, seams=False)
-jet_metal(88, 98, 30, 8, seams=False)
-jdraw.rectangle([70, 101, 74, 104], fill=JET_RED)
-jdraw.rectangle([102, 101, 106, 104], fill=JET_RED)
-# tail fins (104,64) 1.2x13x9 (shared) - grey with red/white band
+# afterburner glow (118,18)/(118,24) 2x2x1.6 - blue plume
+jet_metal(118, 18, 8, 4, base=(90, 140, 255), dark=(40, 80, 200), seams=False)
+jet_metal(118, 24, 8, 4, base=(150, 190, 255), dark=(40, 80, 200), seams=False)
+# wings: root (0,78) 10x1.2x20, step2 (60,78) 4x1.2x15, step3 (0,100) 2.5x1.2x10, tip (26,100) 1.5x1.2x7
+jet_wing(0, 78, 10, 20)
+jet_wing(60, 78, 4, 15)
+jdraw.rectangle([24, 88, 27, 91], fill=(120, 40, 180))
+jdraw.point((25, 89), fill=(200, 120, 240))
+jdraw.point((26, 90), fill=(200, 120, 240))
+jet_wing(0, 100, 2.5, 10)
+jet_wing(26, 100, 1.5, 7)
+# null rays (44,100) 1.8x1.8x12 - purple-pink
+jet_metal(44, 100, 28, 14, base=JET_RAY, dark=(90, 30, 150), seams=False)
+jdraw.rectangle([52, 105, 56, 109], fill=JET_RAY_HI)
+# missiles (74,100) 1.2x1.2x10 - white with red tip
+jet_metal(74, 100, 23, 12, base=(240, 244, 248), dark=(160, 166, 180), seams=False)
+jdraw.rectangle([76, 101, 78, 103], fill=JET_RED)
+# tail stabilizers (30,112) 8x1x7 - grey with red stripe
+jet_metal(30, 112, 30, 8, seams=False)
+jdraw.rectangle([44, 115, 48, 118], fill=JET_RED)
+# tail fins: s1 (104,64) 1.2x13x9, s2 (104,87) 1.2x9x7, s3 (98,106) 1.2x5x5
 jet_metal(104, 64, 21, 22)
 jdraw.rectangle([106, 74, 124, 78], fill=JET_RED)
 jdraw.rectangle([106, 79, 124, 83], fill=JET_WHITE)
-# landing gear (56,112)/(68,112)/(80,112) 2x8x2 - strut with black wheel
-for gu in (56, 68, 80):
-    jet_metal(gu, 112, 8, 10, base=(180, 186, 198), dark=(90, 96, 110), seams=False)
-    jdraw.rectangle([gu + 2, 117, gu + 5, 121], fill=(20, 20, 24))
-    jdraw.point((gu + 3, 119), fill=(150, 154, 162))
+jet_metal(104, 87, 17, 16)
+jdraw.rectangle([106, 95, 120, 98], fill=JET_RED)
+jet_metal(98, 106, 13, 10, base=JET_NOSE, dark=(20, 30, 46), seams=False)
+# landing gear (0,118)/(9,118)/(18,118) 2x8x2 - strut with black wheel
+for gu in (0, 9, 18):
+    jet_metal(gu, 118, 8, 10, base=(180, 186, 198), dark=(90, 96, 110), seams=False)
+    jdraw.rectangle([gu + 2, 123, gu + 5, 127], fill=(20, 20, 24))
+    jdraw.point((gu + 3, 125), fill=(150, 154, 162))
 jimg.save(os.path.join(TEX_DIR, "starscream_jet.png"))
 
 # --- ratchet_van.png (128x128) -----------------------------------------------

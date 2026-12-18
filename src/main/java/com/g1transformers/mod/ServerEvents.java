@@ -66,6 +66,7 @@ public final class ServerEvents {
             boolean toVehicle = !data.isVehicle();
             TransformerData next = data.withVehicle(toVehicle);
             setData(player, next);
+            player.refreshDimensions();
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     toVehicle ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT,
                     SoundSource.PLAYERS, 1.0F, 0.7F);
@@ -416,6 +417,12 @@ public final class ServerEvents {
             sync(player);
         }
         applyFormAttributes(player, data.character(), data.isVehicle(), data.hasTrailer());
+        if (data.character() == TransformerCharacter.SOUNDWAVE) {
+            float targetHeight = data.isVehicle() ? 1.0F : 6.0F;
+            if (Math.abs(player.getBbHeight() - targetHeight) > 0.05F) {
+                player.refreshDimensions();
+            }
+        }
         if (!data.character().isTransformer()) {
             return;
         }
@@ -457,7 +464,9 @@ public final class ServerEvents {
         }
         float scale = character.scaleMultiplier();
         double vehicleScale = vehicle && character == TransformerCharacter.STARSCREAM
-                ? 1.5D / (character.vehicleHeight() * 0.85D) - 1.0D : 0.0D;
+                ? 1.5D / (character.vehicleHeight() * 0.85D) - 1.0D
+                : vehicle && character == TransformerCharacter.SOUNDWAVE
+                ? 0.65D / 1.62D - 1.0D : 0.0D;
         setModifier(player, Attributes.SCALE, SCALE_MOD, vehicle ? vehicleScale : scale - 1.0D,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         double step = vehicle ? 0.6D
@@ -528,6 +537,10 @@ public final class ServerEvents {
         }
         TransformerData data = player.getData(ModAttachments.DATA);
         if (!data.character().isTransformer() || !data.isVehicle()) {
+            return;
+        }
+        if (data.character() == TransformerCharacter.SOUNDWAVE) {
+            event.setNewSize(EntityDimensions.scalable(1.0F, 1.0F));
             return;
         }
         event.setNewSize(EntityDimensions.scalable(data.character().vehicleWidth(),
