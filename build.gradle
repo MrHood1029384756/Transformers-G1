@@ -54,7 +54,7 @@ neoForge {
 
 dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-1.21.1:${geckolib_version}"
-    jarJar(implementation("software.bernie.geckolib:geckolib-neoforge-1.21.1:[${geckolib_version},4.9)"))
+    jarJar(implementation("software.bernie.geckolib:geckolib-neoforge-1.21.1:[${geckolib_version},4.10)"))
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -72,7 +72,7 @@ tasks.named('processResources', ProcessResources).configure {
             mod_description        : mod_description
     ]
     inputs.properties replaceProperties
-    filesMatching(['META-INF/mods.toml']) {
+    filesMatching(['META-INF/neoforge.mods.toml']) {
         expand replaceProperties
     }
 }

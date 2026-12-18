@@ -1,5 +1,0 @@
-{
-  "variants": {
-    "": { "model": "transformers_g1:block/soundwave_player" }
-  }
-}

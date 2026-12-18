@@ -1,0 +1,303 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.optimus_trailer",
+        "texture_width": 256,
+        "texture_height": 256,
+        "visible_bounds_width": 6.0,
+        "visible_bounds_height": 4.0,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          2.5
+        ]
+      },
+      "bones": [
+        {
+          "name": "trailer_root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "trailer_body",
+          "pivot": [
+            0,
+            12,
+            50
+          ],
+          "parent": "trailer_root",
+          "cubes": [
+            {
+              "origin": [
+                -20,
+                12,
+                10
+              ],
+              "size": [
+                40,
+                36,
+                80
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -14,
+                24,
+                8.8
+              ],
+              "size": [
+                28,
+                18,
+                1.2
+              ],
+              "uv": [
+                0,
+                110
+              ]
+            },
+            {
+              "origin": [
+                -19,
+                13,
+                89.5
+              ],
+              "size": [
+                38,
+                34,
+                1
+              ],
+              "uv": [
+                64,
+                110
+              ]
+            }
+          ]
+        },
+        {
+          "name": "trailer_chassis",
+          "pivot": [
+            0,
+            6,
+            50
+          ],
+          "parent": "trailer_root",
+          "cubes": [
+            {
+              "origin": [
+                -15,
+                6,
+                50
+              ],
+              "size": [
+                30,
+                6,
+                32
+              ],
+              "uv": [
+                132,
+                150
+              ]
+            },
+            {
+              "origin": [
+                -3,
+                8,
+                16
+              ],
+              "size": [
+                6,
+                4,
+                8
+              ],
+              "uv": [
+                0,
+                148
+              ]
+            },
+            {
+              "origin": [
+                -14,
+                2,
+                24
+              ],
+              "size": [
+                3,
+                10,
+                4
+              ],
+              "uv": [
+                32,
+                148
+              ]
+            },
+            {
+              "origin": [
+                11,
+                2,
+                24
+              ],
+              "size": [
+                3,
+                10,
+                4
+              ],
+              "uv": [
+                48,
+                148
+              ]
+            },
+            {
+              "origin": [
+                -19.5,
+                2,
+                85
+              ],
+              "size": [
+                7,
+                10,
+                1.5
+              ],
+              "uv": [
+                64,
+                148
+              ]
+            },
+            {
+              "origin": [
+                12.5,
+                2,
+                85
+              ],
+              "size": [
+                7,
+                10,
+                1.5
+              ],
+              "uv": [
+                84,
+                148
+              ]
+            }
+          ]
+        },
+        {
+          "name": "trailer_wheel_fl",
+          "pivot": [
+            -18,
+            6,
+            60
+          ],
+          "parent": "trailer_root",
+          "cubes": [
+            {
+              "origin": [
+                -20.5,
+                0,
+                54
+              ],
+              "size": [
+                5,
+                12,
+                12
+              ],
+              "uv": [
+                0,
+                170
+              ]
+            }
+          ]
+        },
+        {
+          "name": "trailer_wheel_fr",
+          "pivot": [
+            18,
+            6,
+            60
+          ],
+          "parent": "trailer_root",
+          "cubes": [
+            {
+              "origin": [
+                15.5,
+                0,
+                54
+              ],
+              "size": [
+                5,
+                12,
+                12
+              ],
+              "uv": [
+                36,
+                170
+              ]
+            }
+          ]
+        },
+        {
+          "name": "trailer_wheel_rl",
+          "pivot": [
+            -18,
+            6,
+            74
+          ],
+          "parent": "trailer_root",
+          "cubes": [
+            {
+              "origin": [
+                -20.5,
+                0,
+                68
+              ],
+              "size": [
+                5,
+                12,
+                12
+              ],
+              "uv": [
+                0,
+                196
+              ]
+            }
+          ]
+        },
+        {
+          "name": "trailer_wheel_rr",
+          "pivot": [
+            18,
+            6,
+            74
+          ],
+          "parent": "trailer_root",
+          "cubes": [
+            {
+              "origin": [
+                15.5,
+                0,
+                68
+              ],
+              "size": [
+                5,
+                12,
+                12
+              ],
+              "uv": [
+                36,
+                196
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
