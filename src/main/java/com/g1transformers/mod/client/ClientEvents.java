@@ -198,7 +198,7 @@ public final class ClientEvents {
             BakedGeoModel vehicleModel = RENDERER.getGeoModel().getBakedModel(
                     ratchet ? PlayerTransformerModel.VAN_GEO : PlayerTransformerModel.JET_GEO);
             RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
-            float vehicleScaleX = ratchet ? 2.353F : 1.0F;
+            float vehicleScaleX = ratchet ? 2.0F : 1.0F;
             float vehicleScaleY = ratchet ? 1.524F : 1.0F;
             float vehicleScaleZ = ratchet ? 1.231F : 1.0F;
             if (!ratchet) {
