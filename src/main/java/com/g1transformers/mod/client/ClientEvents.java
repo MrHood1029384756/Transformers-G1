@@ -145,7 +145,7 @@ public final class ClientEvents {
         }
         float distance = data.character() == TransformerCharacter.STARSCREAM ? 9.0F
                 : data.character() == TransformerCharacter.OPTIMUS ? 9.0F
-                : data.character() == TransformerCharacter.SOUNDWAVE ? 3.0F : 7.0F;
+                : data.character() == TransformerCharacter.SOUNDWAVE ? 2.5F : 7.0F;
         if (data.hasTrailer()) {
             distance = 10.0F;
         }
@@ -189,7 +189,8 @@ public final class ClientEvents {
 
         float bodyRot = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
         boolean optimus = data.character() == TransformerCharacter.OPTIMUS;
-        float scale = animatable.inDedicatedVehiclePhase() ? 1.0F
+        boolean soundwaveVehicle = data.character() == TransformerCharacter.SOUNDWAVE && data.isVehicle();
+        float scale = animatable.inDedicatedVehiclePhase() || soundwaveVehicle ? 1.0F
                 : BASE_SCALE * data.character().scaleMultiplier();
 
         if (animatable.inDedicatedVehiclePhase()) {
