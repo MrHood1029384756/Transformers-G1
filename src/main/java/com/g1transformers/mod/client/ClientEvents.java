@@ -190,7 +190,7 @@ public final class ClientEvents {
         float bodyRot = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
         boolean optimus = data.character() == TransformerCharacter.OPTIMUS;
         float scale = animatable.inDedicatedVehiclePhase() ? 1.0F
-                : optimus && data.isVehicle() ? 2.5F
+                : optimus && data.isVehicle() ? 1.0F
                 : BASE_SCALE * data.character().scaleMultiplier();
 
         if (animatable.inDedicatedVehiclePhase()) {
@@ -312,7 +312,7 @@ public final class ClientEvents {
         }
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
-        poseStack.translate(0.0D, 0.0D, -0.3D);
+        poseStack.translate(0.0D, 0.0D, -0.35D);
         RENDERER.reRender(trailer, poseStack, bufferSource, animatable,
                 RenderType.entityTranslucent(PlayerTransformerModel.TRAILER_TEXTURE), null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);

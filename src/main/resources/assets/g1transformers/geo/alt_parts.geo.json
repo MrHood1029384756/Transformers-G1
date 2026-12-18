@@ -752,7 +752,7 @@
           "name": "optimus_helmet_ears",
           "pivot": [
             0,
-            28,
+            24,
             0
           ],
           "parent": "head",
@@ -972,20 +972,20 @@
         {
           "name": "wheel_fl",
           "pivot": [
-            -8.5,
-            14,
-            0
+            -4.8,
+            14.5,
+            -1.5
           ],
-          "parent": "right_arm",
+          "parent": "body",
           "cubes": [
             {
               "origin": [
-                -9.25,
-                11.5,
-                -2.5
+                -5.5,
+                12,
+                -4
               ],
               "size": [
-                1.5,
+                1.4,
                 5,
                 5
               ],
@@ -999,20 +999,20 @@
         {
           "name": "wheel_fr",
           "pivot": [
-            8.5,
-            14,
-            0
+            4.8,
+            14.5,
+            -1.5
           ],
-          "parent": "left_arm",
+          "parent": "body",
           "cubes": [
             {
               "origin": [
-                8.5,
-                11.5,
-                -2.5
+                4.1,
+                12,
+                -4
               ],
               "size": [
-                1.5,
+                1.4,
                 5,
                 5
               ],
