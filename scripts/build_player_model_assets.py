@@ -168,10 +168,10 @@ alt_geo = {
                 cube((3.8, 27, -1), (1, 6, 2), (56, 28)),
                 cube((-1, 31.5, -4.2), (2, 2, 8.4), (66, 44))
             ]),
-            bone("pipe_right", "right_arm", [-9.2, 18, -0.75],
-                 [cube((-9.2, 18, -0.75), (1.2, 9, 1.5), (96, 36))]),
-            bone("pipe_left", "left_arm", [8.0, 18, -0.75],
-                 [cube((8.0, 18, -0.75), (1.2, 9, 1.5), (96, 36))]),
+            bone("pipe_right", "body", [-4.6, 21, 2.25],
+                 [cube((-5.2, 16, 1.5), (1.2, 10, 1.5), (96, 36))]),
+            bone("pipe_left", "body", [4.6, 21, 2.25],
+                 [cube((4.0, 16, 1.5), (1.2, 10, 1.5), (96, 36))]),
             bone("wheel_rl1", "right_leg", [-4.4, 7.5, 0],
                  [cube((-5.1, 5, -2.5), (1.4, 5, 5), (76, 52))]),
             bone("wheel_rl2", "right_leg", [-4.4, 2.5, 0],
@@ -412,6 +412,8 @@ with open(os.path.join(GEO_DIR, "starscream_jet.geo.json"), "w") as f:
 HIDE = [0.001, 0.001, 0.001]
 SHOW = [1.0, 1.0, 1.0]
 TRUCK_SCALE = [0.72, 0.83, 0.72]
+LEG_STRETCH = [1.0, 1.46, 1.0]
+WHEEL_COMP = [1.0, 0.685, 1.0]
 
 anims = {
     "format_version": "1.8.0",
@@ -555,12 +557,12 @@ anims = {
                     "scale": kfs([(0.0, SHOW), (0.35, SHOW), (0.5, HIDE), (1.2, HIDE)])
                 },
                 "right_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, 18]), (1.0, [0, 0, 0]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [-1.5, 0, 0]), (1.0, [1.0, 0, 0]), (1.2, [1.0, 0, 0])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, 18]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [-1.5, 0, 0]), (1.0, [1.5, -2.0, 2.5]), (1.2, [1.5, -2.0, 2.5])])
                 },
                 "left_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, -18]), (1.0, [0, 0, 0]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [1.5, 0, 0]), (1.0, [-1.0, 0, 0]), (1.2, [-1.0, 0, 0])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, -18]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [1.5, 0, 0]), (1.0, [-1.5, -2.0, 2.5]), (1.2, [-1.5, -2.0, 2.5])])
                 },
                 "wheel_fl": {
                     "scale": kfs([(0.0, HIDE), (0.7, HIDE), (1.1, SHOW), (1.2, SHOW)])
@@ -568,13 +570,27 @@ anims = {
                 "wheel_fr": {
                     "scale": kfs([(0.0, HIDE), (0.7, HIDE), (1.1, SHOW), (1.2, SHOW)])
                 },
+                "wheel_rl1": {
+                    "scale": kfs([(0.0, SHOW), (0.55, SHOW), (1.0, WHEEL_COMP), (1.2, WHEEL_COMP)])
+                },
+                "wheel_rl2": {
+                    "scale": kfs([(0.0, SHOW), (0.55, SHOW), (1.0, WHEEL_COMP), (1.2, WHEEL_COMP)])
+                },
+                "wheel_rr1": {
+                    "scale": kfs([(0.0, SHOW), (0.55, SHOW), (1.0, WHEEL_COMP), (1.2, WHEEL_COMP)])
+                },
+                "wheel_rr2": {
+                    "scale": kfs([(0.0, SHOW), (0.55, SHOW), (1.0, WHEEL_COMP), (1.2, WHEEL_COMP)])
+                },
                 "right_leg": {
                     "rotation": kfs([(0.0, [0, 0, 0]), (0.4, [20, 0, 0]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (1.0, [-0.1, 0, 0]), (1.2, [-0.1, 0, 0])])
+                    "position": kfs([(0.0, [0, 0, 0]), (1.0, [-0.1, 0, 0]), (1.2, [-0.1, 0, 0])]),
+                    "scale": kfs([(0.0, SHOW), (0.55, SHOW), (1.0, LEG_STRETCH), (1.2, LEG_STRETCH)])
                 },
                 "left_leg": {
                     "rotation": kfs([(0.0, [0, 0, 0]), (0.4, [20, 0, 0]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (1.0, [0.1, 0, 0]), (1.2, [0.1, 0, 0])])
+                    "position": kfs([(0.0, [0, 0, 0]), (1.0, [0.1, 0, 0]), (1.2, [0.1, 0, 0])]),
+                    "scale": kfs([(0.0, SHOW), (0.55, SHOW), (1.0, LEG_STRETCH), (1.2, LEG_STRETCH)])
                 }
             }
         },
@@ -594,12 +610,12 @@ anims = {
                     "scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.85, SHOW), (1.2, SHOW)])
                 },
                 "right_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.2, [0, 0, 0]), (0.9, [0, 0, 18]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [1.0, 0, 0]), (0.2, [1.0, 0, 0]), (0.9, [-1.5, 0, 0]), (1.2, [0, 0, 0])])
+                    "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.9, [0, 0, 18]), (1.2, [0, 0, 0])]),
+                    "position": kfs([(0.0, [1.5, -2.0, 2.5]), (0.2, [1.5, -2.0, 2.5]), (0.9, [-1.5, 0, 0]), (1.2, [0, 0, 0])])
                 },
                 "left_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.2, [0, 0, 0]), (0.9, [0, 0, -18]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [-1.0, 0, 0]), (0.2, [-1.0, 0, 0]), (0.9, [1.5, 0, 0]), (1.2, [0, 0, 0])])
+                    "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.9, [0, 0, -18]), (1.2, [0, 0, 0])]),
+                    "position": kfs([(0.0, [-1.5, -2.0, 2.5]), (0.2, [-1.5, -2.0, 2.5]), (0.9, [1.5, 0, 0]), (1.2, [0, 0, 0])])
                 },
                 "wheel_fl": {
                     "scale": kfs([(0.0, SHOW), (0.2, SHOW), (0.6, HIDE), (1.2, HIDE)])
@@ -607,13 +623,27 @@ anims = {
                 "wheel_fr": {
                     "scale": kfs([(0.0, SHOW), (0.2, SHOW), (0.6, HIDE), (1.2, HIDE)])
                 },
+                "wheel_rl1": {
+                    "scale": kfs([(0.0, WHEEL_COMP), (0.2, WHEEL_COMP), (0.6, SHOW), (1.2, SHOW)])
+                },
+                "wheel_rl2": {
+                    "scale": kfs([(0.0, WHEEL_COMP), (0.2, WHEEL_COMP), (0.6, SHOW), (1.2, SHOW)])
+                },
+                "wheel_rr1": {
+                    "scale": kfs([(0.0, WHEEL_COMP), (0.2, WHEEL_COMP), (0.6, SHOW), (1.2, SHOW)])
+                },
+                "wheel_rr2": {
+                    "scale": kfs([(0.0, WHEEL_COMP), (0.2, WHEEL_COMP), (0.6, SHOW), (1.2, SHOW)])
+                },
                 "right_leg": {
                     "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.85, [20, 0, 0]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [-0.1, 0, 0]), (0.2, [-0.1, 0, 0]), (1.2, [0, 0, 0])])
+                    "position": kfs([(0.0, [-0.1, 0, 0]), (0.2, [-0.1, 0, 0]), (1.2, [0, 0, 0])]),
+                    "scale": kfs([(0.0, LEG_STRETCH), (0.2, LEG_STRETCH), (0.7, SHOW), (1.2, SHOW)])
                 },
                 "left_leg": {
                     "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.85, [20, 0, 0]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [0.1, 0, 0]), (0.2, [0.1, 0, 0]), (1.2, [0, 0, 0])])
+                    "position": kfs([(0.0, [0.1, 0, 0]), (0.2, [0.1, 0, 0]), (1.2, [0, 0, 0])]),
+                    "scale": kfs([(0.0, LEG_STRETCH), (0.2, LEG_STRETCH), (0.7, SHOW), (1.2, SHOW)])
                 }
             }
         },
@@ -627,16 +657,16 @@ anims = {
                 },
                 "head": {"position": [0, -9, 0], "scale": HIDE},
                 "optimus_helmet_ears": {"scale": HIDE},
-                "right_arm": {"rotation": [0, 0, 0], "position": [1.0, 0, 0]},
-                "left_arm": {"rotation": [0, 0, 0], "position": [-1.0, 0, 0]},
+                "right_arm": {"rotation": [90, 0, 0], "position": [1.5, -2.0, 2.5]},
+                "left_arm": {"rotation": [90, 0, 0], "position": [-1.5, -2.0, 2.5]},
                 "wheel_fl": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
                 "wheel_fr": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
-                "wheel_rl1": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
-                "wheel_rl2": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
-                "wheel_rr1": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
-                "wheel_rr2": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
-                "right_leg": {"rotation": [90, 0, 0], "position": [-0.1, 0, 0]},
-                "left_leg": {"rotation": [90, 0, 0], "position": [0.1, 0, 0]}
+                "wheel_rl1": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])]), "scale": WHEEL_COMP},
+                "wheel_rl2": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])]), "scale": WHEEL_COMP},
+                "wheel_rr1": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])]), "scale": WHEEL_COMP},
+                "wheel_rr2": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])]), "scale": WHEEL_COMP},
+                "right_leg": {"rotation": [90, 0, 0], "position": [-0.1, 0, 0], "scale": LEG_STRETCH},
+                "left_leg": {"rotation": [90, 0, 0], "position": [0.1, 0, 0], "scale": LEG_STRETCH}
             }
         },
         "ratchet_to_vehicle": {

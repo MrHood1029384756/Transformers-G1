@@ -311,7 +311,7 @@ public final class ClientEvents {
         }
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
-        poseStack.translate(0.0D, 0.0D, 1.9D);
+        poseStack.translate(0.0D, 0.0D, 2.5D);
         RENDERER.reRender(trailer, poseStack, bufferSource, animatable,
                 RenderType.entityTranslucent(PlayerTransformerModel.TRAILER_TEXTURE), null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
