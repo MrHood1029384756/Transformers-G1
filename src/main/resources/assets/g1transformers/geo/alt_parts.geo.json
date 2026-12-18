@@ -33,6 +33,15 @@
           "parent": "root"
         },
         {
+          "name": "head",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "body"
+        },
+        {
           "name": "right_arm",
           "pivot": [
             -5,
@@ -49,6 +58,24 @@
             0
           ],
           "parent": "body"
+        },
+        {
+          "name": "right_leg",
+          "pivot": [
+            -1.9,
+            12,
+            0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "left_leg",
+          "pivot": [
+            1.9,
+            12,
+            0
+          ],
+          "parent": "root"
         },
         {
           "name": "alt_bumper",
@@ -717,6 +744,281 @@
               "uv": [
                 44,
                 74
+              ]
+            }
+          ]
+        },
+        {
+          "name": "optimus_helmet_ears",
+          "pivot": [
+            0,
+            28,
+            0
+          ],
+          "parent": "head",
+          "cubes": [
+            {
+              "origin": [
+                -4.8,
+                27,
+                -1
+              ],
+              "size": [
+                1,
+                6,
+                2
+              ],
+              "uv": [
+                56,
+                28
+              ]
+            },
+            {
+              "origin": [
+                3.8,
+                27,
+                -1
+              ],
+              "size": [
+                1,
+                6,
+                2
+              ],
+              "uv": [
+                56,
+                28
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                31.5,
+                -4.2
+              ],
+              "size": [
+                2,
+                2,
+                8.4
+              ],
+              "uv": [
+                66,
+                44
+              ]
+            }
+          ]
+        },
+        {
+          "name": "pipe_right",
+          "pivot": [
+            -9.2,
+            18,
+            -0.75
+          ],
+          "parent": "right_arm",
+          "cubes": [
+            {
+              "origin": [
+                -9.2,
+                18,
+                -0.75
+              ],
+              "size": [
+                1.2,
+                9,
+                1.5
+              ],
+              "uv": [
+                96,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "name": "pipe_left",
+          "pivot": [
+            8.0,
+            18,
+            -0.75
+          ],
+          "parent": "left_arm",
+          "cubes": [
+            {
+              "origin": [
+                8.0,
+                18,
+                -0.75
+              ],
+              "size": [
+                1.2,
+                9,
+                1.5
+              ],
+              "uv": [
+                96,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_rl1",
+          "pivot": [
+            -4.4,
+            7.5,
+            0
+          ],
+          "parent": "right_leg",
+          "cubes": [
+            {
+              "origin": [
+                -5.1,
+                5,
+                -2.5
+              ],
+              "size": [
+                1.4,
+                5,
+                5
+              ],
+              "uv": [
+                76,
+                52
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_rl2",
+          "pivot": [
+            -4.4,
+            2.5,
+            0
+          ],
+          "parent": "right_leg",
+          "cubes": [
+            {
+              "origin": [
+                -5.1,
+                0,
+                -2.5
+              ],
+              "size": [
+                1.4,
+                5,
+                5
+              ],
+              "uv": [
+                76,
+                52
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_rr1",
+          "pivot": [
+            4.4,
+            7.5,
+            0
+          ],
+          "parent": "left_leg",
+          "cubes": [
+            {
+              "origin": [
+                3.7,
+                5,
+                -2.5
+              ],
+              "size": [
+                1.4,
+                5,
+                5
+              ],
+              "uv": [
+                76,
+                52
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_rr2",
+          "pivot": [
+            4.4,
+            2.5,
+            0
+          ],
+          "parent": "left_leg",
+          "cubes": [
+            {
+              "origin": [
+                3.7,
+                0,
+                -2.5
+              ],
+              "size": [
+                1.4,
+                5,
+                5
+              ],
+              "uv": [
+                76,
+                52
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_fl",
+          "pivot": [
+            -8.5,
+            14,
+            0
+          ],
+          "parent": "right_arm",
+          "cubes": [
+            {
+              "origin": [
+                -9.25,
+                11.5,
+                -2.5
+              ],
+              "size": [
+                1.5,
+                5,
+                5
+              ],
+              "uv": [
+                100,
+                50
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wheel_fr",
+          "pivot": [
+            8.5,
+            14,
+            0
+          ],
+          "parent": "left_arm",
+          "cubes": [
+            {
+              "origin": [
+                8.5,
+                11.5,
+                -2.5
+              ],
+              "size": [
+                1.5,
+                5,
+                5
+              ],
+              "uv": [
+                100,
+                50
               ]
             }
           ]

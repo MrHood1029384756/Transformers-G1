@@ -133,7 +133,14 @@ public final class ClientEvents {
             return;
         }
         TransformerData data = ClientState.get(player.getId());
-        if (!data.character().isTransformer() || !data.isVehicle()) {
+        if (!data.character().isTransformer()) {
+            return;
+        }
+        float scale = Math.max(1.0F, event.getEntityScalingFactor());
+        if (!data.isVehicle()) {
+            if (data.character() == TransformerCharacter.OPTIMUS) {
+                event.setDistance(18.0F / scale);
+            }
             return;
         }
         float distance = data.character() == TransformerCharacter.STARSCREAM ? 9.0F
@@ -142,7 +149,6 @@ public final class ClientEvents {
         if (data.hasTrailer()) {
             distance = 10.0F;
         }
-        float scale = Math.max(1.0F, event.getEntityScalingFactor());
         event.setDistance(distance / scale);
     }
 
@@ -182,29 +188,21 @@ public final class ClientEvents {
         applyAltBoneState(altBaked, animatable, data);
 
         float bodyRot = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
-        float scale = BASE_SCALE * data.character().scaleMultiplier();
+        boolean optimus = data.character() == TransformerCharacter.OPTIMUS;
+        float scale = animatable.inDedicatedVehiclePhase() ? 1.0F
+                : optimus && data.isVehicle() ? 2.5F
+                : BASE_SCALE * data.character().scaleMultiplier();
 
         if (animatable.inDedicatedVehiclePhase()) {
             TransformerCharacter character = data.character();
-            boolean optimus = character == TransformerCharacter.OPTIMUS;
             boolean ratchet = character == TransformerCharacter.RATCHET;
             BakedGeoModel vehicleModel = RENDERER.getGeoModel().getBakedModel(
-                    optimus ? PlayerTransformerModel.TRUCK_GEO
-                            : ratchet ? PlayerTransformerModel.VAN_GEO
-                            : PlayerTransformerModel.JET_GEO);
+                    ratchet ? PlayerTransformerModel.VAN_GEO : PlayerTransformerModel.JET_GEO);
             RENDERER.getGeoModel().handleAnimations(animatable, 0L, state, partialTick);
-            float vehicleScaleX = switch (character) {
-                case OPTIMUS -> 1.667F;
-                case RATCHET -> 2.353F;
-                default -> 1.0F;
-            };
-            float vehicleScaleY = switch (character) {
-                case OPTIMUS -> 1.85F;
-                case RATCHET -> 1.524F;
-                default -> 1.0F;
-            };
-            float vehicleScaleZ = character == TransformerCharacter.RATCHET ? 1.231F : vehicleScaleX;
-            if (!optimus && !ratchet) {
+            float vehicleScaleX = ratchet ? 2.353F : 1.0F;
+            float vehicleScaleY = ratchet ? 1.524F : 1.0F;
+            float vehicleScaleZ = ratchet ? 1.231F : 1.0F;
+            if (!ratchet) {
                 vehicleModel.getBone("landing_gear").ifPresent(bone ->
                         bone.setHidden(!player.onGround()));
                 float pitch = player.onGround() ? 0.0F
@@ -216,14 +214,10 @@ public final class ClientEvents {
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
             poseStack.scale(vehicleScaleX, vehicleScaleY, vehicleScaleZ);
             RENDERER.reRender(vehicleModel, poseStack, bufferSource, animatable,
-                    RenderType.entityTranslucent(optimus ? PlayerTransformerModel.TRUCK_TEXTURE
-                            : ratchet ? PlayerTransformerModel.VAN_TEXTURE
+                    RenderType.entityTranslucent(ratchet ? PlayerTransformerModel.VAN_TEXTURE
                             : PlayerTransformerModel.JET_TEXTURE), null,
                     partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
             poseStack.popPose();
-            if (optimus && data.hasTrailer()) {
-                renderTrailer(poseStack, bufferSource, animatable, partialTick, packedLight, bodyRot);
-            }
             return;
         }
 
@@ -235,6 +229,9 @@ public final class ClientEvents {
                 RenderType.entityTranslucent(PlayerTransformerModel.ALT_TEXTURE), null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         poseStack.popPose();
+        if (optimus && data.isVehicle() && data.hasTrailer()) {
+            renderTrailer(poseStack, bufferSource, animatable, partialTick, packedLight, bodyRot);
+        }
     }
 
     private static void applyHeadRotation(BakedGeoModel baked, PlayerTransformerAnimatable animatable,
@@ -256,11 +253,11 @@ public final class ClientEvents {
         TransformerCharacter character = data.character();
         boolean vehicle = data.isVehicle();
         boolean isStarscream = character == TransformerCharacter.STARSCREAM;
-        boolean groundVehicle = vehicle && !isStarscream;
+        boolean isOptimus = character == TransformerCharacter.OPTIMUS;
+        boolean ratchetGround = vehicle && character == TransformerCharacter.RATCHET;
 
-        altBaked.getBone("alt_bumper").ifPresent(bone -> bone.setHidden(!groundVehicle));
-        altBaked.getBone("alt_pipes").ifPresent(bone ->
-                bone.setHidden(!(vehicle && character == TransformerCharacter.OPTIMUS)));
+        altBaked.getBone("alt_bumper").ifPresent(bone -> bone.setHidden(!ratchetGround));
+        altBaked.getBone("alt_pipes").ifPresent(bone -> bone.setHidden(true));
         altBaked.getBone("alt_siren").ifPresent(bone ->
                 bone.setHidden(!vehicle || character != TransformerCharacter.RATCHET));
         altBaked.getBone("seeker_nose").ifPresent(bone ->
@@ -274,8 +271,19 @@ public final class ClientEvents {
                 bone.setHidden(!isStarscream || vehicle));
         altBaked.getBone("shoulder_cannon").ifPresent(bone ->
                 bone.setHidden(!(character == TransformerCharacter.SOUNDWAVE && !vehicle)));
+        altBaked.getBone("optimus_helmet_ears").ifPresent(bone ->
+                bone.setHidden(!isOptimus || vehicle));
+        altBaked.getBone("pipe_right").ifPresent(bone -> bone.setHidden(!isOptimus));
+        altBaked.getBone("pipe_left").ifPresent(bone -> bone.setHidden(!isOptimus));
+        for (String legWheel : new String[]{"wheel_rl1", "wheel_rl2", "wheel_rr1", "wheel_rr2"}) {
+            altBaked.getBone(legWheel).ifPresent(bone -> bone.setHidden(!isOptimus));
+        }
+        for (String frontWheel : new String[]{"wheel_fl", "wheel_fr"}) {
+            altBaked.getBone(frontWheel).ifPresent(bone ->
+                    bone.setHidden(!isOptimus || !vehicle));
+        }
         for (String wheel : new String[]{"front_wheels", "rear_wheels", "rear_wheels_lower"}) {
-            altBaked.getBone(wheel).ifPresent(bone -> bone.setHidden(!groundVehicle));
+            altBaked.getBone(wheel).ifPresent(bone -> bone.setHidden(!ratchetGround));
         }
         for (String weapon : new String[]{"energon_axe", "ratchet_scalpel", "null_blade",
                 "optimus_blaster", "ratchet_tool"}) {
@@ -304,6 +312,7 @@ public final class ClientEvents {
         }
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
+        poseStack.translate(0.0D, 0.0D, -0.3D);
         RENDERER.reRender(trailer, poseStack, bufferSource, animatable,
                 RenderType.entityTranslucent(PlayerTransformerModel.TRAILER_TEXTURE), null,
                 partialTick, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);

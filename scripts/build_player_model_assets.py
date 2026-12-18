@@ -106,8 +106,11 @@ alt_geo = {
         "bones": [
             bone("root", None, [0, 0, 0]),
             bone("body", "root", [0, 24, 0]),
+            bone("head", "body", [0, 24, 0]),
             bone("right_arm", "body", [-5, 22, 0]),
             bone("left_arm", "body", [5, 22, 0]),
+            bone("right_leg", "root", [-1.9, 12, 0]),
+            bone("left_leg", "root", [1.9, 12, 0]),
             bone("alt_bumper", "body", [0, 12, -2],
                  [cube((-8, 11, -3.5), (16, 2.5, 2), (0, 0)),
                   cube((-2.5, 13, -3.2), (5, 5, 1.5), (0, 5))]),
@@ -160,6 +163,27 @@ alt_geo = {
                 cube((-7.5, 25, -3), (3, 5, 8), (44, 60)),
                 cube((-6.8, 28.5, -6.5), (1.6, 1.8, 4), (44, 74))
             ]),
+            bone("optimus_helmet_ears", "head", [0, 28, 0], [
+                cube((-4.8, 27, -1), (1, 6, 2), (56, 28)),
+                cube((3.8, 27, -1), (1, 6, 2), (56, 28)),
+                cube((-1, 31.5, -4.2), (2, 2, 8.4), (66, 44))
+            ]),
+            bone("pipe_right", "right_arm", [-9.2, 18, -0.75],
+                 [cube((-9.2, 18, -0.75), (1.2, 9, 1.5), (96, 36))]),
+            bone("pipe_left", "left_arm", [8.0, 18, -0.75],
+                 [cube((8.0, 18, -0.75), (1.2, 9, 1.5), (96, 36))]),
+            bone("wheel_rl1", "right_leg", [-4.4, 7.5, 0],
+                 [cube((-5.1, 5, -2.5), (1.4, 5, 5), (76, 52))]),
+            bone("wheel_rl2", "right_leg", [-4.4, 2.5, 0],
+                 [cube((-5.1, 0, -2.5), (1.4, 5, 5), (76, 52))]),
+            bone("wheel_rr1", "left_leg", [4.4, 7.5, 0],
+                 [cube((3.7, 5, -2.5), (1.4, 5, 5), (76, 52))]),
+            bone("wheel_rr2", "left_leg", [4.4, 2.5, 0],
+                 [cube((3.7, 0, -2.5), (1.4, 5, 5), (76, 52))]),
+            bone("wheel_fl", "right_arm", [-8.5, 14, 0],
+                 [cube((-9.25, 11.5, -2.5), (1.5, 5, 5), (100, 50))]),
+            bone("wheel_fr", "left_arm", [8.5, 14, 0],
+                 [cube((8.5, 11.5, -2.5), (1.5, 5, 5), (100, 50))]),
             bone("soundwave_blaster", "right_arm", [-6, 13, 0],
                  [cube((-7.2, 11.5, -4.5), (1.5, 2, 6), (49, 38))]),
         ]
@@ -517,37 +541,36 @@ anims = {
             "animation_length": 1.2,
             "bones": {
                 "root": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.35, [20, 0, 0]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.35, [0, -2, 0]), (1.0, [0, 4, -10]), (1.2, [0, 4, -10])])
+                    "position": kfs([(0.0, [0, 0, 0]), (0.35, [0, -3, 0]), (1.0, [0, -10.5, 0]), (1.2, [0, -10.5, 0])])
                 },
                 "head": {
-                    "position": kfs([(0.0, [0, 0, 0]), (0.4, [0, -7, 0])]),
-                    "scale": kfs([(0.0, SHOW), (0.3, SHOW), (0.45, HIDE), (1.2, HIDE)])
+                    "position": kfs([(0.0, [0, 0, 0]), (0.4, [0, -9, 0])]),
+                    "scale": kfs([(0.0, SHOW), (0.35, SHOW), (0.5, HIDE), (1.2, HIDE)])
+                },
+                "optimus_helmet_ears": {
+                    "scale": kfs([(0.0, SHOW), (0.35, SHOW), (0.5, HIDE), (1.2, HIDE)])
                 },
                 "right_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, 18]), (0.85, [0, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [-1.5, 0, 0]), (0.85, [1.0, 0, 0])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, 18]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [-1.5, 0, 0]), (1.0, [-0.5, -4, 0]), (1.2, [-0.5, -4, 0])])
                 },
                 "left_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, -18]), (0.85, [0, 0, 0])]),
-                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [1.5, 0, 0]), (0.85, [-1.0, 0, 0])])
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.3, [0, 0, -18]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (0.3, [1.5, 0, 0]), (1.0, [0.5, -4, 0]), (1.2, [0.5, -4, 0])])
                 },
-                "right_leg": {"position": kfs([(0.0, [0, 0, 0]), (0.6, [0.1, 0, 0])])},
-                "left_leg": {"position": kfs([(0.0, [0, 0, 0]), (0.6, [-0.1, 0, 0])])},
-                "alt_bumper": {
-                    "scale": kfs([(0.0, HIDE), (0.7, HIDE), (1.1, SHOW)])
+                "wheel_fl": {
+                    "scale": kfs([(0.0, HIDE), (0.7, HIDE), (1.1, SHOW), (1.2, SHOW)])
                 },
-                "alt_pipes": {
-                    "scale": kfs([(0.0, HIDE), (0.75, HIDE), (1.15, SHOW)])
+                "wheel_fr": {
+                    "scale": kfs([(0.0, HIDE), (0.7, HIDE), (1.1, SHOW), (1.2, SHOW)])
                 },
-                "front_wheels": {
-                    "scale": kfs([(0.0, HIDE), (0.8, HIDE), (1.2, SHOW)])
+                "right_leg": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.4, [20, 0, 0]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (1.0, [0.1, 2, 2]), (1.2, [0.1, 2, 2])])
                 },
-                "rear_wheels": {
-                    "scale": kfs([(0.0, HIDE), (0.75, HIDE), (1.2, SHOW)])
-                },
-                "rear_wheels_lower": {
-                    "scale": kfs([(0.0, HIDE), (0.75, HIDE), (1.2, SHOW)])
+                "left_leg": {
+                    "rotation": kfs([(0.0, [0, 0, 0]), (0.4, [20, 0, 0]), (1.0, [90, 0, 0]), (1.2, [90, 0, 0])]),
+                    "position": kfs([(0.0, [0, 0, 0]), (1.0, [-0.1, 2, 2]), (1.2, [-0.1, 2, 2])])
                 }
             }
         },
@@ -556,37 +579,36 @@ anims = {
             "animation_length": 1.2,
             "bones": {
                 "root": {
-                    "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.85, [20, 0, 0]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [0, 4, -10]), (0.2, [0, 4, -10]), (0.85, [0, -2, 0]), (1.2, [0, 0, 0])])
+                    "position": kfs([(0.0, [0, -10.5, 0]), (0.2, [0, -10.5, 0]), (0.85, [0, -3, 0]), (1.2, [0, 0, 0])])
                 },
                 "head": {
-                    "position": kfs([(0.0, [0, -7, 0]), (0.8, [0, 0, 0])]),
-                    "scale": kfs([(0.0, HIDE), (0.75, HIDE), (0.9, SHOW), (1.2, SHOW)])
+                    "position": kfs([(0.0, [0, -9, 0]), (0.8, [0, 0, 0])]),
+                    "scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.85, SHOW), (1.2, SHOW)])
+                },
+                "optimus_helmet_ears": {
+                    "scale": kfs([(0.0, HIDE), (0.7, HIDE), (0.85, SHOW), (1.2, SHOW)])
                 },
                 "right_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.35, [0, 0, 0]), (0.9, [0, 0, 18]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [1.0, 0, 0]), (0.35, [1.0, 0, 0]), (0.9, [-1.5, 0, 0]), (1.2, [0, 0, 0])])
+                    "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.9, [0, 0, 18]), (1.2, [0, 0, 0])]),
+                    "position": kfs([(0.0, [-0.5, -4, 0]), (0.2, [-0.5, -4, 0]), (0.9, [-1.5, 0, 0]), (1.2, [0, 0, 0])])
                 },
                 "left_arm": {
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.35, [0, 0, 0]), (0.9, [0, 0, -18]), (1.2, [0, 0, 0])]),
-                    "position": kfs([(0.0, [-1.0, 0, 0]), (0.35, [-1.0, 0, 0]), (0.9, [1.5, 0, 0]), (1.2, [0, 0, 0])])
+                    "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.9, [0, 0, -18]), (1.2, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0.5, -4, 0]), (0.2, [0.5, -4, 0]), (0.9, [1.5, 0, 0]), (1.2, [0, 0, 0])])
                 },
-                "right_leg": {"position": kfs([(0.0, [0.1, 0, 0]), (0.6, [0, 0, 0])])},
-                "left_leg": {"position": kfs([(0.0, [-0.1, 0, 0]), (0.6, [0, 0, 0])])},
-                "alt_bumper": {
-                    "scale": kfs([(0.0, SHOW), (0.2, SHOW), (0.7, HIDE), (1.2, HIDE)])
+                "wheel_fl": {
+                    "scale": kfs([(0.0, SHOW), (0.2, SHOW), (0.6, HIDE), (1.2, HIDE)])
                 },
-                "alt_pipes": {
-                    "scale": kfs([(0.0, SHOW), (0.2, SHOW), (0.7, HIDE), (1.2, HIDE)])
+                "wheel_fr": {
+                    "scale": kfs([(0.0, SHOW), (0.2, SHOW), (0.6, HIDE), (1.2, HIDE)])
                 },
-                "front_wheels": {
-                    "scale": kfs([(0.0, SHOW), (0.2, SHOW), (0.7, HIDE), (1.2, HIDE)])
+                "right_leg": {
+                    "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.85, [20, 0, 0]), (1.2, [0, 0, 0])]),
+                    "position": kfs([(0.0, [0.1, 2, 2]), (0.2, [0.1, 2, 2]), (1.2, [0, 0, 0])])
                 },
-                "rear_wheels": {
-                    "scale": kfs([(0.0, SHOW), (0.2, SHOW), (0.7, HIDE), (1.2, HIDE)])
-                },
-                "rear_wheels_lower": {
-                    "scale": kfs([(0.0, SHOW), (0.2, SHOW), (0.7, HIDE), (1.2, HIDE)])
+                "left_leg": {
+                    "rotation": kfs([(0.0, [90, 0, 0]), (0.2, [90, 0, 0]), (0.85, [20, 0, 0]), (1.2, [0, 0, 0])]),
+                    "position": kfs([(0.0, [-0.1, 2, 2]), (0.2, [-0.1, 2, 2]), (1.2, [0, 0, 0])])
                 }
             }
         },
@@ -595,28 +617,20 @@ anims = {
             "animation_length": 0.5,
             "bones": {
                 "root": {
-                    "rotation": [90, 0, 0],
-                    "position": kfs([(0.0, [0, 4, -10]), (0.25, [0, 4.25, -10]), (0.5, [0, 4, -10])])
+                    "position": kfs([(0.0, [0, -10.5, 0]), (0.25, [0, -10.25, 0]), (0.5, [0, -10.5, 0])])
                 },
-                "head": {"position": [0, -7, 0], "scale": HIDE},
-                "right_arm": {"position": [1.0, 0, 0]},
-                "left_arm": {"position": [-1.0, 0, 0]},
-                "right_leg": {"position": [0.1, 0, 0]},
-                "left_leg": {"position": [-0.1, 0, 0]},
-                "alt_bumper": {"scale": SHOW},
-                "alt_pipes": {"scale": SHOW},
-                "front_wheels": {
-                    "scale": SHOW,
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])
-                },
-                "rear_wheels": {
-                    "scale": SHOW,
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])
-                },
-                "rear_wheels_lower": {
-                    "scale": SHOW,
-                    "rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])
-                }
+                "head": {"position": [0, -9, 0], "scale": HIDE},
+                "optimus_helmet_ears": {"scale": HIDE},
+                "right_arm": {"rotation": [90, 0, 0], "position": [-0.5, -4, 0]},
+                "left_arm": {"rotation": [90, 0, 0], "position": [0.5, -4, 0]},
+                "wheel_fl": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_fr": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_rl1": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_rl2": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_rr1": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "wheel_rr2": {"rotation": kfs([(0.0, [0, 0, 0]), (0.5, [-360, 0, 0])])},
+                "right_leg": {"rotation": [90, 0, 0], "position": [0.1, 2, 2]},
+                "left_leg": {"rotation": [90, 0, 0], "position": [-0.1, 2, 2]}
             }
         },
         "ratchet_to_vehicle": {
@@ -1209,6 +1223,25 @@ draw.rectangle([sbx2, sby2, sbx2 + 1, sby2], fill=SILVER)
 paint_part(draw, 49, 38, 1.5, 2, 6, {"all": (72, 88, 150)})
 sbx, sby, _, _ = face_of(49, 38, 1.5, 2, 6, "front")
 draw.rectangle([sbx, sby, sbx + 1, sby], fill=SILVER)
+
+# optimus helmet ears (56,28) 1x6x2 shared - blue antennae
+paint_part(draw, 56, 28, 1, 6, 2, {"all": (52, 90, 176)})
+# optimus helmet crest (66,44) 2x2x8.4 - blue ridge with silver stripe
+paint_part(draw, 66, 44, 2, 2, 8.4, {"all": (52, 90, 176)})
+crx, cry, _, _ = face_of(66, 44, 2, 2, 8.4, "front")
+draw.rectangle([crx, cry, crx + 1, cry + 1], fill=(210, 218, 232))
+# optimus shoulder pipes (96,36) 1.2x9x1.5 - polished chrome
+paint_part(draw, 96, 36, 1.2, 9, 1.5, {"all": SILVER})
+# optimus leg wheels (76,52) 1.4x5x5 shared - tire with chrome hub on side faces
+paint_part(draw, 76, 52, 1.4, 5, 5, {"all": TIRE})
+for fx, fy in [(76, 57), (82, 57)]:
+    draw.rectangle([fx + 1, fy + 1, fx + 3, fy + 3], fill=HUB, outline=ALT_DARK)
+    draw.point((fx + 2, fy + 2), fill=ALT_DARK)
+# optimus front wheels (100,50) 1.5x5x5 shared - tire with chrome hub
+paint_part(draw, 100, 50, 1.5, 5, 5, {"all": TIRE})
+for fx, fy in [(100, 55), (107, 55)]:
+    draw.rectangle([fx + 1, fy + 1, fx + 3, fy + 3], fill=HUB, outline=ALT_DARK)
+    draw.point((fx + 2, fy + 2), fill=ALT_DARK)
 img.save(os.path.join(TEX_DIR, "alt_parts.png"))
 
 # --- optimus_truck.png (128x128) ---------------------------------------------

@@ -460,12 +460,14 @@ public final class ServerEvents {
                 ? 1.5D / (character.vehicleHeight() * 0.85D) - 1.0D : 0.0D;
         setModifier(player, Attributes.SCALE, SCALE_MOD, vehicle ? vehicleScale : scale - 1.0D,
                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        setModifier(player, Attributes.STEP_HEIGHT, STEP_MOD, vehicle ? 0.6D : 0.9D,
+        double step = vehicle ? 0.6D
+                : character == TransformerCharacter.OPTIMUS ? 1.4D : 0.3D;
+        setModifier(player, Attributes.STEP_HEIGHT, STEP_MOD, step,
                 AttributeModifier.Operation.ADD_VALUE);
-        double blockRange = vehicle ? 5.5D : (character == TransformerCharacter.OPTIMUS ? 10.0D : 8.0D);
+        double blockRange = vehicle ? 5.5D : (character == TransformerCharacter.OPTIMUS ? 11.0D : 8.0D);
         setModifier(player, Attributes.BLOCK_INTERACTION_RANGE, BLOCK_RANGE_MOD, blockRange - 4.5D,
                 AttributeModifier.Operation.ADD_VALUE);
-        double entityRange = vehicle ? 5.0D : (character == TransformerCharacter.OPTIMUS ? 10.0D : 8.0D);
+        double entityRange = vehicle ? 5.0D : (character == TransformerCharacter.OPTIMUS ? 11.0D : 8.0D);
         setModifier(player, Attributes.ENTITY_INTERACTION_RANGE, ENTITY_RANGE_MOD, entityRange - 3.0D,
                 AttributeModifier.Operation.ADD_VALUE);
         double speed = vehicle ? (character == TransformerCharacter.OPTIMUS ? 0.6D
